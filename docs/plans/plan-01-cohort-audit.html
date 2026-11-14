@@ -263,7 +263,8 @@ section li a, td a { overflow-wrap: anywhere; }
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 01</div>
   <h1>Cohort brief and outcome audit</h1>
   <p class="lede">A research group is deciding whether a molecular assay earns its place in a prognostic workup. Cohort Atlas answers one question: does gene expression add prognostic information beyond the clinical index already in use? This first build does not fit a model. It freezes one cohort, writes down <a class="term" href="#g-time-zero">time zero</a>, the <a class="term" href="#g-event">event</a> and the <a class="term" href="#g-censoring">censoring</a> rule, and measures whether the cohort can support that comparison at all.</p>
-  <div class="meta"><span class="pill approved">M1 built · cohort audited</span><span>Revision 3 · 14 Nov 2026</span><span>M1 · Scope and cohort audit</span></div>
+  <div class="meta"><span class="pill approved">M1 built · cohort audited</span><span>Revision 4 · 14 Nov 2026</span><span>M1 · Scope and cohort audit</span></div>
+  <p class="prose note" style="max-width:80ch"><b>Later work narrowed the cohort.</b> The 1,874 figures below are the analysis cohort, and remain what M1 measured. <a href="plan-02-clinical-baseline.html">Plan 02</a> then settled D12: because the baseline is built from the rebuilt clinical index, a patient also needs that index&rsquo;s inputs, which leaves 1,793 patients and 1,029 deaths in the <i>model</i> cohort. Both are reported side by side in <a href="../../reports/cohort-audit.md">the cohort audit</a>. The supplied <code>NPI</code> column was dropped from the required fields at the same time, which changed no count because it is missing for nobody.</p>
 </header>
 
 <section id="reading">
@@ -477,7 +478,7 @@ section li a, td a { overflow-wrap: anywhere; }
       <li><b><a class="term" href="#g-event">Event</a>.</b> Death from any cause, giving <a class="term" href="#g-os">overall survival</a> as the primary endpoint. <a class="term" href="#g-dss">Disease-specific survival</a> is a declared secondary, for the reason in D2.</li>
       <li><b><a class="term" href="#g-censoring">Censoring</a>.</b> A patient alive at last contact is censored at that time. Follow-up must be strictly positive; a record at exactly zero months carries no information and is excluded by a named rule, not by accident.</li>
       <li><b>Repeated samples.</b> One row per patient. A patient with more than one expression sample stops the join rather than contributing twice.</li>
-      <li><b>Eligibility.</b> A patient needs a survival record, expression on the same patient, and all ten required fields (two survival, eight covariates). Each exclusion carries one disposition and a reason code.</li>
+      <li><b>Eligibility.</b> A patient needs a survival record, expression on the same patient, and all nine required fields (two survival, seven covariates). Each exclusion carries one disposition and a reason code.</li>
     </ul>
   </div>
   <div class="card"><h3>Practice on three patient rows</h3>
@@ -499,7 +500,7 @@ section li a, td a { overflow-wrap: anywhere; }
         <tr><th scope="row">All METABRIC patients in cBioPortal</th><td class="num">2,509</td><td class="num">—</td></tr>
         <tr><th scope="row">With an overall-survival record</th><td class="num">1,981</td><td class="num">528</td></tr>
         <tr><th scope="row">And expression on the same patient</th><td class="num">1,980</td><td class="num">1</td></tr>
-        <tr><th scope="row">And all ten required fields</th><td class="num">1,874</td><td class="num">106</td></tr>
+        <tr><th scope="row">And all nine required fields</th><td class="num">1,874</td><td class="num">106</td></tr>
         <tr><th scope="row">And strictly positive follow-up</th><td class="num">1,874</td><td class="num">0</td></tr>
       </tbody>
     </table>
@@ -727,7 +728,7 @@ disclosed deviation to proceed.</div></div>
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 01 · revision 3 · cohort brief and outcome audit · approved and built 14 Nov 2026</footer>
+<footer>Cohort Atlas · Plan 01 · revision 4 · cohort brief and outcome audit · approved and built 14 Nov 2026</footer>
 </main>
 </div>
 <script>

@@ -34,11 +34,15 @@ VITAL_VOCABULARY: frozenset[str] = frozenset(
 
 SURVIVAL_FIELDS: tuple[str, ...] = ("OS_STATUS", "OS_MONTHS")
 
-#: The eight covariates the agreed clinical baseline uses (D4). With the two
-#: survival fields these are the ten fields a patient needs to be eligible.
+#: The covariates the agreed clinical baseline uses (D4). With the two survival
+#: fields these are the nine fields a patient needs to be eligible.
+#:
+#: The supplied ``NPI`` column is deliberately absent (decision D12). M1 found it
+#: does not follow the published definition, so the baseline rebuilds the index
+#: from its inputs instead; gating on a column nothing uses would be incoherent.
+#: It is missing for no patient in the pool, so dropping it changes no count.
 BASELINE_COVARIATES: tuple[str, ...] = (
     "AGE_AT_DIAGNOSIS",
-    "NPI",
     "LYMPH_NODES_EXAMINED_POSITIVE",
     "ER_IHC",
     "HER2_SNP6",
@@ -51,6 +55,14 @@ REQUIRED_FIELDS: tuple[str, ...] = SURVIVAL_FIELDS + BASELINE_COVARIATES
 
 #: Sample-level attributes carried through for the NPI rebuild (D5).
 SAMPLE_FIELDS: tuple[str, ...] = ("GRADE", "TUMOR_SIZE")
+
+#: What the published clinical index is computed from. A patient needs all three,
+#: present and in range, before a baseline can score them (D12).
+INDEX_INPUTS: tuple[str, ...] = (
+    "GRADE",
+    "TUMOR_SIZE",
+    "LYMPH_NODES_EXAMINED_POSITIVE",
+)
 
 _MISSING = (None, "", "NA", "NaN")
 
@@ -112,7 +124,7 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "has_required_fields",
-        "And all ten required fields",
+        "And all nine required fields",
         lambda r: all(present(r.get(f)) for f in REQUIRED_FIELDS),
     ),
     # A missing follow-up time is the survival-record rule's business, not this
@@ -231,6 +243,32 @@ def join(
         )
     _validate(records)
     return records
+
+
+def index_inputs_usable(record: Record) -> bool:
+    """Can the published clinical index be rebuilt for this patient? (D12)
+
+    Presence is not enough: a grade outside 1-3 or a non-positive tumour size
+    cannot go into the index, and silently coercing either would invent a value.
+    """
+    grade = _number(record.get("GRADE"))
+    size = _number(record.get("TUMOR_SIZE"))
+    nodes = _number(record.get("LYMPH_NODES_EXAMINED_POSITIVE"))
+    if None in (grade, size, nodes):
+        return False
+    return size > 0 and 1 <= grade <= 3 and nodes >= 0
+
+
+def model_cohort(build: CohortBuild) -> list[Record]:
+    """The patients a clinical baseline can actually score (decision D12).
+
+    Deliberately a separate step from :func:`build`. The analysis cohort answers
+    "who is eligible for this study"; this answers "who can this particular model
+    score". Keeping them apart means M1's reported flow stays true as written,
+    and the cost of the index requirement is visible as its own number rather
+    than folded into an earlier gate.
+    """
+    return [record for record in build.eligible if index_inputs_usable(record)]
 
 
 def build(

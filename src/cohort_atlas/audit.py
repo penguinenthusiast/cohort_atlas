@@ -18,9 +18,11 @@ from pathlib import Path
 
 from .cohort import (
     BASELINE_COVARIATES,
+    INDEX_INPUTS,
     REQUIRED_FIELDS,
     CohortBuild,
     Record,
+    model_cohort,
     present,
 )
 from .errors import UnsupportedHorizonError
@@ -168,7 +170,26 @@ def run(build: CohortBuild) -> dict:
         except UnsupportedHorizonError as exc:
             refused.append({"months": months, "reason": str(exc)})
     gate_order = _gate_order_check(build)
+    model = model_cohort(build)
+    unscorable = [r for r in eligible if r not in model]
+    model_horizons = []
+    for months in HORIZONS:
+        try:
+            model_horizons.append(horizon_support(model, months))
+        except UnsupportedHorizonError:  # pragma: no cover - the cohort supports both
+            pass
     return {
+        "model_cohort": {
+            "n": len(model),
+            "dropped": len(unscorable),
+            "missing": {
+                f: sum(1 for r in unscorable if not present(r.get(f))) for f in INDEX_INPUTS
+            },
+            "by_cohort": dict(sorted(Counter(r.acquisition_cohort for r in unscorable).items())),
+            "outcome": outcome_summary(model),
+            "follow_up": follow_up(model),
+            "horizons": model_horizons,
+        },
         "n_total": build.n_total,
         "n_eligible": build.n_eligible,
         "flow": build.flow,
@@ -369,6 +390,39 @@ def write_report(result: dict, manifest: dict, path: Path) -> str:
     w("term is one tenth of the published coefficient, so tumour size contributes almost")
     w("nothing and the field is effectively grade plus node stage. The clinical baseline")
     w("must therefore be built from the rebuilt index, not from the supplied field.")
+    w("")
+
+    w("## The model cohort (decision D12)")
+    w("")
+    model = result["model_cohort"]
+    w("The baseline is built from the rebuilt index, so a patient needs the index's")
+    w("inputs — grade, tumour size and positive nodes — present and in range. That is a")
+    w("stricter requirement than analysis eligibility, and it is reported separately so")
+    w("its cost is visible rather than folded into an earlier gate.")
+    w("")
+    w("| | Analysis cohort | Model cohort |")
+    w("| --- | ---: | ---: |")
+    w(f"| Patients | {n:,} | {model['n']:,} |")
+    w(f"| Deaths | {result['outcome']['deaths']:,} | {model['outcome']['deaths']:,} |")
+    w(f"| Median follow-up (months) | {result['follow_up']['median']:.1f} | "
+      f"{model['follow_up']['median']:.1f} |")
+    for a, b in zip(result["horizons"], model["horizons"]):
+        w(f"| Deaths by {a.months} months | {a.deaths_by:,} | {b.deaths_by:,} |")
+    w("")
+    w(f"The {model['dropped']:,} patients who cannot be scored are missing: "
+      + ", ".join(f"{field} ({count:,})" for field, count in sorted(model["missing"].items())
+                  if count) + ".")
+    w("")
+    w("| Acquisition cohort | Unscorable patients |")
+    w("| --- | ---: |")
+    for site, count in model["by_cohort"].items():
+        w(f"| {site} | {count:,} |")
+    w("")
+    worst = max(model["by_cohort"].items(), key=lambda kv: kv[1])
+    w(f"They are not spread evenly: {worst[1]:,} of {model['dropped']:,} come from acquisition")
+    w(f"cohort {worst[0]}. Decision D14 therefore refuses to impute them — an imputed value")
+    w("borrowed across sites would manufacture a site effect and hand it to the model as")
+    w("biology.")
     w("")
 
     text = "\n".join(out) + "\n"

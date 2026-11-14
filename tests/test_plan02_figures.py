@@ -1,13 +1,13 @@
 """Bind Plan 02's figures to the data.
 
-Plan 02 proposes decision D12: re-gate eligibility on the clinical index's
-inputs rather than on the supplied column. D12 is not approved, so the re-gating
-is NOT implemented in `cohort.py`. This module computes the projection here, from
-the same frozen snapshot and the same rebuild rules, and checks that what Plan 02
-states is what the data says.
+Decision D12 was approved on 14 November 2026 and is implemented as
+`cohort.model_cohort`. This module checks that what Plan 02 states about the
+cohort it produces is what the data says.
 
-If D12 is approved, this projection moves into the package and this module
-shrinks to a comparison against it.
+Before approval this module carried its own copy of the rule, and asserted that
+the package did NOT have one, so the two could not drift apart unnoticed. That
+assertion has done its job and is now inverted: the rule lives in the package and
+the test compares against it.
 """
 
 from __future__ import annotations
@@ -25,24 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "metabric"
 PLAN2 = ROOT / "docs" / "plans" / "plan-02-clinical-baseline.html"
 
-REBUILD_INPUTS = ("GRADE", "TUMOR_SIZE", "LYMPH_NODES_EXAMINED_POSITIVE")
-
-
-def _number(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
-
-
-def has_rebuild_inputs(record) -> bool:
-    """D12's proposed rule: the index's inputs, present and in range."""
-    grade = _number(record.get("GRADE"))
-    size = _number(record.get("TUMOR_SIZE"))
-    nodes = _number(record.get("LYMPH_NODES_EXAMINED_POSITIVE"))
-    return (
-        None not in (grade, size, nodes) and size > 0 and 1 <= grade <= 3
-    )
+REBUILD_INPUTS = cohort.INDEX_INPUTS
 
 
 @unittest.skipUnless(DATA.exists(), "no frozen snapshot; run `cohort-atlas snapshot`")
@@ -55,8 +38,9 @@ class TestPlan02MatchesData(unittest.TestCase):
             files["samples"], files["mrna-sample-ids"],
         )
         cls.m1 = build.eligible
-        cls.m2 = [r for r in cls.m1 if has_rebuild_inputs(r)]
-        cls.dropped = [r for r in cls.m1 if not has_rebuild_inputs(r)]
+        cls.m2 = cohort.model_cohort(build)
+        scorable = {r.patient_id for r in cls.m2}
+        cls.dropped = [r for r in cls.m1 if r.patient_id not in scorable]
         cls.plan = _text(PLAN2)
 
     def assertStated(self, phrase: str, where: str = "Plan 02"):
@@ -118,17 +102,18 @@ class TestPlan02MatchesData(unittest.TestCase):
         self.assertStated(f"{npi['agree_with_published']} match")
         self.assertStated(f"{npi['by_convention']['size_tenth']:,} follow a convention")
 
-    def test_d12_is_still_only_a_proposal(self):
-        """This module's projection is the reason D12 can be stated with real numbers.
+    def test_d12_is_implemented_in_the_package(self):
+        """The rule Plan 02 describes is the rule the code runs.
 
-        If someone implements D12 in the package without updating this test, the
-        rule here and the rule there can drift apart silently.
+        Both halves of D12: the supplied column is no longer a gate, and the
+        index's inputs are what the model cohort requires.
         """
-        self.assertNotIn(
-            "GRADE", str(cohort.REQUIRED_FIELDS),
-            "D12 looks implemented in cohort.REQUIRED_FIELDS; move this projection "
-            "into the package and compare against it instead.",
+        self.assertNotIn("NPI", cohort.REQUIRED_FIELDS)
+        self.assertEqual(
+            set(cohort.INDEX_INPUTS),
+            {"GRADE", "TUMOR_SIZE", "LYMPH_NODES_EXAMINED_POSITIVE"},
         )
+        self.assertLess(len(self.m2), len(self.m1))
 
 
 if __name__ == "__main__":

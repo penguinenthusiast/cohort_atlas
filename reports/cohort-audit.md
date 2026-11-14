@@ -30,7 +30,7 @@ have expression, not what it says, so membership comes from the sample list.
 | All METABRIC patients in cBioPortal | 2,509 | — |
 | With an overall-survival record | 1,981 | 528 |
 | And expression on the same patient | 1,980 | 1 |
-| And all ten required fields | 1,874 | 106 |
+| And all nine required fields | 1,874 | 106 |
 | And strictly positive follow-up | 1,874 | 0 |
 
 The analysis cohort holds **1,874 patients**.
@@ -102,7 +102,6 @@ and expression — the pool the covariate gate acts on.
 | `HER2_SNP6` | 0 |
 | `HORMONE_THERAPY` | 0 |
 | `LYMPH_NODES_EXAMINED_POSITIVE` | 76 |
-| `NPI` | 0 |
 | `RADIO_THERAPY` | 0 |
 
 Cross-tabulated by acquisition cohort, because missingness concentrated in one
@@ -116,7 +115,6 @@ site becomes a site effect in disguise.
 | `HER2_SNP6` | 0 | 0 | 0 | 0 | 0 |
 | `HORMONE_THERAPY` | 0 | 0 | 0 | 0 | 0 |
 | `LYMPH_NODES_EXAMINED_POSITIVE` | 40 | 2 | 29 | 2 | 3 |
-| `NPI` | 0 | 0 | 0 | 0 | 0 |
 | `RADIO_THERAPY` | 0 | 0 | 0 | 0 | 0 |
 
 ## The clinical index, rebuilt (decision D5)
@@ -146,4 +144,34 @@ Fitting no observed convention: `MB-0350`, `MB-0627`, `MB-0634`.
 term is one tenth of the published coefficient, so tumour size contributes almost
 nothing and the field is effectively grade plus node stage. The clinical baseline
 must therefore be built from the rebuilt index, not from the supplied field.
+
+## The model cohort (decision D12)
+
+The baseline is built from the rebuilt index, so a patient needs the index's
+inputs — grade, tumour size and positive nodes — present and in range. That is a
+stricter requirement than analysis eligibility, and it is reported separately so
+its cost is visible rather than folded into an earlier gate.
+
+| | Analysis cohort | Model cohort |
+| --- | ---: | ---: |
+| Patients | 1,874 | 1,793 |
+| Deaths | 1,089 | 1,029 |
+| Median follow-up (months) | 114.8 | 114.5 |
+| Deaths by 60 months | 407 | 393 |
+| Deaths by 120 months | 730 | 697 |
+
+The 81 patients who cannot be scored are missing: GRADE (65), TUMOR_SIZE (18).
+
+| Acquisition cohort | Unscorable patients |
+| --- | ---: |
+| 1 | 11 |
+| 2 | 3 |
+| 3 | 47 |
+| 4 | 9 |
+| 5 | 11 |
+
+They are not spread evenly: 47 of 81 come from acquisition
+cohort 3. Decision D14 therefore refuses to impute them — an imputed value
+borrowed across sites would manufacture a site effect and hand it to the model as
+biology.
 

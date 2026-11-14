@@ -37,3 +37,20 @@ class UnsupportedHorizonError(CohortAtlasError):
     number of events. Returning a number computed from almost nothing is worse
     than refusing.
     """
+
+
+class FoldError(CohortAtlasError):
+    """The fold assignment does not match the cohort it is supposed to describe.
+
+    Decision D16 freezes the split before the models that will be scored on it
+    exist. A mismatch means either the cohort moved or the file did, and
+    reconciling it quietly would let a later run train on a different set.
+    """
+
+
+class ProtocolError(CohortAtlasError):
+    """A run departs from the pre-registration.
+
+    Not a bug: a request to do something the protocol did not authorise. The way
+    through is a disclosed deviation in docs/pre-registration.md, not a flag.
+    """
