@@ -256,14 +256,14 @@ section li a, td a { overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
   <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#handover">What M1 handed over</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#cohort-change">The cohort changes</a></li><li><a href="#baselines">The two baselines</a></li><li><a href="#assumptions">Assumptions, checked</a></li><li><a href="#folds">Folds, frozen now</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">Approved · ready to build</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 02</div>
   <h1>The clinical baseline</h1>
   <p class="lede">Milestone 1 found that the clinical index this cohort supplies is not the index it is named after. Milestone 2 builds the bar the molecular layer will have to clear: a survival model on the rebuilt index, with its assumptions checked, its uncertainty stated, and its <a class="term" href="#g-fold">folds</a> frozen now so that the comparison in M3 is paired rather than negotiated.</p>
-  <div class="meta"><span class="pill wait">Awaiting your approval</span><span>Revision 1 · 14 Nov 2026</span><span>M2 · Clinical baseline</span></div>
+  <div class="meta"><span class="pill approved">Approved · ready to build</span><span>Revision 2 · 14 Nov 2026</span><span>M2 · Clinical baseline</span></div>
   <p class="prose note" style="max-width:80ch">This plan is the first thing in the project to fit a model. Everything it is allowed to do was fixed in <a href="../pre-registration.md">the pre-registration</a>, committed before this plan was written. <a class="term" href="#g-prereg">Pre-registration</a> is what makes a disappointing baseline reportable rather than negotiable.</p>
 </header>
 
@@ -556,28 +556,28 @@ claim to have ruled it out.</div></div>
 
 <section id="decisions">
   <div class="section-head"><div class="eyebrow">Your checkpoint</div><h2>Decisions for you</h2>
-  <p class="prose">Numbering continues from Plan 01, which settled D1 to D11. Each carries a recommendation; approving this plan takes them as written.</p></div>
+  <p class="prose">Numbering continues from Plan 01, which settled D1 to D11. All seven below were approved as recommended on 14 November 2026, so each records the course taken rather than a proposal. A later change to any of them is a disclosed deviation, recorded in <a href="../pre-registration.md">the pre-registration</a>.</p></div>
   <div class="decisions">
-    <div class="decision"><span class="k">D12</span><div class="q">Open · Re-gate eligibility on the index inputs rather than the supplied column.</div>
-      <p class="rec"><b>Recommendation:</b> yes. Require tumour grade, tumour size and positive node count to be present and in range, and drop the requirement that the supplied <code>NPI</code> column exist. The cohort goes from 1,874 to 1,793 patients and from 1,089 to 1,029 deaths, which changes nothing about what the cohort can support. Gating on a column we have decided not to use would be incoherent.</p>
+    <div class="decision settled"><span class="k">D12</span><div class="q">Settled · Re-gate eligibility on the index inputs rather than the supplied column.</div>
+      <p class="rec"><b>Taken as recommended:</b> yes. Require tumour grade, tumour size and positive node count to be present and in range, and drop the requirement that the supplied <code>NPI</code> column exist. The cohort goes from 1,874 to 1,793 patients and from 1,089 to 1,029 deaths, which changes nothing about what the cohort can support. Gating on a column we have decided not to use would be incoherent.</p>
     </div>
-    <div class="decision"><span class="k">D13</span><div class="q">Open · What becomes of the supplied NPI column.</div>
-      <p class="rec"><b>Recommendation:</b> keep it in the data and never use it as a model input. The audit goes on reporting the disagreement, because that disagreement is a finding worth showing rather than a bug to be tidied away. It is also the clearest single illustration of why this project rebuilds things.</p>
+    <div class="decision settled"><span class="k">D13</span><div class="q">Settled · What becomes of the supplied NPI column.</div>
+      <p class="rec"><b>Taken as recommended:</b> keep it in the data and never use it as a model input. The audit goes on reporting the disagreement, because that disagreement is a finding worth showing rather than a bug to be tidied away. It is also the clearest single illustration of why this project rebuilds things.</p>
     </div>
-    <div class="decision"><span class="k">D14</span><div class="q">Open · Whether to <a class="term" href="#g-imputation">impute</a> the 81 patients&rsquo; missing grade or size.</div>
-      <p class="rec"><b>Recommendation:</b> no. Exclude them and report who they were. 47 of the 81 come from one acquisition site, so an imputed value would be borrowed across sites and then used as if measured &mdash; manufacturing a site effect and handing it to the model as biology. This is the imputation rung of Plan 01&rsquo;s <a class="term" href="#g-leakage">leakage</a> ladder, arriving in real life.</p>
+    <div class="decision settled"><span class="k">D14</span><div class="q">Settled · Whether to <a class="term" href="#g-imputation">impute</a> the 81 patients&rsquo; missing grade or size.</div>
+      <p class="rec"><b>Taken as recommended:</b> no. Exclude them and report who they were. 47 of the 81 come from one acquisition site, so an imputed value would be borrowed across sites and then used as if measured &mdash; manufacturing a site effect and handing it to the model as biology. This is the imputation rung of Plan 01&rsquo;s <a class="term" href="#g-leakage">leakage</a> ladder, arriving in real life.</p>
     </div>
-    <div class="decision"><span class="k">D15</span><div class="q">Open · What happens if proportional hazards fails.</div>
-      <p class="rec"><b>Recommendation:</b> report the test, keep the pre-registered horizon analysis, and do not switch metric. A fixed-horizon question does not require a constant hazard ratio, so the pre-registered analysis survives the failure. Deciding this now is the point; deciding it afterwards would mean deciding it with the answer visible.</p>
+    <div class="decision settled"><span class="k">D15</span><div class="q">Settled · What happens if proportional hazards fails.</div>
+      <p class="rec"><b>Taken as recommended:</b> report the test, keep the pre-registered horizon analysis, and do not switch metric. A fixed-horizon question does not require a constant hazard ratio, so the pre-registered analysis survives the failure. Deciding this now is the point; deciding it afterwards would mean deciding it with the answer visible.</p>
     </div>
-    <div class="decision"><span class="k">D16</span><div class="q">Open · Freeze the fold assignment in M2 and commit it.</div>
-      <p class="rec"><b>Recommendation:</b> yes, to <code>data/folds.csv</code>, stratified by event status, with the seed recorded in the file. Stratify by event but <i>not</i> by site, so the site-based transport test in M4 stays genuinely separate. Assigning folds before the molecular models exist is what stops the split being chosen to suit them.</p>
+    <div class="decision settled"><span class="k">D16</span><div class="q">Settled · Freeze the fold assignment in M2 and commit it.</div>
+      <p class="rec"><b>Taken as recommended:</b> yes, to <code>data/folds.csv</code>, stratified by event status, with the seed recorded in the file. Stratify by event but <i>not</i> by site, so the site-based transport test in M4 stays genuinely separate. Assigning folds before the molecular models exist is what stops the split being chosen to suit them.</p>
     </div>
-    <div class="decision"><span class="k">D17</span><div class="q">Open · The dependency install, which is yours to run.</div>
-      <p class="rec"><b>Recommendation:</b> <code>lifelines</code> for the Cox fit and Schoenfeld test, <code>scikit-survival</code> for Uno&rsquo;s C and the time-dependent Brier score, both pinned. This is the first install this project has needed. No key, no account, no spending.</p>
+    <div class="decision settled"><span class="k">D17</span><div class="q">Settled · The dependency install, which is yours to run.</div>
+      <p class="rec"><b>Taken as recommended:</b> <code>lifelines</code> for the Cox fit and Schoenfeld test, <code>scikit-survival</code> for Uno&rsquo;s C and the time-dependent Brier score, both pinned. This is the first install this project has needed. No key, no account, no spending.</p>
     </div>
-    <div class="decision"><span class="k">D18</span><div class="q">Open · The degeneracy guard threshold.</div>
-      <p class="rec"><b>Recommendation:</b> exit non-zero if a baseline&rsquo;s out-of-fold concordance is at or below 0.5. A published prognostic index cannot be worthless on the cohort it was designed for, so that result means the pipeline is wrong &mdash; and a broken baseline is exactly what would make a later increment look impressive.</p>
+    <div class="decision settled"><span class="k">D18</span><div class="q">Settled · The degeneracy guard threshold.</div>
+      <p class="rec"><b>Taken as recommended:</b> exit non-zero if a baseline&rsquo;s out-of-fold concordance is at or below 0.5. A published prognostic index cannot be worthless on the cohort it was designed for, so that result means the pipeline is wrong &mdash; and a broken baseline is exactly what would make a later increment look impressive.</p>
     </div>
   </div>
 </section>
@@ -629,7 +629,7 @@ claim to have ruled it out.</div></div>
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 02 · revision 1 · the clinical baseline · awaiting approval</footer>
+<footer>Cohort Atlas · Plan 02 · revision 2 · the clinical baseline · approved 14 Nov 2026</footer>
 </main>
 </div>
 <script>
