@@ -5,6 +5,14 @@ description = "Does expression add prognostic information beyond a published cli
 requires-python = ">=3.12"
 dependencies = []
 
+# Milestone 2 onward. Milestone 1 needs none of this: the cohort audit is
+# standard library only. Decision D17 — the install is the owner's to run.
+[project.optional-dependencies]
+baseline = [
+    "lifelines",
+    "scikit-survival",
+]
+
 [project.scripts]
 cohort-atlas = "cohort_atlas.cli:main"
 
