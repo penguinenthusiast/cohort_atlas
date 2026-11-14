@@ -252,14 +252,14 @@ section li a, td a { overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
   <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#build">What gets built</a></li><li><a href="#scope">The cohort and the endpoint</a></li><li><a href="#feasibility">What the cohort supports</a></li><li><a href="#leakage">What stays inside the fold</a></li><li><a href="#metrics">Metrics and the headline rule</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">Approved · ready to build</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 01</div>
   <h1>Cohort brief and outcome audit</h1>
   <p class="lede">A research group is deciding whether a molecular assay earns its place in a prognostic workup. Cohort Atlas answers one question: does gene expression add prognostic information beyond the clinical index already in use? This first build does not fit a model. It freezes one cohort, writes down <a class="term" href="#g-time-zero">time zero</a>, the <a class="term" href="#g-event">event</a> and the <a class="term" href="#g-censoring">censoring</a> rule, and measures whether the cohort can support that comparison at all.</p>
-  <div class="meta"><span class="pill wait">Awaiting your approval</span><span>Revision 1 · 14 Nov 2026</span><span>M1 · Scope and cohort audit</span></div>
+  <div class="meta"><span class="pill approved">Approved · ready to build</span><span>Revision 2 · 14 Nov 2026</span><span>M1 · Scope and cohort audit</span></div>
 </header>
 
 <section id="reading">
@@ -596,40 +596,40 @@ disclosed deviation to proceed.</div></div>
 
 <section id="decisions">
   <div class="section-head"><div class="eyebrow">Your checkpoint</div><h2>Decisions for you</h2>
-  <p class="prose">D1 and D8 were settled in conversation on 14 November 2026 and are recorded here. The rest carry a recommendation; approving this plan takes them as written.</p></div>
+  <p class="prose">All eleven are settled. D1 and D8 were agreed in conversation on 14 November 2026; the rest were approved as recommended when this plan was approved the same day. Each entry below records the course taken, not a proposal. Any later change to one of these is a disclosed deviation, recorded in <code>docs/pre-registration.md</code> rather than edited away here.</p></div>
   <div class="decisions">
     <div class="decision settled"><span class="k">D1</span><div class="q">Settled · The cohort and the question.</div>
       <p class="rec">METABRIC breast, asking whether expression adds prognostic information over the Nottingham Prognostic Index. Chosen over TCGA LUAD on event count and follow-up: 1,089 deaths and 114.8 months against 186 deaths and 21.5 months. The cost is accepted and stated — this drops the NSCLC thread that connects Variant and Ligand.</p>
     </div>
-    <div class="decision"><span class="k">D2</span><div class="q">Open · The primary endpoint, given that 43.2% of deaths are other-cause.</div>
-      <p class="rec"><b>Recommendation:</b> overall survival as primary, disease-specific survival as a declared secondary. Overall survival hides no modelling choice and is fully observed, but it dilutes the increment; the secondary quantifies the dilution. Declaring both now is what stops a disappointing primary being quietly replaced by a better-looking secondary later. <a class="term" href="#g-competing">Competing risks</a> are acknowledged rather than modelled in this project.</p>
+    <div class="decision settled"><span class="k">D2</span><div class="q">Settled · The primary endpoint, given that 43.2% of deaths are other-cause.</div>
+      <p class="rec"><b>Taken as recommended:</b> overall survival as primary, disease-specific survival as a declared secondary. Overall survival hides no modelling choice and is fully observed, but it dilutes the increment; the secondary quantifies the dilution. Declaring both now is what stops a disappointing primary being quietly replaced by a better-looking secondary later. <a class="term" href="#g-competing">Competing risks</a> are acknowledged rather than modelled in this project.</p>
     </div>
-    <div class="decision"><span class="k">D3</span><div class="q">Open · The pre-registered horizon.</div>
-      <p class="rec"><b>Recommendation:</b> 60 months primary, 120 months secondary. At 60 months there are 407 deaths and only 58 patients censored beforehand, so the estimate rests on observation rather than extrapolation; 120 months is also supportable here and is worth reporting because prognostic claims are usually made at ten years.</p>
+    <div class="decision settled"><span class="k">D3</span><div class="q">Settled · The pre-registered horizon.</div>
+      <p class="rec"><b>Taken as recommended:</b> 60 months primary, 120 months secondary. At 60 months there are 407 deaths and only 58 patients censored beforehand, so the estimate rests on observation rather than extrapolation; 120 months is also supportable here and is worth reporting because prognostic claims are usually made at ten years.</p>
     </div>
-    <div class="decision"><span class="k">D4</span><div class="q">Open · What counts as the clinical baseline.</div>
-      <p class="rec"><b>Recommendation:</b> fit two — NPI exactly as published, and NPI plus age and treatment flags. Report the increment over whichever is <i>stronger</i>. Beating only the weaker baseline would be a presentational choice, and Ligand’s agent was judged against the hardest comparator for the same reason.</p>
+    <div class="decision settled"><span class="k">D4</span><div class="q">Settled · What counts as the clinical baseline.</div>
+      <p class="rec"><b>Taken as recommended:</b> fit two — NPI exactly as published, and NPI plus age and treatment flags. Report the increment over whichever is <i>stronger</i>. Beating only the weaker baseline would be a presentational choice, and Ligand’s agent was judged against the hardest comparator for the same reason.</p>
     </div>
-    <div class="decision"><span class="k">D5</span><div class="q">Open · Verify the clinical index rather than trust it.</div>
-      <p class="rec"><b>Recommendation:</b> rebuild NPI from grade, tumour size and positive nodes — all present independently — and compare with the supplied field. A disagreement beyond tolerance fails the audit and names the patients. The baseline is the thing everything is measured against, so it is the last thing to take on faith.</p>
+    <div class="decision settled"><span class="k">D5</span><div class="q">Settled · Verify the clinical index rather than trust it.</div>
+      <p class="rec"><b>Taken as recommended:</b> rebuild NPI from grade, tumour size and positive nodes — all present independently — and compare with the supplied field. A disagreement beyond tolerance fails the audit and names the patients. The baseline is the thing everything is measured against, so it is the last thing to take on faith.</p>
     </div>
-    <div class="decision"><span class="k">D6</span><div class="q">Open · How expression enters the model.</div>
-      <p class="rec"><b>Recommendation:</b> all available genes with regularization fitted inside each fold. Starting from a published signature’s gene list would import another study’s selection decision and then report the result as if we had measured it. A published signature is worth evaluating later as a declared comparator, not as our input.</p>
+    <div class="decision settled"><span class="k">D6</span><div class="q">Settled · How expression enters the model.</div>
+      <p class="rec"><b>Taken as recommended:</b> all available genes with regularization fitted inside each fold. Starting from a published signature’s gene list would import another study’s selection decision and then report the result as if we had measured it. A published signature is worth evaluating later as a declared comparator, not as our input.</p>
     </div>
-    <div class="decision"><span class="k">D7</span><div class="q">Open · The snapshot route.</div>
-      <p class="rec"><b>Recommendation:</b> the cBioPortal REST API, with raw responses, a manifest and a SHA-256 per file. The datahub tarball returned HTTP 403 on 14 Nov 2026, and the API is in any case the more honest snapshot because the exact queries are recorded. Nothing here needs an account or a key.</p>
+    <div class="decision settled"><span class="k">D7</span><div class="q">Settled · The snapshot route.</div>
+      <p class="rec"><b>Taken as recommended:</b> the cBioPortal REST API, with raw responses, a manifest and a SHA-256 per file. The datahub tarball returned HTTP 403 on 14 Nov 2026, and the API is in any case the more honest snapshot because the exact queries are recorded. Nothing here needs an account or a key.</p>
     </div>
     <div class="decision settled"><span class="k">D8</span><div class="q">Settled · Accent colour.</div>
       <p class="rec">Petrol teal <code>#1f6b73</code> for the plans. The roadmap assigns Cohort Atlas ink-violet <code>#62568e</code>, which sits almost on top of the purple used for the beginner boxes, so accent nodes and “In plain terms” callouts stopped reading as different things. The ink-violet is kept for the product interface, where there is no purple callout to collide with.</p>
     </div>
-    <div class="decision"><span class="k">D9</span><div class="q">Open · How the transport test is run.</div>
-      <p class="rec"><b>Recommendation:</b> nested cross-validation for model selection, plus a separate leave-one-acquisition-cohort-out run that never informs selection. The five sites are a real grouping, so this is closer to “does it travel” than a random split, while remaining short of true external validation — which this plan does not claim.</p>
+    <div class="decision settled"><span class="k">D9</span><div class="q">Settled · How the transport test is run.</div>
+      <p class="rec"><b>Taken as recommended:</b> nested cross-validation for model selection, plus a separate leave-one-acquisition-cohort-out run that never informs selection. The five sites are a real grouping, so this is closer to “does it travel” than a random split, while remaining short of true external validation — which this plan does not claim.</p>
     </div>
-    <div class="decision"><span class="k">D10</span><div class="q">Open · Pre-register the acceptance rule before fitting.</div>
-      <p class="rec"><b>Recommendation:</b> yes — <code>docs/pre-registration.md</code>, committed before any model code, holding the endpoint, horizon, metrics, folds and acceptance rule, and naming “the clinical index is as good” as a legitimate outcome in advance. Variant and Ligand both did this, and in both cases the pre-registered run was the one worth showing.</p>
+    <div class="decision settled"><span class="k">D10</span><div class="q">Settled · Pre-register the acceptance rule before fitting.</div>
+      <p class="rec"><b>Taken as recommended:</b> yes — <code>docs/pre-registration.md</code>, committed before any model code, holding the endpoint, horizon, metrics, folds and acceptance rule, and naming “the clinical index is as good” as a legitimate outcome in advance. Variant and Ligand both did this, and in both cases the pre-registered run was the one worth showing.</p>
     </div>
-    <div class="decision"><span class="k">D11</span><div class="q">Open · The dependency install, which is yours to run.</div>
-      <p class="rec"><b>Recommendation:</b> M1 needs only Python 3.12 and an HTTP client, so it can start immediately. At M2, <code>uv</code> will fetch <code>scikit-survival</code> and <code>lifelines</code>; that install is yours to run, and it is the only provisioning this project needs. No API key, no account, no spending cap — unlike Variant and Ligand, nothing here calls a paid service.</p>
+    <div class="decision settled"><span class="k">D11</span><div class="q">Settled · The dependency install, which is yours to run.</div>
+      <p class="rec"><b>Taken as recommended:</b> M1 needs only Python 3.12 and an HTTP client, so it can start immediately. At M2, <code>uv</code> will fetch <code>scikit-survival</code> and <code>lifelines</code>; that install is yours to run, and it is the only provisioning this project needs. No API key, no account, no spending cap — unlike Variant and Ligand, nothing here calls a paid service.</p>
     </div>
   </div>
 </section>
@@ -683,7 +683,7 @@ disclosed deviation to proceed.</div></div>
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 01 · revision 1 · cohort brief and outcome audit · awaiting approval</footer>
+<footer>Cohort Atlas · Plan 01 · revision 2 · cohort brief and outcome audit · approved 14 Nov 2026, ready to build</footer>
 </main>
 </div>
 <script>
