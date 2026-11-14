@@ -192,6 +192,10 @@ svg .badge text { fill: var(--bg); font-family: var(--mono); font-size: 10.5px; 
 table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
 th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font: 500 0.75rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); }
+/* Row headers are content, not column labels: the uppercase mono treatment
+   mangles formulas and identifiers, so it applies to column headers only. */
+th[scope="row"] { font: 600 0.92rem/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg); background: var(--surface); }
+th[scope="row"] code { font-size: 0.85em; }
 tr:last-child td { border-bottom: none; }
 @media (max-width: 600px) {
   #feasibility table, #flow-table table { min-width: 0; }
@@ -251,15 +255,15 @@ section li a, td a { overflow-wrap: anywhere; }
 <div class="shell">
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
-  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#build">What gets built</a></li><li><a href="#scope">The cohort and the endpoint</a></li><li><a href="#feasibility">What the cohort supports</a></li><li><a href="#leakage">What stays inside the fold</a></li><li><a href="#metrics">Metrics and the headline rule</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill approved toc-status">Approved · ready to build</span>
+  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#build">What gets built</a></li><li><a href="#scope">The cohort and the endpoint</a></li><li><a href="#feasibility">What the cohort supports</a></li><li><a href="#m1-results">What M1 measured</a></li><li><a href="#leakage">What stays inside the fold</a></li><li><a href="#metrics">Metrics and the headline rule</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
+  <span class="pill approved toc-status">M1 built · cohort audited</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 01</div>
   <h1>Cohort brief and outcome audit</h1>
   <p class="lede">A research group is deciding whether a molecular assay earns its place in a prognostic workup. Cohort Atlas answers one question: does gene expression add prognostic information beyond the clinical index already in use? This first build does not fit a model. It freezes one cohort, writes down <a class="term" href="#g-time-zero">time zero</a>, the <a class="term" href="#g-event">event</a> and the <a class="term" href="#g-censoring">censoring</a> rule, and measures whether the cohort can support that comparison at all.</p>
-  <div class="meta"><span class="pill approved">Approved · ready to build</span><span>Revision 2 · 14 Nov 2026</span><span>M1 · Scope and cohort audit</span></div>
+  <div class="meta"><span class="pill approved">M1 built · cohort audited</span><span>Revision 3 · 14 Nov 2026</span><span>M1 · Scope and cohort audit</span></div>
 </header>
 
 <section id="reading">
@@ -473,7 +477,7 @@ section li a, td a { overflow-wrap: anywhere; }
       <li><b><a class="term" href="#g-event">Event</a>.</b> Death from any cause, giving <a class="term" href="#g-os">overall survival</a> as the primary endpoint. <a class="term" href="#g-dss">Disease-specific survival</a> is a declared secondary, for the reason in D2.</li>
       <li><b><a class="term" href="#g-censoring">Censoring</a>.</b> A patient alive at last contact is censored at that time. Follow-up must be strictly positive; a record at exactly zero months carries no information and is excluded by a named rule, not by accident.</li>
       <li><b>Repeated samples.</b> One row per patient. A patient with more than one expression sample stops the join rather than contributing twice.</li>
-      <li><b>Eligibility.</b> A patient needs a survival record, expression on the same patient, and every covariate the agreed baseline uses. Each exclusion carries one disposition and a reason code.</li>
+      <li><b>Eligibility.</b> A patient needs a survival record, expression on the same patient, and all ten required fields (two survival, eight covariates). Each exclusion carries one disposition and a reason code.</li>
     </ul>
   </div>
   <div class="card"><h3>Practice on three patient rows</h3>
@@ -495,7 +499,7 @@ section li a, td a { overflow-wrap: anywhere; }
         <tr><th scope="row">All METABRIC patients in cBioPortal</th><td class="num">2,509</td><td class="num">—</td></tr>
         <tr><th scope="row">With an overall-survival record</th><td class="num">1,981</td><td class="num">528</td></tr>
         <tr><th scope="row">And expression on the same patient</th><td class="num">1,980</td><td class="num">1</td></tr>
-        <tr><th scope="row">And all ten baseline covariates</th><td class="num">1,874</td><td class="num">106</td></tr>
+        <tr><th scope="row">And all ten required fields</th><td class="num">1,874</td><td class="num">106</td></tr>
         <tr><th scope="row">And strictly positive follow-up</th><td class="num">1,874</td><td class="num">0</td></tr>
       </tbody>
     </table>
@@ -522,6 +526,46 @@ section li a, td a { overflow-wrap: anywhere; }
     </ol>
   </div>
   <div class="basics"><div class="label">In plain terms · why deaths, not patients, are the budget</div><p>It feels like a study’s size is its number of participants, but for survival analysis the currency is the number of events actually observed. A thousand patients who are all still alive teach you almost nothing about what shortens life; a hundred deaths teach you a great deal. The rough working rule is that each thing you ask the model to estimate needs roughly ten events to support it, which is why 1,089 deaths comfortably carries ten clinical covariates and 186 would not. It is also why thousands of genes need heavy restraint rather than a bigger computer.</p></div>
+</section>
+
+<section id="m1-results">
+  <div class="section-head"><div class="eyebrow">14 November 2026 · M1 built</div><h2>What the audit found</h2>
+  <p class="prose">The audit runs from the frozen snapshot and writes <a href="../../reports/cohort-audit.md">the cohort report</a>. The flow reproduced the figures above exactly. Two checks that Plan 01 asked for returned something worth recording.</p></div>
+
+  <div class="card"><h3>The supplied clinical index is not the index it is named after</h3>
+    <p>Decision D5 rebuilt the <a class="term" href="#g-npi">Nottingham Prognostic Index</a> from tumour grade, size and positive nodes and compared it with the supplied column. Of 1,793 checkable patients in the cohort, <b>0 match the published definition</b>.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Which convention the supplied NPI follows">
+      <table>
+        <thead><tr><th scope="col">Convention the supplied value follows</th><th scope="col" class="num">Patients</th><th scope="col">Note</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">0.002 × size + grade + node stage</th><td class="num">1,790</td><td>Size term one tenth of the published coefficient.</td></tr>
+        <tr><th scope="row">Fits none of the observed conventions</th><td class="num">3</td><td>Recorded by identifier in the audit for review.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The size term in the supplied column spans about 0.36 across the cohort, against the 2-to-6 span of grade plus node stage, so tumour size contributes almost nothing and the field is effectively grade plus node stage. Across the full snapshot the column mixes in two further conventions, one of which omits grade entirely; those patients do not reach the analysis cohort, so within the cohort the convention is uniform.</p>
+    <p class="note"><b>Consequence.</b> The baseline is built from the rebuilt index. Reporting an increment over the supplied column would have meant reporting it over something that is not the index it is named after — and the fact that it is internally consistent is exactly why nothing else would have caught it.</p>
+  </div>
+
+  <div class="card"><h3>The gate order really was hiding a rule</h3>
+    <p>Each rule was also applied to the full snapshot on its own, beside what the ordered flow credited it.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Each rule evaluated independently of gate order">
+      <table>
+        <thead><tr><th scope="col">Rule</th><th scope="col" class="num">Fails it on its own</th><th scope="col" class="num">Credited by the flow</th><th scope="col" class="num">Masked</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><code>has_survival_record</code></th><td class="num">528</td><td class="num">528</td><td class="num">0</td></tr>
+        <tr><th scope="row"><code>has_expression</code></th><td class="num">529</td><td class="num">1</td><td class="num">528</td></tr>
+        <tr><th scope="row"><code>has_required_fields</code></th><td class="num">635</td><td class="num">106</td><td class="num">529</td></tr>
+        <tr><th scope="row"><code>positive_follow_up</code></th><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>positive_follow_up</code> catches <b>1 patient</b> in the whole snapshot, and the ordered flow credits it 0. The cohort is unchanged either way; what changes is whether the audit can tell you the rule works.</p>
+  </div>
+
+  <div class="basics"><div class="label">In plain terms · why a rule that catches nothing is worrying</div><p>If a smoke alarm never goes off, it might be because there is no fire, or because the battery is dead. You cannot tell the two apart without testing it on its own. A rule standing behind an earlier gate is the dead-battery case: it reports zero either way. Testing each rule against the whole dataset separately is the equivalent of pressing the test button, and it is cheap enough that there is no reason not to.</p></div>
+
+  <p class="prose"><a href="../../reports/cohort-audit.md">Cohort audit report</a> · <a href="../cohort-brief.md">Cohort brief</a> · <a href="../pre-registration.md">Pre-registration</a></p>
 </section>
 
 <section id="leakage">
@@ -683,7 +727,7 @@ disclosed deviation to proceed.</div></div>
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 01 · revision 2 · cohort brief and outcome audit · approved 14 Nov 2026, ready to build</footer>
+<footer>Cohort Atlas · Plan 01 · revision 3 · cohort brief and outcome audit · approved and built 14 Nov 2026</footer>
 </main>
 </div>
 <script>

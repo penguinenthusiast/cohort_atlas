@@ -1,0 +1,116 @@
+# Pre-registration
+
+Decision D10. This file is committed **before any model is fitted**. Its purpose
+is to make a disappointing result reportable instead of negotiable.
+
+Nothing in Cohort Atlas fits a model as of milestone 1. This document fixes what
+milestones 2 and 3 are allowed to do, written while no result exists to flatter.
+
+## The question
+
+Does gene expression add prognostic information beyond a published clinical
+index, on one cohort, at one horizon fixed in advance?
+
+## Cohort
+
+METABRIC (`brca_metabric` on cBioPortal), frozen at the snapshot in
+`data/metabric/` with a manifest and a SHA-256 per file. The analysis cohort is
+whatever the eligibility rules in `src/cohort_atlas/cohort.py` admit from that
+snapshot; `reports/cohort-audit.md` records the resulting flow.
+
+## Endpoint (D2)
+
+- **Primary:** overall survival. Time zero is diagnosis; the event is death from
+  any cause; a patient alive at last contact is censored at that time.
+- **Secondary, declared now:** disease-specific survival.
+
+Overall survival is primary because it hides no modelling choice and is fully
+observed. It is also *diluted*: the audit measures that a large share of deaths
+in this cohort are other-cause, so the overall-survival increment is a
+conservative lower bound. The secondary exists to quantify that dilution, and is
+declared here so that a disappointing primary cannot be quietly replaced by a
+better-looking secondary later.
+
+Competing risks are acknowledged, not modelled. This project does not claim a
+competing-risks analysis.
+
+## Horizon (D3)
+
+- **Primary:** 60 months.
+- **Secondary:** 120 months.
+
+A horizon beyond the last observed event, or one leaving fewer than
+`audit.MIN_EVENTS_AT_HORIZON` events, gets no metric at all.
+
+## Baseline (D4, D5)
+
+Two clinical baselines are fitted, and the increment is reported against
+**whichever is stronger**:
+
+1. The Nottingham Prognostic Index alone.
+2. NPI plus age and the treatment flags.
+
+The index is **rebuilt** from tumour grade, tumour size and positive node count
+rather than read from the supplied `NPI` column. The milestone-1 audit found
+that the supplied column does not follow the published definition; see
+`reports/cohort-audit.md`. Using it would mean reporting an increment over
+something that is not the index it is named after.
+
+## Molecular arm (D6)
+
+All available genes, with regularization fitted inside each training fold.
+Regularized Cox and a survival forest. A published signature's gene list is not
+an input; it may be evaluated later as a declared comparator.
+
+## Folds (D9)
+
+- Nested cross-validation for model selection. The inner loop chooses settings;
+  the outer loop scores.
+- A **separate** leave-one-acquisition-cohort-out run as the transport test. It
+  never informs model selection, and is reported apart from the main result.
+
+Every learned step — scaling, gene filtering, selection, imputation,
+hyperparameter choice — is fitted inside the training fold only.
+
+## Metrics
+
+| Metric | Reported as |
+| --- | --- |
+| Uno's C | per arm, and as a paired difference with a 95% bootstrap interval |
+| Time-dependent Brier score | per arm, with an index of prediction accuracy |
+| Calibration | a curve at the horizon, by predicted-risk decile, censoring-aware |
+| Selection stability | per-gene selection frequency, plus Jaccard between fold-level lists |
+
+## The headline rule
+
+The result is one sentence:
+
+> Adding expression to the clinical index changes Uno's C by **Δ** (95% CI **a**
+> to **b**) at the pre-registered horizon, and the gene list behind it has a
+> selection frequency of **f**.
+
+Three consequences, binding:
+
+1. A Δ whose interval contains zero is published exactly as readily as one that
+   does not.
+2. Two concordance figures are never published without their difference.
+3. A gene list is never published without its stability.
+
+## Acceptance
+
+**"The clinical index is as good" is a legitimate outcome**, declared here in
+advance. It is not a failed experiment and does not justify another model,
+another horizon or another metric.
+
+A degeneracy guard: if a clinical baseline's concordance is at or below 0.5 on
+its own cohort, the run exits non-zero. A published index cannot be worthless
+here, so that outcome means the join or the event coding is wrong.
+
+## Deviations
+
+Any change to the above after fitting begins is recorded here, dated, with the
+reason — not edited away.
+
+| Date | Change | Reason |
+| --- | --- | --- |
+| — | none yet | — |

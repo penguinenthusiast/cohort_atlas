@@ -1,0 +1,16 @@
+[project]
+name = "cohort-atlas"
+version = "0.1.0"
+description = "Does expression add prognostic information beyond a published clinical index?"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+cohort-atlas = "cohort_atlas.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cohort_atlas"]

@@ -1,0 +1,50 @@
+{
+  "study": "brca_metabric",
+  "api_base": "https://www.cbioportal.org/api",
+  "retrieved_utc": "2026-11-14T19:30:01Z",
+  "note": "Frozen cBioPortal responses. No expression values are downloaded: milestone 1 needs expression membership only.",
+  "files": {
+    "molecular-profiles": {
+      "url": "https://www.cbioportal.org/api/studies/brca_metabric/molecular-profiles",
+      "what": "available molecular profiles, recorded so a later milestone names one deliberately",
+      "bytes": 2202,
+      "sha256": "6510b58522d93555fb284e1e65924d5cb0864628a6f223fdcc3b87ebdf3b7041",
+      "records": 5
+    },
+    "mrna-sample-ids": {
+      "url": "https://www.cbioportal.org/api/sample-lists/brca_metabric_mrna/sample-ids",
+      "what": "which samples carry expression (membership only, no values)",
+      "bytes": 19802,
+      "sha256": "41c68eb79cc9747eb596d151c41a3d85a19dc40c9b0a2b832aaa4c0f2a4fa9fc",
+      "records": 1980
+    },
+    "patient-clinical": {
+      "url": "https://www.cbioportal.org/api/studies/brca_metabric/clinical-data?clinicalDataType=PATIENT&projection=SUMMARY&pageSize=200000",
+      "what": "patient attributes: survival, treatment, NPI, acquisition cohort",
+      "bytes": 7969136,
+      "sha256": "21dbdfd0195c2310e7153c3c1bf21e04e0277ff5ae7defc0ed595f7f09300e9e",
+      "records": 51528
+    },
+    "sample-clinical": {
+      "url": "https://www.cbioportal.org/api/studies/brca_metabric/clinical-data?clinicalDataType=SAMPLE&projection=SUMMARY&pageSize=200000",
+      "what": "sample attributes: tumour grade and size, receptor status",
+      "bytes": 6348451,
+      "sha256": "ae1201cd0d2f7196ec247b96d36fd46b88ccd461526a6b4c9c3be542b7b6e680",
+      "records": 27868
+    },
+    "samples": {
+      "url": "https://www.cbioportal.org/api/studies/brca_metabric/samples?projection=SUMMARY&pageSize=200000",
+      "what": "sample to patient mapping, so the join is explicit rather than assumed",
+      "bytes": 519587,
+      "sha256": "2401b522af57419e8c1220e91dfb5a0be29229e112341bdddde1f4f926b379d5",
+      "records": 2509
+    },
+    "study": {
+      "url": "https://www.cbioportal.org/api/studies/brca_metabric",
+      "what": "study record, for the release and citation",
+      "bytes": 951,
+      "sha256": "39b192433c081b471febeb10f6eacfb614110eece305e3e0015b50f1810415ce",
+      "records": 1
+    }
+  }
+}
