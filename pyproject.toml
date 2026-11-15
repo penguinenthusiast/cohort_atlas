@@ -16,6 +16,10 @@ dependencies = []
 # disclosed deviation in docs/pre-registration.md.
 baseline = [
     "lifelines>=0.30,<0.31",
+    # D26. Arm 2 fits over the whole gene matrix, which lifelines cannot do.
+    # It installs from wheels and needs no compiler -- the constraint that
+    # ruled scikit-survival out in the first place.
+    "scikit-learn>=1.9,<2",
 ]
 
 [project.scripts]

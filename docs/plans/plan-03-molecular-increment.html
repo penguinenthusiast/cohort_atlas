@@ -255,15 +255,15 @@ section li a, td a { overflow-wrap: anywhere; }
 <div class="shell">
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
-  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#constraints">Three measured constraints</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#arms">The two molecular arms</a></li><li><a href="#increment">What the increment is</a></li><li><a href="#stability">Stability, beside every gene list</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill approved toc-status">Approved · ready to build</span>
+  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#constraints">Three measured constraints</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#arms">The two molecular arms</a></li><li><a href="#increment">What the increment is</a></li><li><a href="#stability">Stability, beside every gene list</a></li><li><a href="#build">What gets built</a></li><li><a href="#m3-results">What M3 measured</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
+  <span class="pill approved toc-status">M3 built · increment measured</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 03</div>
   <h1>The molecular increment</h1>
   <p class="lede">This is the question the project exists to answer. M2 measured what the clinic already knew: <a class="term" href="#g-concordance">Uno&rsquo;s C</a> 0.699 at five years, from a published index and nothing else. M3 adds twenty thousand genes and measures whether that number moves &mdash; reported as a difference with an interval, beside how often the genes behind it reappear when the cohort is resampled.</p>
-  <div class="meta"><span class="pill approved">Approved · ready to build</span><span>Revision 2 · 14 Nov 2026</span><span>M3 · The molecular increment</span></div>
+  <div class="meta"><span class="pill approved">M3 built · increment measured</span><span>Revision 3 · 15 Nov 2026</span><span>M3 · The molecular increment</span></div>
   <p class="prose note" style="max-width:80ch">Everything this plan is allowed to do was fixed in <a href="../pre-registration.md">the pre-registration</a>, committed before any model existed. <a class="term" href="#g-prereg">Pre-registration</a> is what keeps a disappointing increment reportable rather than negotiable. Two of its choices turn out not to be buildable on this machine, which this plan confronts in the open rather than quietly substituting.</p>
 </header>
 
@@ -540,6 +540,52 @@ section li a, td a { overflow-wrap: anywhere; }
   </div>
 </section>
 
+<section id="m3-results">
+  <div class="section-head"><div class="eyebrow">15 November 2026 · M3 built</div><h2>What the increment measured</h2>
+  <p class="prose">The answer, read out of <a href="../../reports/molecular-increment.md">the increment report</a>. The pre-registration committed to publishing this exactly as readily as a positive result, which is the only reason that commitment was worth making.</p></div>
+
+  <div class="promise">
+    <div class="label">The headline</div>
+    <p>Adding expression to the clinical index changes <a class="term" href="#g-concordance">Uno&rsquo;s C</a> by <b>0.013 (95% CI -0.002 to 0.027)</b> at the pre-registered 60-month horizon on 1,793 METABRIC patients. <b>The interval contains zero.</b></p>
+    <p>The difference is larger than the pipeline&rsquo;s own noise floor of -0.004 (95% CI -0.006 to -0.001), so it is not purely machinery &mdash; but on this cohort, at this horizon, expression cannot be told apart from adding nothing.</p>
+  </div>
+
+  <div class="tablewrap" tabindex="0" role="region" aria-label="The increment across the grid">
+    <table>
+      <thead><tr><th scope="col">Horizon and metric</th><th scope="col">Harder bar</th><th scope="col">Arm 1 · screened Cox</th><th scope="col">Arm 2 · all genes</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">60 months · Uno&rsquo;s C</th><td class="tag">0.699 (Baseline A)</td><td>0.013 (95% CI -0.002 to 0.027)</td><td>-0.003 (95% CI -0.006 to 0.000)</td></tr>
+        <tr><th scope="row">60 months · Brier</th><td class="tag">0.157 (Baseline B)</td><td>0.001 (95% CI -0.003 to 0.006)</td><td>-0.002 (95% CI -0.007 to 0.002)</td></tr>
+        <tr><th scope="row">120 months · Uno&rsquo;s C</th><td class="tag">0.662 (Baseline B)</td><td>0.008 (95% CI -0.011 to 0.029)</td><td>-0.019 (95% CI -0.040 to 0.002)</td></tr>
+        <tr><th scope="row">120 months · Brier</th><td class="tag">0.211 (Baseline B)</td><td>-0.046 (95% CI -0.057 to -0.036)</td><td>-0.055 (95% CI -0.065 to -0.043)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card"><h3>The screen was not throwing away signal</h3>
+    <p>Arm 2 exists to answer the worry Arm 1 raises: with only three hundred genes a fold, what if the discarded ones mattered? They did not. Using every one of the 19,850 genes adds nothing at the primary, so the screening is not where the increment went.</p>
+    <p class="note">Had Arm 1 been built alone, &ldquo;maybe the discarded genes mattered&rdquo; would have been an objection with no answer. That is what the second arm bought.</p>
+  </div>
+
+  <div class="card"><h3>Both arms are worse at ten years</h3>
+    <p>At the 120-month horizon the <a class="term" href="#g-brier">Brier score</a> is clearly worse for both arms, with intervals excluding zero. The molecular models do not merely fail to help there; they degrade the probabilities. That cell is reported rather than left for a reader to notice.</p>
+  </div>
+
+  <div class="card"><h3>The gene lists are middling, and said to be</h3>
+    <p>Arm 1 keeps 300 genes a fold, 92 of them in all five (overlap 0.416). Arm 2 keeps between 6 and 14, with 4 common to all five (overlap 0.441). Where dozens of genes tie at the same frequency the count is reported rather than an invented top ten, because a shortlist would imply a ranking the data does not support.</p>
+  </div>
+
+  <div class="card"><h3>The first run failed its own negative control</h3>
+    <p>The pre-registered run reported &minus;0.013 and looked publishable. Its control &mdash; expression replaced by random numbers &mdash; came back at &minus;0.058: the pipeline scored far <i>below</i> the clinical baseline on noise. It was losing signal, not inventing it, and the report&rsquo;s own prose had anticipated only the inventing case.</p>
+    <p>Three causes, chased from &minus;0.058 to &minus;0.036 to &minus;0.004. The clinical index sat among the genes under one shared penalty and was shrunk with them. The screen ran outside the inner loop, so the molecular score the combiner trained on was optimistic and the combiner over-weighted it. Arm 2&rsquo;s penalty grid never converged and kept 85% of the genes.</p>
+    <p class="note"><b>The second cause passed every leakage test, correctly.</b> Nothing reached the outer test fold, so the headline was never inflated &mdash; the damage was to a score used <i>inside</i> training. A leak that makes the result worse sets off none of the usual alarms, and nothing but the control would have found it. The original run is kept verbatim in <a href="../../reports/molecular-increment-v1.md">molecular-increment-v1.md</a>, and the iteration is recorded in <a href="../pre-registration.md">the pre-registration</a>.</p>
+  </div>
+
+  <div class="basics"><div class="label">In plain terms · a result that cannot be told apart from nothing</div><p>An interval that includes zero does not mean expression is useless; it means this study cannot tell the difference between a small benefit and none at all. That is a statement about the evidence rather than about biology, and it is the honest thing to report. The temptation is to hunt for a subgroup or a horizon where the interval clears zero, which is precisely why the horizon and the metric were fixed in writing before any of this was computed.</p></div>
+
+  <p class="prose"><a href="../../reports/molecular-increment.md">Increment report</a> · <a href="../../reports/molecular-increment-v1.md">The superseded first run</a> · <a href="../pre-registration.md">Pre-registration and deviations</a></p>
+</section>
+
 <section id="tests">
   <div class="section-head"><div class="eyebrow">Implementation review</div><h2>Tests and checks</h2>
   <p class="prose">The M1 and M2 suites carry over. These are the additions, and the ones that matter must <b>fail</b>.</p></div>
@@ -641,7 +687,7 @@ section li a, td a { overflow-wrap: anywhere; }
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 03 · revision 2 · the molecular increment · approved 14 Nov 2026</footer>
+<footer>Cohort Atlas · Plan 03 · revision 3 · the molecular increment · approved 14 Nov, built 15 Nov 2026</footer>
 </main>
 </div>
 <script>

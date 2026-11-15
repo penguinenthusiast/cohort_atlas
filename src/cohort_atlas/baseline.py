@@ -179,6 +179,28 @@ def check_direction(prediction: OutOfFold) -> None:
         )
 
 
+PREDICTIONS_NAME = "baseline-predictions.csv"
+
+
+def write_predictions(result: dict, data: pd.DataFrame, path: Path) -> None:
+    """Persist the out-of-fold predictions so M3 compares against what was published.
+
+    Plan 03 forbids refitting the baseline inside the increment: a refit can
+    differ slightly from the published one, and then the reported difference is
+    partly a difference between two versions of the baseline.
+    """
+    frame = pd.DataFrame(index=data.index)
+    frame["duration"] = data["duration"]
+    frame["event"] = data["event"]
+    for name, entry in result["baselines"].items():
+        prediction = entry["prediction"]
+        frame[f"risk_{name}"] = prediction.risk
+        for horizon, series in prediction.survival.items():
+            frame[f"surv_{name}_{horizon}"] = series
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frame.sort_index().to_csv(path, float_format="%.10g")
+
+
 def run(records: list[Record], fold_path: Path) -> dict:
     """Fit, check and score both baselines. Deterministic from the committed seed."""
     data = frame(records)
@@ -202,6 +224,7 @@ def run(records: list[Record], fold_path: Path) -> dict:
         results[name] = {
             "label": label,
             "terms": terms,
+            "prediction": prediction,
             "coefficients": prediction.coefficients,
             "scores": scores,
             "assumptions": assumption_checks(data, terms),
@@ -216,6 +239,7 @@ def run(records: list[Record], fold_path: Path) -> dict:
         "folds": assignment,
         "baselines": results,
         "stronger": stronger,
+        "data": data,
     }
 
 

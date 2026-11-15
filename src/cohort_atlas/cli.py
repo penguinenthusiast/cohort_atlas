@@ -13,6 +13,8 @@ DEFAULT_DATA = Path("data/metabric")
 DEFAULT_REPORT = Path("reports/cohort-audit.md")
 DEFAULT_BASELINE_REPORT = Path("reports/clinical-baseline.md")
 DEFAULT_FOLDS = Path("data/folds.csv")
+DEFAULT_EXPRESSION = Path("data/expression")
+DEFAULT_INCREMENT_REPORT = Path("reports/molecular-increment.md")
 
 
 def _build(data_dir: Path) -> tuple[cohort.CohortBuild, dict]:
@@ -46,6 +48,18 @@ def main(argv: list[str] | None = None) -> int:
     fit.add_argument("--folds", type=Path, default=DEFAULT_FOLDS)
     fit.add_argument("--report", type=Path, default=DEFAULT_BASELINE_REPORT)
 
+    grab = sub.add_parser("expression", help="fetch and freeze the expression matrix")
+    grab.add_argument("--out", type=Path, default=DEFAULT_EXPRESSION)
+
+    inc = sub.add_parser("increment", help="run both molecular arms and report the increment")
+    inc.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    inc.add_argument("--expression", type=Path, default=DEFAULT_EXPRESSION)
+    inc.add_argument("--folds", type=Path, default=DEFAULT_FOLDS)
+    inc.add_argument("--baseline", type=Path, default=Path("reports"))
+    inc.add_argument("--report", type=Path, default=DEFAULT_INCREMENT_REPORT)
+    inc.add_argument("--render-only", action="store_true",
+                     help="re-render the report from saved figures, without refitting")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "snapshot":
@@ -60,6 +74,45 @@ def main(argv: list[str] | None = None) -> int:
             print(f"snapshot matches its manifest ({len(manifest['files'])} files)")
             return 0
 
+        if args.command == "expression":
+            from . import expression as expression_module  # needs the `baseline` extra
+
+            manifest = expression_module.fetch(args.out)
+            print(f"{manifest['present_genes']:,} genes x {manifest['samples']:,} samples, "
+                  f"{manifest['wire_bytes'] / 1e6:.0f} MB on the wire")
+            return 0
+
+        if args.command == "increment":
+            from . import baseline as baseline_module
+            from . import expression as expression_module
+            from . import folds as folds_module
+            from . import increment as increment_module
+            from .cohort import model_cohort
+
+            build, _ = _build(args.data)
+            records = model_cohort(build)
+            clinical = baseline_module.frame(records)
+            assignment = folds_module.read(args.folds)
+            folds_module.validate(assignment, records)
+            matrix = expression_module.load(args.expression)
+            predictions = increment_module.load_baseline_predictions(
+                args.baseline / baseline_module.PREDICTIONS_NAME
+            )
+            figures = args.report.parent / increment_module.FIGURES_NAME
+            if args.render_only:
+                result = increment_module.load_figures(figures)
+            else:
+                result = increment_module.run(clinical, matrix, assignment, predictions)
+                increment_module.save_figures(result, figures)
+            increment_module.write_report(result, args.report)
+            primary = result["primary"]
+            print(f"primary increment: {primary['delta'].format()} "
+                  f"({primary['arm']} vs {primary['baseline_label']})")
+            print(f"interval contains zero: "
+                  f"{'yes' if primary['delta'].spans_zero else 'no'}")
+            print(f"wrote {args.report}")
+            return 0
+
         if args.command == "baseline":
             from . import baseline as baseline_module  # needs the `baseline` extra
             from .cohort import model_cohort
@@ -68,6 +121,8 @@ def main(argv: list[str] | None = None) -> int:
             records = model_cohort(build)
             result = baseline_module.run(records, args.folds)
             baseline_module.write_report(result, manifest, args.report)
+            predictions = args.report.parent / baseline_module.PREDICTIONS_NAME
+            baseline_module.write_predictions(result, result["data"], predictions)
             stronger = result["baselines"][result["stronger"]]
             primary = stronger["scores"][baseline_module.PRIMARY_HORIZON]["concordance"]
             print(f"{result['n']:,} patients, {result['events']:,} deaths, "
@@ -77,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
                 score = entry["scores"][baseline_module.PRIMARY_HORIZON]["concordance"]
                 print(f"  {entry['label']}: Uno's C {score.format()}")
             print(f"the bar for M3 is {stronger['label']} at {primary.format()}")
-            print(f"wrote {args.report}")
+            print(f"wrote {args.report} and {predictions}")
             return 0
 
         build, manifest = _build(args.data)

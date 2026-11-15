@@ -13,7 +13,8 @@ prognostic information beyond a published clinical index?**
 
 Each build step has an HTML plan approved before any code was written:
 [01 cohort brief and outcome audit](docs/plans/plan-01-cohort-audit.html),
-[02 the clinical baseline](docs/plans/plan-02-clinical-baseline.html). The
+[02 the clinical baseline](docs/plans/plan-02-clinical-baseline.html),
+[03 the molecular increment](docs/plans/plan-03-molecular-increment.html). The
 scope is in the [cohort brief](docs/cohort-brief.md) and what milestones 2 and 3
 are allowed to do is fixed in the [pre-registration](docs/pre-registration.md),
 committed before any model exists.
@@ -38,6 +39,14 @@ uv run --python 3.12 python -m cohort_atlas.cli audit
 
 ```sh
 uv run --python 3.12 --extra baseline python -m cohort_atlas.cli baseline
+```
+
+```sh
+uv run --python 3.12 --extra baseline python -m cohort_atlas.cli expression
+```
+
+```sh
+uv run --python 3.12 --extra baseline python -m cohort_atlas.cli increment
 ```
 
 ```sh
@@ -119,6 +128,57 @@ confounding by indication — sicker patients receive it — not evidence that
 chemotherapy shortens life. The treatment flags are covariates for adjustment and
 are not interpretable as treatment effects, and the report says so where the
 number appears.
+
+## The answer
+
+**Adding expression to the clinical index changes Uno's C by
+0.013 (95% CI -0.002 to 0.027) at the pre-registered 60-month horizon.
+The interval contains zero.**
+
+That is larger than the pipeline's own noise floor of 0.004, so it is not purely
+machinery — but on this cohort, at this horizon, expression cannot be told apart
+from adding nothing. The pre-registration committed to publishing that as readily
+as a positive result, which is the only reason the commitment was worth making.
+
+| Horizon and metric | Screened Cox (300 genes/fold) | All 19,850 genes |
+| --- | --- | --- |
+| 60 months · Uno's C | **0.013 (95% CI -0.002 to 0.027)** | -0.003 (95% CI -0.006 to 0.000) |
+| 120 months · Uno's C | 0.008 (95% CI -0.011 to 0.029) | -0.019 (95% CI -0.040 to 0.002) |
+| 120 months · Brier | -0.046 (95% CI -0.057 to -0.036) | -0.055 (95% CI -0.065 to -0.043) |
+
+Three things sharpen it. **Using every gene adds nothing**, so the screen was not
+discarding signal — the objection that would otherwise have had no answer.
+**Both arms are clearly worse at ten-year calibration**, intervals excluding zero:
+they do not merely fail to help there, they degrade the probabilities. And the
+**gene lists are middling** — 92 of 300 genes common to all five folds in one arm,
+4 in the other — so where dozens tie, the count is reported rather than an invented
+top ten.
+
+## The first run failed its own negative control
+
+The pre-registered run reported −0.013 and looked publishable. Its control —
+expression replaced by random numbers, where the increment should be about zero —
+came back at **−0.058**: the pipeline scored far *below* the clinical baseline on
+noise. It was losing signal, not inventing it, and the report's own prose had
+anticipated only the inventing case.
+
+Three causes, chased from −0.058 to −0.036 to −0.004. The clinical index sat among
+the genes under one shared penalty and was shrunk with them. The univariate screen
+ran outside the inner loop, so the molecular score the combiner trained on was
+optimistic and the combiner over-weighted it. Arm 2's penalty grid never converged
+and kept 85% of the genes.
+
+The second cause is the one worth dwelling on: **it passed every leakage test,
+correctly.** Nothing reached the outer test fold, so the headline was never
+inflated — the damage was to a score used *inside* training. A leak that makes the
+result worse sets off none of the usual alarms, and nothing but the control would
+have found it.
+
+No pass/fail tolerance is declared for the control. The floor is stated as a number
+and every difference read against it, because declaring a threshold with the value
+already visible would be fitting the control rather than reading it. The original
+run is kept verbatim in [molecular-increment-v1.md](reports/molecular-increment-v1.md)
+and the iteration is recorded in [the pre-registration](docs/pre-registration.md).
 
 ## A disclosed deviation
 

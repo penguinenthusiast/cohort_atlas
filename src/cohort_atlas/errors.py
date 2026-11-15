@@ -54,3 +54,12 @@ class ProtocolError(CohortAtlasError):
     Not a bug: a request to do something the protocol did not authorise. The way
     through is a disclosed deviation in docs/pre-registration.md, not a flag.
     """
+
+
+class LeakageError(CohortAtlasError):
+    """A step learned from data was fitted on rows it was not supposed to see.
+
+    Plan 01's ladder, as a runtime check. Leakage does not crash and does not
+    look wrong: it inflates the result quietly and in the flattering direction,
+    so the only defence is a guard that refuses to proceed.
+    """
