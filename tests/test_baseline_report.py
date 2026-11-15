@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "metabric"
 REPORT = ROOT / "reports" / "clinical-baseline.md"
 PLAN2 = ROOT / "docs" / "plans" / "plan-02-clinical-baseline.html"
+README = ROOT / "README.md"
 FOLDS = ROOT / "data" / "folds.csv"
 
 _ESTIMATE = re.compile(r"(\d+\.\d+) \(95% CI (\d+\.\d+) to (\d+\.\d+)\)")
@@ -124,6 +125,19 @@ class TestBaselineReport(unittest.TestCase):
                 )
                 checked += 1
         self.assertGreaterEqual(checked, 8, "found too few figures to check")
+
+    def test_the_readme_states_the_same_concordances_as_the_report(self):
+        """The README is the entry point, so it drifts first and is read most."""
+        readme = README.read_text()
+        for horizon in (60, 120):
+            for column in (2, 3):
+                for line in self.text.splitlines():
+                    if line.startswith(f"| {horizon} months | Uno's C |"):
+                        cells = [c.strip() for c in line.strip("|").split("|")]
+                        self.assertIn(
+                            cells[column], readme,
+                            f"the README no longer states {cells[column]!r}",
+                        )
 
     def test_plan_02_names_the_same_harder_bar_as_the_report(self):
         plan = PLAN2.read_text()
