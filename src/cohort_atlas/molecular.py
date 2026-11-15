@@ -46,7 +46,7 @@ class ArmResult:
 
     name: str
     risk: pd.Series
-    survival: pd.Series                      # predicted P(survive past the horizon)
+    survival: dict                           # horizon -> Series of P(survive past it)
     genes_by_fold: dict[int, list[int]] = field(default_factory=dict)
     penalty_by_fold: dict[int, float] = field(default_factory=dict)
 
@@ -135,14 +135,27 @@ def combine(
 
 
 def _apply_combiner(model: CoxPHFitter, clinical_lp: np.ndarray,
-                    molecular: np.ndarray, horizon: int):
+                    molecular: np.ndarray, horizons):
+    """Risk, and survival probability at EVERY horizon that will be scored.
+
+    Returning one horizon was a real defect: the caller then used 60-month
+    probabilities to score the 120-month Brier, which is systematically
+    optimistic and made both arms look badly calibrated at ten years when the
+    fault was in the plumbing.
+    """
+    horizons = [horizons] if isinstance(horizons, (int, float)) else list(horizons)
     columns = {"clinical": clinical_lp}
-    if "molecular" in model.params_.index:
+    if "molecular" in model.params_.index and float(np.std(molecular)) > 1e-12:
         columns["molecular"] = molecular
     frame = pd.DataFrame(columns)
+    if "molecular" in model.params_.index and "molecular" not in frame:
+        # The final model selected nothing, so the score is constant and the
+        # combiner's coefficient would be applied to a flat column. The arm has
+        # nothing to say for this split; fall back to the clinical term alone.
+        frame = pd.DataFrame({"clinical": clinical_lp, "molecular": np.zeros(len(clinical_lp))})
     risk = model.predict_partial_hazard(frame).to_numpy()
-    survival = model.predict_survival_function(frame, times=[horizon]).loc[horizon].to_numpy()
-    return risk, survival
+    curves = model.predict_survival_function(frame, times=list(horizons))
+    return risk, {h: curves.loc[h].to_numpy() for h in horizons}
 
 
 def _concordance(times, events, risk) -> float:
@@ -168,10 +181,11 @@ class SplitFit:
     """One training/held-out split, fitted and predicted."""
 
     risk: np.ndarray
-    survival: np.ndarray
+    survival: dict          # horizon -> predicted P(survive past it)
     genes: list[int]
     penalty: float
     molecular_weight: float
+    degenerate: bool = False
 
 
 def fit_split_arm1(
@@ -180,7 +194,7 @@ def fit_split_arm1(
     tr: np.ndarray,
     te: np.ndarray,
     gene_ids: list[int],
-    horizon: int,
+    horizons,
     clinical_lp: np.ndarray,
     keep: int = SCREEN_SIZE,
 ) -> SplitFit:
@@ -253,10 +267,11 @@ def fit_split_arm1(
     combiner = combine(clinical_lp[tr], oof, times, events)
     final, chosen, final_cols = screened_fit(x_tr, times, events, best)
     molecular_te = score_of(final, final_cols, chosen, x_te)
-    risk_te, surv_te = _apply_combiner(combiner, clinical_lp[te], molecular_te, horizon)
+    risk_te, surv_te = _apply_combiner(combiner, clinical_lp[te], molecular_te, horizons)
     weight = (float(combiner.params_["molecular"])
               if "molecular" in combiner.params_.index else 0.0)
-    return SplitFit(risk_te, surv_te, [kept_ids[i] for i in chosen], best, weight)
+    return SplitFit(risk_te, surv_te, [kept_ids[i] for i in chosen], best, weight,
+                    degenerate=float(np.std(molecular_te)) <= 1e-12)
 
 
 def fit_arm1(
@@ -274,8 +289,9 @@ def fit_arm1(
         clinical_lp = np.log(np.clip(clinical["npi"].to_numpy(), 1e-9, None))
     index = list(clinical.index)
     position = {pid: i for i, pid in enumerate(index)}
+    horizons = list(horizon) if isinstance(horizon, (list, tuple)) else [horizon]
     risk = pd.Series(index=clinical.index, dtype=float)
-    survival = pd.Series(index=clinical.index, dtype=float)
+    survival = {h: pd.Series(index=clinical.index, dtype=float) for h in horizons}
     result = ArmResult("Arm 1 · screened Cox", risk, survival)
 
     for fold in range(assignment.n_folds):
@@ -283,11 +299,12 @@ def fit_arm1(
         tr = np.array([position[p] for p in sorted(train_ids)])
         te = np.array([position[p] for p in sorted(held_ids)])
         fitted = fit_split_arm1(
-            clinical, expression, tr, te, gene_ids, horizon, clinical_lp, keep
+            clinical, expression, tr, te, gene_ids, horizons, clinical_lp, keep
         )
         held = sorted(held_ids)
         risk.loc[held] = fitted.risk
-        survival.loc[held] = fitted.survival
+        for h in horizons:
+            survival[h].loc[held] = fitted.survival[h]
         result.genes_by_fold[fold] = fitted.genes
         result.penalty_by_fold[fold] = fitted.penalty
         log(f"  arm 1 fold {fold}: penalty {fitted.penalty}, {len(fitted.genes)} genes, "
@@ -304,7 +321,7 @@ def fit_split_arm2(
     tr: np.ndarray,
     te: np.ndarray,
     gene_ids: list[int],
-    horizon: int,
+    horizons,
     clinical_lp: np.ndarray,
 ) -> SplitFit:
     """Arm 2 on ONE split: every gene, weighted by the chance of still being observed.
@@ -322,12 +339,13 @@ def fit_split_arm2(
 
     # Survived past the horizon, with censored-before-horizon patients carrying
     # no weight because they say nothing about it.
-    label = (times > horizon).astype(int)
+    primary = list(horizons)[0] if not isinstance(horizons, (int, float)) else horizons
+    label = (times > primary).astype(int)
     g = censoring_distribution(times, events)
     weight = np.zeros(len(times))
-    past = times > horizon
-    died_before = (times <= horizon) & events
-    g_at_h = float(np.asarray(g(horizon)))
+    past = times > primary
+    died_before = (times <= primary) & events
+    g_at_h = float(np.asarray(g(primary)))
     g_before = np.asarray(g.before(times), dtype=float)
     if g_at_h > 0:
         weight[past] = 1.0 / g_at_h
@@ -366,10 +384,11 @@ def fit_split_arm2(
     nonzero = np.flatnonzero(final.coef_[0] != 0)
     combiner = combine(clinical_lp[tr][idx], -oof[idx], times[idx], events[idx])
     molecular_te = -final.predict_proba(x_te)[:, 1]
-    risk_te, surv_te = _apply_combiner(combiner, clinical_lp[te], molecular_te, horizon)
+    risk_te, surv_te = _apply_combiner(combiner, clinical_lp[te], molecular_te, horizons)
     weight_m = (float(combiner.params_["molecular"])
                 if "molecular" in combiner.params_.index else 0.0)
-    return SplitFit(risk_te, surv_te, [kept_ids[i] for i in nonzero], best, weight_m)
+    return SplitFit(risk_te, surv_te, [kept_ids[i] for i in nonzero], best, weight_m,
+                    degenerate=len(nonzero) == 0 or float(np.std(molecular_te)) <= 1e-12)
 
 
 def fit_arm2(
@@ -386,8 +405,9 @@ def fit_arm2(
         clinical_lp = np.log(np.clip(clinical["npi"].to_numpy(), 1e-9, None))
     index = list(clinical.index)
     position = {pid: i for i, pid in enumerate(index)}
+    horizons = list(horizon) if isinstance(horizon, (list, tuple)) else [horizon]
     risk = pd.Series(index=clinical.index, dtype=float)
-    survival = pd.Series(index=clinical.index, dtype=float)
+    survival = {h: pd.Series(index=clinical.index, dtype=float) for h in horizons}
     result = ArmResult("Arm 2 · all genes", risk, survival)
 
     for fold in range(assignment.n_folds):
@@ -395,11 +415,12 @@ def fit_arm2(
         tr = np.array([position[p] for p in sorted(train_ids)])
         te = np.array([position[p] for p in sorted(held_ids)])
         fitted = fit_split_arm2(
-            clinical, expression, tr, te, gene_ids, horizon, clinical_lp
+            clinical, expression, tr, te, gene_ids, horizons, clinical_lp
         )
         held = sorted(held_ids)
         risk.loc[held] = fitted.risk
-        survival.loc[held] = fitted.survival
+        for h in horizons:
+            survival[h].loc[held] = fitted.survival[h]
         result.genes_by_fold[fold] = fitted.genes
         result.penalty_by_fold[fold] = fitted.penalty
         log(f"  arm 2 fold {fold}: C={fitted.penalty}, {len(fitted.genes)} genes kept, "

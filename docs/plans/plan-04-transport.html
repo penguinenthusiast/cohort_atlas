@@ -255,15 +255,15 @@ section li a, td a { overflow-wrap: anywhere; }
 <div class="shell">
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
-  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#debt">What Plan 03 did not build</a></li><li><a href="#sites">The five sites, measured</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#design">How the transport test is run</a></li><li><a href="#calibration">Calibration, measured not corrected</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill approved toc-status">Approved · ready to build</span>
+  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#debt">What Plan 03 did not build</a></li><li><a href="#sites">The five sites, measured</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#design">How the transport test is run</a></li><li><a href="#calibration">Calibration, measured not corrected</a></li><li><a href="#build">What gets built</a></li><li><a href="#m4-results">What M4 measured</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
+  <span class="pill approved toc-status">M4 built · transport measured</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 04</div>
   <h1>Does it travel?</h1>
   <p class="lede">M3 measured what expression adds on patients drawn from the same five hospitals, split at random: 0.013 of <a class="term" href="#g-concordance">concordance</a>, with an interval containing zero. This step asks the harder question. Hold out a whole collection site, learn everything from the other four, and see what survives the move &mdash; a <a class="term" href="#g-transport">transport</a> test.</p>
-  <div class="meta"><span class="pill approved">Approved · ready to build</span><span>Revision 2 · 15 Nov 2026</span><span>M4 · Transport and calibration</span></div>
+  <div class="meta"><span class="pill approved">M4 built · transport measured</span><span>Revision 3 · 15 Nov 2026</span><span>M4 · Transport and calibration</span></div>
   <p class="prose note" style="max-width:80ch">This plan covers the measurement half of M4. The cohort explorer and the case study get their own plan, because an interface built while the numbers are still moving is an interface built twice.</p>
 </header>
 
@@ -528,6 +528,53 @@ section li a, td a { overflow-wrap: anywhere; }
   </div>
 </section>
 
+<section id="m4-results">
+  <div class="section-head"><div class="eyebrow">15 November 2026 · M4 built</div><h2>What the transport test measured</h2>
+  <p class="prose">Read out of <a href="../../reports/transport.md">the transport report</a>. The answer at the pre-registered primary is that the increment neither collapses nor improves when a whole site is held out.</p></div>
+
+  <div class="promise">
+    <div class="label">The headline</div>
+    <p>Holding out each collection site in turn, Arm 1&rsquo;s increment over the harder clinical baseline at 60 months runs from <b>+0.010 to +0.026</b> across the five sites. <b>All five intervals contain zero.</b></p>
+    <p>The random-fold estimate was 0.013 (95% CI &minus;0.002 to 0.027). Moving between sites costs essentially nothing, and the increment stays what it was: small, positive, and not distinguishable from nothing.</p>
+  </div>
+
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Arm 1 at the primary horizon, by held-out site">
+    <table>
+      <thead><tr><th scope="col">Held out</th><th scope="col" class="num">Patients</th><th scope="col" class="num">Baseline</th><th scope="col" class="num">Arm</th><th scope="col">Difference</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Site 1</th><td class="num">461</td><td class="num">0.720 (BA)</td><td class="num">0.741</td><td>0.020 (95% CI -0.007 to 0.049)</td></tr>
+        <tr><th scope="row">Site 2</th><td class="num">282</td><td class="num">0.767 (BA)</td><td class="num">0.787</td><td>0.020 (95% CI -0.016 to 0.056)</td></tr>
+        <tr><th scope="row">Site 3</th><td class="num">674</td><td class="num">0.661 (BA)</td><td class="num">0.677</td><td>0.016 (95% CI -0.009 to 0.042)</td></tr>
+        <tr><th scope="row">Site 4</th><td class="num">220</td><td class="num">0.726 (BA)</td><td class="num">0.752</td><td>0.026 (95% CI -0.031 to 0.088)</td></tr>
+        <tr><th scope="row">Site 5</th><td class="num">156</td><td class="num">0.686 (BA)</td><td class="num">0.696</td><td>0.010 (95% CI -0.041 to 0.064)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card"><h3>The baseline moves more than the increment does</h3>
+    <p>The clinical baseline itself ranges from 0.661 on site 3 to 0.767 on site 2 &mdash; a spread of about 0.1, roughly eight times the size of the increment being measured. Most of what differs between these sites is the patients, not the method.</p>
+    <p class="note">That is the argument for reporting five numbers rather than a mean. It is also the reason this report does not claim external validation: a gap between sites cannot be attributed to the laboratory rather than the case mix.</p>
+  </div>
+
+  <div class="card"><h3>One split selected nothing</h3>
+    <p>Arm 2 without site 3 chose zero genes at the strongest penalty, and the combiner then held a coefficient of &minus;44.247 on what had become a flat column. It produced plausible numbers only because the library normalises by the training mean &mdash; right by luck rather than by design.</p>
+    <p>Such a split now falls back to the clinical term alone and is labelled in the report. The row is kept rather than dropped, because a method that sometimes selects nothing is a finding about the method.</p>
+  </div>
+
+  <div class="card"><h3>Two defects this step found in the step before it</h3>
+    <p>The first transport run came back <i>better</i> than the random-fold run on every site, which is backwards from what holding out a site should do. Chasing that found two things wrong, neither of them in the transport code.</p>
+    <ul>
+      <li><b>The arms produced survival probabilities at 60 months only</b>, and the comparison reused that array to score the 120-month Brier &mdash; systematically optimistic. M3&rsquo;s claim that both arms were clearly worse at ten years was an artefact of this and is withdrawn; the corrected figures are in <a href="plan-03-molecular-increment.html#m3-results">Plan 03</a>.</li>
+      <li><b>Only one clinical baseline was being refit per site</b>, so cells where the other is harder compared the arm against a weaker bar. Both are now refit and the harder chosen per cell, measured on that site.</li>
+    </ul>
+    <p class="note">A result that is better than expected deserves the same scrutiny as one that is worse. Both milestones were re-run and the deviations recorded in <a href="../pre-registration.md">the pre-registration</a>.</p>
+  </div>
+
+  <div class="basics"><div class="label">In plain terms · what surviving the move does and does not show</div><p>The increment holding up when a whole hospital is held out is mildly reassuring: the small benefit is not purely an artefact of training and testing on the same place. But it was never distinguishable from zero to begin with, and holding out a site within one study is far weaker than trying the method on a genuinely independent cohort. The honest summary is that nothing got worse, not that anything was shown to work.</p></div>
+
+  <p class="prose"><a href="../../reports/transport.md">Transport report</a> · <a href="../../reports/expression-profile.md">Expression profile</a> · <a href="../pre-registration.md">Pre-registration and deviations</a></p>
+</section>
+
 <section id="tests">
   <div class="section-head"><div class="eyebrow">Implementation review</div><h2>Tests and checks</h2>
   <p class="prose">The existing suite carries over unchanged. These are the additions, and the ones that matter must <b>fail</b>.</p></div>
@@ -623,7 +670,7 @@ section li a, td a { overflow-wrap: anywhere; }
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 04 · revision 2 · does it travel? · approved 15 Nov 2026</footer>
+<footer>Cohort Atlas · Plan 04 · revision 3 · does it travel? · approved and built 15 Nov 2026</footer>
 </main>
 </div>
 <script>

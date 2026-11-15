@@ -61,11 +61,11 @@ class TestTheGrid(unittest.TestCase):
 
     def _arm(self, risk, survival=None):
         index = self.clinical.index
+        values = survival if survival is not None else np.full(len(index), 0.5)
         return molecular.ArmResult(
             "test arm",
             pd.Series(risk, index=index),
-            pd.Series(survival if survival is not None else np.full(len(index), 0.5),
-                      index=index),
+            {h: pd.Series(values, index=index) for h in (60, 120)},
             {0: [1, 2], 1: [2, 3]},
         )
 
@@ -104,7 +104,8 @@ class TestTheGrid(unittest.TestCase):
             (self.clinical["duration"] > 60).astype(float).values, index=index
         )
         arm = molecular.ArmResult(
-            "perfect", pd.Series(self.truth, index=index), perfect, {0: [1]}
+            "perfect", pd.Series(self.truth, index=index),
+            {h: perfect for h in (60, 120)}, {0: [1]}
         )
         cells = increment.compare(arm, self.baseline, self.clinical)
         cell = next(c for c in cells if c["metric"] == "brier" and c["horizon"] == 60)

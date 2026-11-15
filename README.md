@@ -148,8 +148,12 @@ as a positive result, which is the only reason the commitment was worth making.
 
 Three things sharpen it. **Using every gene adds nothing**, so the screen was not
 discarding signal — the objection that would otherwise have had no answer.
-**Both arms are clearly worse at ten-year calibration**, intervals excluding zero:
-they do not merely fail to help there, they degrade the probabilities. And the
+**At ten years the two arms differ**: Arm 2's Brier score is worse by -0.016 (95% CI -0.022 to -0.009),
+an interval excluding zero, while Arm 1 at -0.006 (95% CI -0.013 to 0.001) is not distinguishable from the
+baseline. (An earlier version of this README said both arms were clearly worse
+there. That was an artefact of scoring the 120-month Brier with 60-month
+probabilities, found while building M4 and recorded in
+[the pre-registration](docs/pre-registration.md).) And the
 **gene lists are middling** — 92 of 300 genes common to all five folds in one arm,
 4 in the other — so where dozens tie, the count is reported rather than an invented
 top ten.

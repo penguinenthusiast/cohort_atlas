@@ -170,8 +170,11 @@ def compare(
             # Harder means higher concordance, or lower Brier.
             harder = max(candidates, key=lambda k: candidates[k][0]) if metric == "concordance" \
                 else min(candidates, key=lambda k: candidates[k][0])
+            # The arm's survival is per horizon. Reusing the 60-month array at
+            # 120 months was a real defect: it made both arms look badly
+            # calibrated at ten years when the fault was in the plumbing.
             arm_values = (
-                arm.risk if metric == "concordance" else arm.survival
+                arm.risk if metric == "concordance" else arm.survival[horizon]
             ).reindex(index).to_numpy()
             cells.append(
                 _cell(times, events, position, metric, horizon,
@@ -210,7 +213,7 @@ def negative_control(
     try:
         molecular.COX_PENALTIES = (NEGATIVE_CONTROL_PENALTY,)
         arm = molecular.fit_arm1(
-            clinical, noise, assignment, gene_ids, PRIMARY_HORIZON,
+            clinical, noise, assignment, gene_ids, list(HORIZONS),
             keep=SCREEN_SIZE, clinical_lp=clinical_lp, log=lambda *_: None,
         )
     finally:
@@ -353,10 +356,10 @@ def run(
     arms, stability = {}, {}
     for fit in (molecular.fit_arm1, molecular.fit_arm2):
         arm = (
-            fit(clinical, expression, assignment, gene_ids, PRIMARY_HORIZON,
+            fit(clinical, expression, assignment, gene_ids, list(HORIZONS),
                 clinical_lp=lp, log=log)
             if fit is molecular.fit_arm2 else
-            fit(clinical, expression, assignment, gene_ids, PRIMARY_HORIZON,
+            fit(clinical, expression, assignment, gene_ids, list(HORIZONS),
                 keep=SCREEN_SIZE, clinical_lp=lp, log=log)
         )
         cells = compare(arm, baseline, clinical)

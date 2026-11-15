@@ -110,7 +110,8 @@ class TestArms(unittest.TestCase):
             keep=10, log=lambda *_: None,
         )
         self.assertEqual(len(arm.risk.dropna()), len(self.clinical))
-        self.assertEqual(len(arm.survival.dropna()), len(self.clinical))
+        for horizon, series in arm.survival.items():
+            self.assertEqual(len(series.dropna()), len(self.clinical), horizon)
 
     def test_arm1_chooses_genes_separately_in_each_fold(self):
         arm = molecular.fit_arm1(
@@ -144,7 +145,8 @@ class TestArms(unittest.TestCase):
             self.clinical, self.expression, self.assignment, self.genes, 60,
             keep=10, log=lambda *_: None,
         )
-        self.assertTrue(((arm.survival >= 0) & (arm.survival <= 1)).all())
+        for series in arm.survival.values():
+            self.assertTrue(((series >= 0) & (series <= 1)).all())
 
 
 @unittest.skipUnless(HAVE_DEPS, "needs the `baseline` extra")

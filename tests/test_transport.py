@@ -78,10 +78,10 @@ class TestTheMinimumEventRule(unittest.TestCase):
     def test_a_site_with_too_few_events_gets_no_score(self):
         clinical = self._clinical(40, deaths_by_60=3)
         split = transport.SiteSplit("1", np.arange(0), np.arange(40))
+        flat = np.linspace(0.1, 0.9, 40)
         cells = transport.compare_on_site(
-            clinical, split,
-            np.linspace(0, 1, 40), np.linspace(0, 1, 40),
-            np.linspace(0, 1, 40), np.linspace(0, 1, 40),
+            clinical, split, flat, {60: flat, 120: flat},
+            {"A": {"risk": flat, "survival": {60: flat, 120: flat}}},
         )
         primary = [c for c in cells if c["horizon"] == 60]
         self.assertTrue(all(c["refused"] for c in primary))
@@ -91,9 +91,10 @@ class TestTheMinimumEventRule(unittest.TestCase):
         clinical = self._clinical(80, deaths_by_60=40)
         split = transport.SiteSplit("1", np.arange(0), np.arange(80))
         risk = clinical["npi"].to_numpy()
+        surv = np.linspace(0.1, 0.9, 80)
         cells = transport.compare_on_site(
-            clinical, split, risk, np.linspace(0.1, 0.9, 80),
-            risk, np.linspace(0.1, 0.9, 80),
+            clinical, split, risk, {60: surv, 120: surv},
+            {"A": {"risk": risk, "survival": {60: surv, 120: surv}}},
         )
         scored = [c for c in cells if c["horizon"] == 60 and not c["refused"]]
         self.assertTrue(scored)
@@ -115,8 +116,11 @@ class TestIdenticalArmsGiveZero(unittest.TestCase):
             index=[f"P{i:03d}" for i in range(n)],
         )
         split = transport.SiteSplit("1", np.arange(0), np.arange(n))
-        same = np.linspace(0, 1, n)
-        cells = transport.compare_on_site(clinical, split, same, same, same, same)
+        same = np.linspace(0.05, 0.95, n)
+        cells = transport.compare_on_site(
+            clinical, split, same, {60: same, 120: same},
+            {"A": {"risk": same, "survival": {60: same, 120: same}}},
+        )
         for cell in cells:
             if not cell["refused"]:
                 self.assertAlmostEqual(cell["delta"].point, 0.0, places=10)
@@ -125,3 +129,33 @@ class TestIdenticalArmsGiveZero(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_DEPS, "needs the `baseline` extra")
+class TestTheHarderBaselineIsChosenPerCell(unittest.TestCase):
+    """D23: compare against the harder bar in each cell, measured on this site.
+
+    Refitting only one baseline quietly compared the arm against a weaker bar
+    at 120 months and flattered it. The choice is now made per cell.
+    """
+
+    def test_the_better_ranking_baseline_is_used_for_concordance(self):
+        n = 120
+        truth = np.linspace(-2, 2, n)
+        clinical = pd.DataFrame(
+            {"duration": np.clip(150 - 30 * truth, 1, None),
+             "event": [1] * 90 + [0] * 30,
+             "npi": truth},
+            index=[f"P{i:03d}" for i in range(n)],
+        )
+        split = transport.SiteSplit("1", np.arange(0), np.arange(n))
+        good, bad = truth, np.random.default_rng(0).normal(size=n)
+        surv = np.linspace(0.1, 0.9, n)
+        cells = transport.compare_on_site(
+            clinical, split, good, {60: surv, 120: surv},
+            {"A": {"risk": bad, "survival": {60: surv, 120: surv}},
+             "B": {"risk": good, "survival": {60: surv, 120: surv}}},
+        )
+        for cell in cells:
+            if cell["metric"] == "concordance" and not cell["refused"]:
+                self.assertEqual(cell["baseline"], "B", "the weaker baseline was used")

@@ -134,14 +134,28 @@ class TestIncrementReport(unittest.TestCase):
         readme = (ROOT / "README.md").read_text()
         checked = 0
         for cells in self._rows():
-            if cells[2] != "Uno's C":
-                continue
             difference = cells[5]
-            self.assertIn(difference, plan, f"Plan 03 no longer states {difference!r}")
-            if cells[1].startswith("60") or "120" in cells[1]:
-                self.assertIn(difference, readme, f"the README no longer states {difference!r}")
-            checked += 1
-        self.assertGreaterEqual(checked, 4)
+            # Every metric, not just concordance. Checking only Uno's C let a
+            # withdrawn Brier claim survive in both pages unnoticed.
+            if cells[2] == "Uno's C" or cells[1].startswith("120"):
+                self.assertIn(difference, plan, f"Plan 03 no longer states {difference!r}")
+                checked += 1
+        self.assertGreaterEqual(checked, 6)
+
+    def test_neither_page_still_claims_both_arms_fail_at_ten_years(self):
+        """A withdrawn claim must not survive anywhere it was written."""
+        for name, path in (("Plan 03", ROOT / "docs" / "plans" / "plan-03-molecular-increment.html"),
+                           ("the README", ROOT / "README.md")):
+            text = path.read_text()
+            self.assertNotIn("clearly worse for both arms", text, name)
+            self.assertNotIn("Both arms are clearly worse at ten-year", text, name)
+            # The withdrawn figures must be named, not just the word "artefact",
+            # which appears elsewhere on these pages for other reasons.
+            self.assertIn(
+                "scoring the 120-month Brier with 60-month" if "README" in str(path)
+                else "reused that array to score the 120-month Brier",
+                text, f"{name} does not explain what was withdrawn",
+            )
 
     def test_the_baseline_was_not_refitted(self):
         self.assertIn("not refitted", self.text)

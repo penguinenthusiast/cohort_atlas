@@ -23,11 +23,11 @@ whichever clinical baseline is harder in that cell, as M2 measured.
 | Arm 1 · screened Cox | 60 months | Uno's C | 0.699 (Baseline A) | 0.712 | 0.013 (95% CI -0.002 to 0.027) | yes |
 | Arm 1 · screened Cox | 60 months | Brier | 0.157 (Baseline B) | 0.156 | 0.001 (95% CI -0.003 to 0.006) | yes |
 | Arm 1 · screened Cox | 120 months | Uno's C | 0.662 (Baseline B) | 0.671 | 0.008 (95% CI -0.011 to 0.029) | yes |
-| Arm 1 · screened Cox | 120 months | Brier | 0.211 (Baseline B) | 0.257 | -0.046 (95% CI -0.057 to -0.036) | no |
+| Arm 1 · screened Cox | 120 months | Brier | 0.211 (Baseline B) | 0.217 | -0.006 (95% CI -0.013 to 0.001) | yes |
 | Arm 2 · all genes | 60 months | Uno's C | 0.699 (Baseline A) | 0.697 | -0.003 (95% CI -0.006 to 0.000) | yes |
 | Arm 2 · all genes | 60 months | Brier | 0.157 (Baseline B) | 0.159 | -0.002 (95% CI -0.007 to 0.002) | yes |
 | Arm 2 · all genes | 120 months | Uno's C | 0.662 (Baseline B) | 0.643 | -0.019 (95% CI -0.040 to 0.002) | yes |
-| Arm 2 · all genes | 120 months | Brier | 0.211 (Baseline B) | 0.265 | -0.055 (95% CI -0.065 to -0.043) | no |
+| Arm 2 · all genes | 120 months | Brier | 0.211 (Baseline B) | 0.226 | -0.016 (95% CI -0.022 to -0.009) | no |
 
 At the pre-registered primary — Uno's C at 60 months — the increment is
 **0.013 (95% CI -0.002 to 0.027)** for Arm 1 · screened Cox, against Baseline A.

@@ -26,7 +26,7 @@ from lifelines import CoxPHFitter
 
 from . import calibration as calibration_module
 from . import molecular
-from .baseline import BASELINE_A, PRIMARY_HORIZON, SECONDARY_HORIZON
+from .baseline import BASELINE_A, BASELINE_B, PRIMARY_HORIZON, SECONDARY_HORIZON
 from .errors import ProtocolError
 from .metrics import bootstrap
 from .survival import brier, unos_c
@@ -75,24 +75,33 @@ def site_splits(site: np.ndarray) -> list[SiteSplit]:
     return splits
 
 
-def fit_baseline_split(
-    clinical: pd.DataFrame, split: SiteSplit, horizon: int
-) -> tuple[np.ndarray, np.ndarray]:
-    """Refit the clinical baseline inside the training sites (D28).
+def fit_baseline_split(clinical: pd.DataFrame, split: SiteSplit) -> dict[str, dict]:
+    """Refit BOTH clinical baselines inside the training sites (D28).
 
     Plan 03 forbade refitting the baseline, to stop a differently-fitted one
     contaminating a comparison on shared folds. There are no frozen predictions
     for a site split, and reusing the random-fold ones would pit a model that
     never saw this site against a baseline that did. Both sides are refitted
     together, which is what keeps the comparison paired.
+
+    Both A and B, because D23 compares against the HARDER bar in each cell and
+    which one that is depends on the horizon and the metric -- M2 measured A
+    harder on concordance at 60 months and B harder everywhere else. Refitting
+    only A would quietly compare the arm against a weaker bar at 120 months and
+    flatter it.
     """
-    terms = list(BASELINE_A)
-    train = clinical.iloc[split.train][terms + ["duration", "event"]]
-    held = clinical.iloc[split.held][terms]
-    model = CoxPHFitter().fit(train, duration_col="duration", event_col="event")
-    risk = model.predict_partial_hazard(held).to_numpy()
-    survival = model.predict_survival_function(held, times=[horizon]).loc[horizon].to_numpy()
-    return risk, survival
+    out: dict[str, dict] = {}
+    for name, terms in (("A", BASELINE_A), ("B", BASELINE_B)):
+        columns = list(terms)
+        train = clinical.iloc[split.train][columns + ["duration", "event"]]
+        held = clinical.iloc[split.held][columns]
+        model = CoxPHFitter().fit(train, duration_col="duration", event_col="event")
+        curves = model.predict_survival_function(held, times=list(HORIZONS))
+        out[name] = {
+            "risk": model.predict_partial_hazard(held).to_numpy(),
+            "survival": {h: curves.loc[h].to_numpy() for h in HORIZONS},
+        }
+    return out
 
 
 def _score(times, events, idx, values, metric, horizon):
@@ -109,23 +118,37 @@ def compare_on_site(
     clinical: pd.DataFrame,
     split: SiteSplit,
     arm_risk: np.ndarray,
-    arm_survival: np.ndarray,
-    base_risk: np.ndarray,
-    base_survival: np.ndarray,
+    arm_survival: dict[int, np.ndarray],
+    baselines: dict[str, dict],
 ) -> list[dict]:
-    """Score one held-out site, arm against refitted baseline, with intervals."""
+    """Score one held-out site against the HARDER refitted baseline in each cell."""
     times = clinical["duration"].to_numpy()[split.held]
     events = clinical["event"].to_numpy().astype(bool)[split.held]
+    whole_rows = np.arange(len(times))
     cells = []
     for horizon in HORIZONS:
         deaths = int(((times <= horizon) & events).sum())
         for metric in ("concordance", "brier"):
-            arm_values = arm_risk if metric == "concordance" else arm_survival
-            base_values = base_risk if metric == "concordance" else base_survival
+            arm_values = arm_risk if metric == "concordance" else arm_survival[horizon]
+            # Which baseline is harder here is measured on this site, not assumed.
+            scores = {}
+            for name, fitted in baselines.items():
+                values = (fitted["risk"] if metric == "concordance"
+                          else fitted["survival"][horizon])
+                scores[name] = (
+                    _score(times, events, whole_rows, values, metric, horizon), values
+                )
+            if all(v[0] is None for v in scores.values()):
+                harder = "A"
+            elif metric == "concordance":
+                harder = max(scores, key=lambda k: scores[k][0] if scores[k][0] is not None else -1)
+            else:
+                harder = min(scores, key=lambda k: scores[k][0] if scores[k][0] is not None else 9e9)
+            base_values = scores[harder][1]
             if deaths < MIN_EVENTS:
                 cells.append({
                     "site": split.site, "horizon": horizon, "metric": metric,
-                    "events": deaths, "refused": True,
+                    "events": deaths, "refused": True, "baseline": harder,
                 })
                 continue
 
@@ -137,12 +160,11 @@ def compare_on_site(
                     return None
                 return arm - base if metric == "concordance" else base - arm
 
-            whole = np.arange(len(times))
             cells.append({
                 "site": split.site, "horizon": horizon, "metric": metric,
-                "events": deaths, "refused": False,
-                "arm_score": _score(times, events, whole, arm_values, metric, horizon),
-                "baseline_score": _score(times, events, whole, base_values, metric, horizon),
+                "events": deaths, "refused": False, "baseline": harder,
+                "arm_score": _score(times, events, whole_rows, arm_values, metric, horizon),
+                "baseline_score": scores[harder][0],
                 "delta": bootstrap(improvement, list(range(len(times))),
                                    label=f"{split.site} {metric} at {horizon}"),
             })
@@ -171,11 +193,11 @@ def run(
         for split in splits:
             fitted = fit(
                 clinical, expression_matrix, split.train, split.held,
-                gene_ids, PRIMARY_HORIZON, clinical_lp,
+                gene_ids, list(HORIZONS), clinical_lp,
             )
-            base_risk, base_survival = fit_baseline_split(clinical, split, PRIMARY_HORIZON)
+            baselines = fit_baseline_split(clinical, split)
             cells.extend(compare_on_site(
-                clinical, split, fitted.risk, fitted.survival, base_risk, base_survival
+                clinical, split, fitted.risk, fitted.survival, baselines
             ))
             held_times = clinical["duration"].to_numpy()[split.held]
             held_events = clinical["event"].to_numpy().astype(bool)[split.held]
@@ -183,8 +205,10 @@ def run(
                 "site": split.site, "trained_on": int(len(split.train)),
                 "held": int(len(split.held)), "genes": len(fitted.genes),
                 "penalty": fitted.penalty, "molecular_weight": fitted.molecular_weight,
+                "degenerate": fitted.degenerate,
                 "calibration": calibration_module.deciles(
-                    held_times, held_events, fitted.survival, horizon=PRIMARY_HORIZON
+                    held_times, held_events, fitted.survival[PRIMARY_HORIZON],
+                    horizon=PRIMARY_HORIZON,
                 ),
             })
             log(f"  {name} without site {split.site}: {len(fitted.genes)} genes, "
@@ -234,15 +258,23 @@ def write_report(result: dict, random_fold: dict | None, path: Path) -> str:
                   f"minimum of {MIN_EVENTS} |")
             else:
                 w(f"| {cell['site']} | {held} | {cell['horizon']} months | {metric} "
-                  f"| {cell['baseline_score']:.3f} | {cell['arm_score']:.3f} "
-                  f"| {cell['delta'].format()} |")
+                  f"| {cell['baseline_score']:.3f} (B{cell['baseline']}) "
+                  f"| {cell['arm_score']:.3f} | {cell['delta'].format()} |")
         w("")
-        w("| Site | Trained on | Genes kept | Penalty | Molecular weight |")
-        w("| --- | ---: | ---: | ---: | ---: |")
+        w("| Site | Trained on | Genes kept | Penalty | Molecular weight | |")
+        w("| --- | ---: | ---: | ---: | ---: | --- |")
         for d in result["details"][arm_name]:
+            flag = ("**selected nothing — fell back to the clinical model**"
+                    if d.get("degenerate") else "")
             w(f"| {d['site']} | {d['trained_on']:,} | {d['genes']:,} | {d['penalty']} "
-              f"| {d['molecular_weight']:+.3f} |")
+              f"| {d['molecular_weight']:+.3f} | {flag} |")
         w("")
+        if any(d.get("degenerate") for d in result["details"][arm_name]):
+            w("A split where the molecular model selects no genes has nothing to say, so")
+            w("its prediction falls back to the clinical term alone rather than applying a")
+            w("coefficient to a flat column. The row is kept and labelled rather than")
+            w("dropped, because a method that sometimes selects nothing is a finding.")
+            w("")
 
     w("## Calibration")
     w("")

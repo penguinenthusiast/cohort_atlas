@@ -149,12 +149,12 @@
         "metric": "brier",
         "horizon": 120,
         "baseline_label": "Baseline B",
-        "arm_score": 0.2571273165438384,
+        "arm_score": 0.21689555059120752,
         "baseline_score": 0.21076276528411414,
         "delta": {
-          "point": -0.046364551259724274,
-          "low": -0.05697302737612466,
-          "high": -0.035530018720366784,
+          "point": -0.00613278530709338,
+          "low": -0.01282285530481095,
+          "high": 0.0006423083403181241,
           "label": "brier at 120 months",
           "resamples": 2000
         }
@@ -207,12 +207,12 @@
         "metric": "brier",
         "horizon": 120,
         "baseline_label": "Baseline B",
-        "arm_score": 0.2652647166454117,
+        "arm_score": 0.22631663878843475,
         "baseline_score": 0.21076276528411414,
         "delta": {
-          "point": -0.05450195136129754,
-          "low": -0.06529993855935316,
-          "high": -0.04301412827370952,
+          "point": -0.015553873504320609,
+          "low": -0.022285287762940722,
+          "high": -0.008859644444566167,
           "label": "brier at 120 months",
           "resamples": 2000
         }
