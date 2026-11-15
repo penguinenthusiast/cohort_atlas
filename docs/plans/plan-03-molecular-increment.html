@@ -256,14 +256,14 @@ section li a, td a { overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
   <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#constraints">Three measured constraints</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#arms">The two molecular arms</a></li><li><a href="#increment">What the increment is</a></li><li><a href="#stability">Stability, beside every gene list</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">Approved · ready to build</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 03</div>
   <h1>The molecular increment</h1>
   <p class="lede">This is the question the project exists to answer. M2 measured what the clinic already knew: <a class="term" href="#g-concordance">Uno&rsquo;s C</a> 0.699 at five years, from a published index and nothing else. M3 adds twenty thousand genes and measures whether that number moves &mdash; reported as a difference with an interval, beside how often the genes behind it reappear when the cohort is resampled.</p>
-  <div class="meta"><span class="pill wait">Awaiting your approval</span><span>Revision 1 · 14 Nov 2026</span><span>M3 · The molecular increment</span></div>
+  <div class="meta"><span class="pill approved">Approved · ready to build</span><span>Revision 2 · 14 Nov 2026</span><span>M3 · The molecular increment</span></div>
   <p class="prose note" style="max-width:80ch">Everything this plan is allowed to do was fixed in <a href="../pre-registration.md">the pre-registration</a>, committed before any model existed. <a class="term" href="#g-prereg">Pre-registration</a> is what keeps a disappointing increment reportable rather than negotiable. Two of its choices turn out not to be buildable on this machine, which this plan confronts in the open rather than quietly substituting.</p>
 </header>
 
@@ -567,31 +567,31 @@ section li a, td a { overflow-wrap: anywhere; }
 
 <section id="decisions">
   <div class="section-head"><div class="eyebrow">Your checkpoint</div><h2>Decisions for you</h2>
-  <p class="prose">Numbering continues from Plan 02, which settled D12 to D18. Each carries a recommendation; approving this plan takes them as written.</p></div>
+  <p class="prose">Numbering continues from Plan 02, which settled D12 to D18. All eight below were approved as recommended on 14 November 2026, so each records the course taken rather than a proposal. A later change to any of them is a disclosed deviation, recorded in <a href="../pre-registration.md">the pre-registration</a>.</p></div>
   <div class="decisions">
-    <div class="decision"><span class="k">D19</span><div class="q">Open · How the expression matrix is fetched and frozen.</div>
-      <p class="rec"><b>Recommendation:</b> chunked requests with gzip on the wire, a checksum per chunk, the gene count recorded by the fetch, stored as a compact float array. Measured at 12.1 bytes per value compressed against 246.6 uncompressed, so about 0.48 GB rather than 9.8 GB. The bulk tarball route returns 403 and is not an option.</p>
+    <div class="decision settled"><span class="k">D19</span><div class="q">Settled · How the expression matrix is fetched and frozen.</div>
+      <p class="rec"><b>Taken as recommended:</b> chunked requests with gzip on the wire, a checksum per chunk, the gene count recorded by the fetch, stored as a compact float array. Measured at 12.1 bytes per value compressed against 246.6 uncompressed, so about 0.48 GB rather than 9.8 GB. The bulk tarball route returns 403 and is not an option.</p>
     </div>
-    <div class="decision"><span class="k">D20</span><div class="q">Open · What counts as the gene universe.</div>
-      <p class="rec"><b>Recommendation:</b> every gene the profile reports, with no filtering by annotation, variance or anything else before the folds. Any filter is a choice made on the whole cohort, and the whole cohort includes the patients each model will be scored on.</p>
+    <div class="decision settled"><span class="k">D20</span><div class="q">Settled · What counts as the gene universe.</div>
+      <p class="rec"><b>Taken as recommended:</b> every gene the profile reports, with no filtering by annotation, variance or anything else before the folds. Any filter is a choice made on the whole cohort, and the whole cohort includes the patients each model will be scored on.</p>
     </div>
-    <div class="decision"><span class="k">D21</span><div class="q">Open · How Arm 1 handles twenty thousand genes it cannot fit.</div>
-      <p class="rec"><b>Recommendation:</b> a univariate screen to a declared number of genes, refitted inside each training fold, then an elastic-net Cox on the survivors. Declare the number in advance rather than tuning it, so the screen cannot become a second place to search. The measured cost table in <a href="#constraints">the constraints</a> is why this is necessary rather than preferred.</p>
+    <div class="decision settled"><span class="k">D21</span><div class="q">Settled · How Arm 1 handles twenty thousand genes it cannot fit.</div>
+      <p class="rec"><b>Taken as recommended:</b> a univariate screen to a declared number of genes, refitted inside each training fold, then an elastic-net Cox on the survivors. Declare the number in advance rather than tuning it, so the screen cannot become a second place to search. The measured cost table in <a href="#constraints">the constraints</a> is why this is necessary rather than preferred.</p>
     </div>
-    <div class="decision"><span class="k">D22</span><div class="q">Open · What replaces the unavailable survival forest.</div>
-      <p class="rec"><b>Recommendation:</b> an inverse-probability-weighted elastic-net model of survival past the pre-registered horizon, over every gene. It is a genuinely different model class, it is computable on the full matrix at about 30 seconds a fit, and it answers a question Arm 1 raises anyway &mdash; whether the screening throws away signal. Recorded as a disclosed deviation, as M2&rsquo;s metrics were.</p>
+    <div class="decision settled"><span class="k">D22</span><div class="q">Settled · What replaces the unavailable survival forest.</div>
+      <p class="rec"><b>Taken as recommended:</b> an inverse-probability-weighted elastic-net model of survival past the pre-registered horizon, over every gene. It is a genuinely different model class, it is computable on the full matrix at about 30 seconds a fit, and it answers a question Arm 1 raises anyway &mdash; whether the screening throws away signal. Recorded as a disclosed deviation, as M2&rsquo;s metrics were.</p>
     </div>
-    <div class="decision"><span class="k">D23</span><div class="q">Open · What the increment is measured against.</div>
-      <p class="rec"><b>Recommendation:</b> the harder clinical bar in each cell of the horizon-by-metric grid M2 produced, using the frozen out-of-fold baseline predictions rather than a refit. Report the whole grid. A single number against a single baseline would let an arm that clears one cell be presented as though it cleared them all.</p>
+    <div class="decision settled"><span class="k">D23</span><div class="q">Settled · What the increment is measured against.</div>
+      <p class="rec"><b>Taken as recommended:</b> the harder clinical bar in each cell of the horizon-by-metric grid M2 produced, using the frozen out-of-fold baseline predictions rather than a refit. Report the whole grid. A single number against a single baseline would let an arm that clears one cell be presented as though it cleared them all.</p>
     </div>
-    <div class="decision"><span class="k">D24</span><div class="q">Open · How stability is measured and reported.</div>
-      <p class="rec"><b>Recommendation:</b> selection frequency per gene across outer folds and across resamples, plus the Jaccard overlap between fold-level lists and the number of genes each fit keeps. No gene named in prose without its frequency; a low-overlap list reported as a fact about this cohort, not a finding about the disease.</p>
+    <div class="decision settled"><span class="k">D24</span><div class="q">Settled · How stability is measured and reported.</div>
+      <p class="rec"><b>Taken as recommended:</b> selection frequency per gene across outer folds and across resamples, plus the Jaccard overlap between fold-level lists and the number of genes each fit keeps. No gene named in prose without its frequency; a low-overlap list reported as a fact about this cohort, not a finding about the disease.</p>
     </div>
-    <div class="decision"><span class="k">D25</span><div class="q">Open · One pre-registered run, not a search.</div>
-      <p class="rec"><b>Recommendation:</b> run it once, at roughly 75 minutes, and treat any rerun with changed settings as a disclosed deviation recorded in the pre-registration. The acceptance rule already names &ldquo;the clinical index is as good&rdquo; as a legitimate outcome, and that clause is worth nothing if a disappointing run can quietly become the first of several.</p>
+    <div class="decision settled"><span class="k">D25</span><div class="q">Settled · One pre-registered run, not a search.</div>
+      <p class="rec"><b>Taken as recommended:</b> run it once, at roughly 75 minutes, and treat any rerun with changed settings as a disclosed deviation recorded in the pre-registration. The acceptance rule already names &ldquo;the clinical index is as good&rdquo; as a legitimate outcome, and that clause is worth nothing if a disappointing run can quietly become the first of several.</p>
     </div>
-    <div class="decision"><span class="k">D26</span><div class="q">Open · The one new dependency, which is yours to install.</div>
-      <p class="rec"><b>Recommendation:</b> add <code>scikit-learn</code> to the existing <code>baseline</code> extra. It installs from wheels with no compiler, which is exactly the constraint that ruled out <code>scikit-survival</code>. No key, no account, no spending.</p>
+    <div class="decision settled"><span class="k">D26</span><div class="q">Settled · The one new dependency, which is yours to install.</div>
+      <p class="rec"><b>Taken as recommended:</b> add <code>scikit-learn</code> to the existing <code>baseline</code> extra. It installs from wheels with no compiler, which is exactly the constraint that ruled out <code>scikit-survival</code>. No key, no account, no spending.</p>
     </div>
   </div>
 </section>
@@ -641,7 +641,7 @@ section li a, td a { overflow-wrap: anywhere; }
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 03 · revision 1 · the molecular increment · awaiting approval</footer>
+<footer>Cohort Atlas · Plan 03 · revision 2 · the molecular increment · approved 14 Nov 2026</footer>
 </main>
 </div>
 <script>
