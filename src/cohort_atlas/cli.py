@@ -15,6 +15,8 @@ DEFAULT_BASELINE_REPORT = Path("reports/clinical-baseline.md")
 DEFAULT_FOLDS = Path("data/folds.csv")
 DEFAULT_EXPRESSION = Path("data/expression")
 DEFAULT_INCREMENT_REPORT = Path("reports/molecular-increment.md")
+DEFAULT_TRANSPORT_REPORT = Path("reports/transport.md")
+DEFAULT_PROFILE_REPORT = Path("reports/expression-profile.md")
 
 
 def _build(data_dir: Path) -> tuple[cohort.CohortBuild, dict]:
@@ -60,6 +62,17 @@ def main(argv: list[str] | None = None) -> int:
     inc.add_argument("--render-only", action="store_true",
                      help="re-render the report from saved figures, without refitting")
 
+    prof = sub.add_parser("profile", help="describe the expression matrix (D31)")
+    prof.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    prof.add_argument("--expression", type=Path, default=DEFAULT_EXPRESSION)
+    prof.add_argument("--report", type=Path, default=DEFAULT_PROFILE_REPORT)
+
+    trans = sub.add_parser("transport", help="hold out each site whole and refit")
+    trans.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    trans.add_argument("--expression", type=Path, default=DEFAULT_EXPRESSION)
+    trans.add_argument("--baseline", type=Path, default=Path("reports"))
+    trans.add_argument("--report", type=Path, default=DEFAULT_TRANSPORT_REPORT)
+
     args = parser.parse_args(argv)
     try:
         if args.command == "snapshot":
@@ -72,6 +85,61 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "verify":
             manifest = snapshot.verify(args.data)
             print(f"snapshot matches its manifest ({len(manifest['files'])} files)")
+            return 0
+
+        if args.command in ("profile", "transport"):
+            import numpy as np
+
+            from . import baseline as baseline_module
+            from . import expression as expression_module
+            from . import increment as increment_module
+            from .cohort import model_cohort
+
+            build, _ = _build(args.data)
+            records = model_cohort(build)
+            clinical = baseline_module.frame(records)
+            matrix = expression_module.load(args.expression)
+            values = matrix.for_patients(list(clinical.index))
+            site = np.array([r.acquisition_cohort for r in records])
+
+            if args.command == "profile":
+                from . import profile as profile_module
+
+                described = profile_module.build(
+                    values, site, clinical["npi"].to_numpy(),
+                    clinical["duration"].to_numpy(),
+                    clinical["event"].to_numpy().astype(bool),
+                )
+                profile_module.write_report(described, args.report)
+                print(f"{described.n_patients:,} x {described.n_genes:,}, "
+                      f"{described.constant_genes:,} constant genes")
+                print("site share of PC variance: "
+                      + ", ".join(f"PC{i+1} {s:.1%}"
+                                  for i, s in enumerate(described.pc_site_share)))
+                print(f"wrote {args.report}")
+                return 0
+
+            from . import transport as transport_module
+
+            predictions = increment_module.load_baseline_predictions(
+                args.baseline / baseline_module.PREDICTIONS_NAME
+            )
+            lp = increment_module.clinical_predictor(predictions, list(clinical.index))
+            result = transport_module.run(clinical, values, list(matrix.gene_ids), site, lp)
+            figures = args.report.parent / increment_module.FIGURES_NAME
+            random_fold = None
+            if figures.exists():
+                cached = increment_module.load_figures(figures)
+                random_fold = {
+                    name: next(
+                        c["delta"].format() for c in cells
+                        if c["metric"] == "concordance" and c["horizon"] == 60
+                    )
+                    for name, cells in cached["arms"].items()
+                }
+            transport_module.write_report(result, random_fold, args.report)
+            print(f"{len(result['sites'])} sites held out, {result['n']:,} patients")
+            print(f"wrote {args.report}")
             return 0
 
         if args.command == "expression":

@@ -163,6 +163,102 @@ def _concordance(times, events, risk) -> float:
     return num / den if den else 0.5
 
 
+@dataclass
+class SplitFit:
+    """One training/held-out split, fitted and predicted."""
+
+    risk: np.ndarray
+    survival: np.ndarray
+    genes: list[int]
+    penalty: float
+    molecular_weight: float
+
+
+def fit_split_arm1(
+    clinical: pd.DataFrame,
+    expression: np.ndarray,
+    tr: np.ndarray,
+    te: np.ndarray,
+    gene_ids: list[int],
+    horizon: int,
+    clinical_lp: np.ndarray,
+    keep: int = SCREEN_SIZE,
+) -> SplitFit:
+    """Arm 1 on ONE split: screen, penalised Cox on genes, unpenalised combiner.
+
+    Shared by the random-fold run (M3) and the leave-one-site-out run (M4), so
+    the two cannot drift apart. Everything learned is fitted on `tr` only.
+    """
+    scaler = _Standardiser(expression[tr])
+    check_fold_contained("the scaler", scaler.n_fitted, len(tr))
+    x_tr, x_te = scaler.apply(expression[tr]), scaler.apply(expression[te])
+    kept_ids = [g for g, u in zip(gene_ids, scaler.usable) if u]
+
+    times = clinical["duration"].to_numpy()[tr]
+    events = clinical["event"].to_numpy()[tr]
+    check_fold_contained("the screen", len(x_tr), len(tr))
+
+    def screened_fit(rows, t, e, penalty):
+        """Screen and fit on exactly these rows.
+
+        The screen lives INSIDE this helper on purpose. Screening once on the
+        whole training set and reusing the genes in the inner loop lets the
+        inner held-out rows influence which genes they are scored on, which
+        does not inflate the outer result but does inflate the molecular score
+        the combiner trains on -- so the combiner over-weights it and the
+        pipeline loses accuracy out of fold. M3's negative control exposed this.
+        """
+        picked = screen(rows, t, e, keep=keep)
+        cols = [f"g{i}" for i in range(len(picked))]
+        frame = pd.DataFrame(rows[:, picked], columns=cols)
+        frame["duration"], frame["event"] = t, e
+        return CoxPHFitter(penalizer=penalty, l1_ratio=0.5).fit(
+            frame, "duration", "event"
+        ), picked, cols
+
+    def score_of(model, cols, picked, rows):
+        return np.log(model.predict_partial_hazard(
+            pd.DataFrame(rows[:, picked], columns=cols)
+        ).to_numpy())
+
+    splits = _inner_splits(len(x_tr))
+    best, best_score = None, -np.inf
+    for penalty in COX_PENALTIES:
+        scores = []
+        for inner_tr, inner_te in splits:
+            try:
+                model, picked, cols = screened_fit(
+                    x_tr[inner_tr], times[inner_tr], events[inner_tr], penalty
+                )
+                scores.append(_concordance(
+                    times[inner_te], events[inner_te].astype(bool),
+                    score_of(model, cols, picked, x_tr[inner_te]),
+                ))
+            except Exception:  # a penalty that will not converge is not chosen
+                scores.append(0.5)
+        mean = float(np.mean(scores))
+        if mean > best_score:
+            best, best_score = penalty, mean
+
+    oof = np.zeros(len(x_tr))
+    for inner_tr, inner_te in splits:
+        try:
+            model, picked, cols = screened_fit(
+                x_tr[inner_tr], times[inner_tr], events[inner_tr], best
+            )
+            oof[inner_te] = score_of(model, cols, picked, x_tr[inner_te])
+        except Exception:
+            oof[inner_te] = 0.0
+
+    combiner = combine(clinical_lp[tr], oof, times, events)
+    final, chosen, final_cols = screened_fit(x_tr, times, events, best)
+    molecular_te = score_of(final, final_cols, chosen, x_te)
+    risk_te, surv_te = _apply_combiner(combiner, clinical_lp[te], molecular_te, horizon)
+    weight = (float(combiner.params_["molecular"])
+              if "molecular" in combiner.params_.index else 0.0)
+    return SplitFit(risk_te, surv_te, [kept_ids[i] for i in chosen], best, weight)
+
+
 def fit_arm1(
     clinical: pd.DataFrame,
     expression: np.ndarray,
@@ -173,10 +269,7 @@ def fit_arm1(
     clinical_lp: np.ndarray | None = None,
     log=print,
 ) -> ArmResult:
-    """Screen inside each fold, fit an elastic-net Cox on the genes, then combine.
-
-    The genes are penalised; the clinical predictor is not. See :func:`combine`.
-    """
+    """Arm 1 across every fold, producing an out-of-fold prediction per patient."""
     if clinical_lp is None:
         clinical_lp = np.log(np.clip(clinical["npi"].to_numpy(), 1e-9, None))
     index = list(clinical.index)
@@ -189,87 +282,94 @@ def fit_arm1(
         train_ids, held_ids = folds_module.split(assignment, fold)
         tr = np.array([position[p] for p in sorted(train_ids)])
         te = np.array([position[p] for p in sorted(held_ids)])
-
-        scaler = _Standardiser(expression[tr])
-        check_fold_contained("the scaler", scaler.n_fitted, len(tr))
-        x_tr, x_te = scaler.apply(expression[tr]), scaler.apply(expression[te])
-        kept_ids = [g for g, u in zip(gene_ids, scaler.usable) if u]
-
-        times = clinical["duration"].to_numpy()[tr]
-        events = clinical["event"].to_numpy()[tr]
-        check_fold_contained("the screen", len(x_tr), len(tr))
-
-        def screened_fit(rows: np.ndarray, t: np.ndarray, e: np.ndarray, penalty: float):
-            """Screen and fit on exactly these rows, and return both.
-
-            The screen lives INSIDE this helper on purpose. Screening once on the
-            whole training fold and reusing the genes in the inner loop lets the
-            inner held-out rows influence which genes they are scored on, which
-            does not inflate the outer result but does inflate the molecular
-            score the combiner trains on -- so the combiner over-weights it and
-            the pipeline loses accuracy out of fold. The first run's negative
-            control is what exposed this.
-            """
-            picked = screen(rows, t, e, keep=keep)
-            cols = [f"g{i}" for i in range(len(picked))]
-            frame = pd.DataFrame(rows[:, picked], columns=cols)
-            frame["duration"], frame["event"] = t, e
-            model = CoxPHFitter(penalizer=penalty, l1_ratio=0.5).fit(
-                frame, "duration", "event"
-            )
-            return model, picked, cols
-
-        def score_of(model, cols, picked, rows) -> np.ndarray:
-            frame = pd.DataFrame(rows[:, picked], columns=cols)
-            return np.log(model.predict_partial_hazard(frame).to_numpy())
-
-        splits = _inner_splits(len(x_tr))
-        best, best_score = None, -np.inf
-        for penalty in COX_PENALTIES:
-            scores = []
-            for inner_tr, inner_te in splits:
-                try:
-                    model, picked, cols = screened_fit(
-                        x_tr[inner_tr], times[inner_tr], events[inner_tr], penalty
-                    )
-                    scores.append(_concordance(
-                        times[inner_te], events[inner_te].astype(bool),
-                        score_of(model, cols, picked, x_tr[inner_te]),
-                    ))
-                except Exception:  # a penalty that will not converge is not chosen
-                    scores.append(0.5)
-            mean = float(np.mean(scores))
-            if mean > best_score:
-                best, best_score = penalty, mean
-        result.penalty_by_fold[fold] = best
-
-        oof = np.zeros(len(x_tr))
-        for inner_tr, inner_te in splits:
-            try:
-                model, picked, cols = screened_fit(
-                    x_tr[inner_tr], times[inner_tr], events[inner_tr], best
-                )
-                oof[inner_te] = score_of(model, cols, picked, x_tr[inner_te])
-            except Exception:
-                oof[inner_te] = 0.0
-
-        combiner = combine(clinical_lp[tr], oof, times, events)
-        final, chosen, final_cols = screened_fit(x_tr, times, events, best)
-        result.genes_by_fold[fold] = [kept_ids[i] for i in chosen]
-        molecular_te = score_of(final, final_cols, chosen, x_te)
-
+        fitted = fit_split_arm1(
+            clinical, expression, tr, te, gene_ids, horizon, clinical_lp, keep
+        )
         held = sorted(held_ids)
-        risk_te, surv_te = _apply_combiner(combiner, clinical_lp[te], molecular_te, horizon)
-        risk.loc[held] = risk_te
-        survival.loc[held] = surv_te
-        weight = (float(combiner.params_["molecular"])
-                  if "molecular" in combiner.params_.index else 0.0)
-        log(f"  arm 1 fold {fold}: penalty {best}, {len(chosen)} genes, "
-            f"inner C {best_score:.3f}, molecular weight {weight:+.3f}")
+        risk.loc[held] = fitted.risk
+        survival.loc[held] = fitted.survival
+        result.genes_by_fold[fold] = fitted.genes
+        result.penalty_by_fold[fold] = fitted.penalty
+        log(f"  arm 1 fold {fold}: penalty {fitted.penalty}, {len(fitted.genes)} genes, "
+            f"molecular weight {fitted.molecular_weight:+.3f}")
 
     if risk.isna().any():  # pragma: no cover
         raise ProtocolError("arm 1 left patients without an out-of-fold prediction")
     return result
+
+
+def fit_split_arm2(
+    clinical: pd.DataFrame,
+    expression: np.ndarray,
+    tr: np.ndarray,
+    te: np.ndarray,
+    gene_ids: list[int],
+    horizon: int,
+    clinical_lp: np.ndarray,
+) -> SplitFit:
+    """Arm 2 on ONE split: every gene, weighted by the chance of still being observed.
+
+    Shared by the random-fold run and the leave-one-site-out run, so the two
+    cannot drift apart. Everything learned is fitted on `tr` only.
+    """
+    scaler = _Standardiser(expression[tr])
+    check_fold_contained("the scaler", scaler.n_fitted, len(tr))
+    x_tr, x_te = scaler.apply(expression[tr]), scaler.apply(expression[te])
+    kept_ids = [g for g, u in zip(gene_ids, scaler.usable) if u]
+
+    times = clinical["duration"].to_numpy()[tr]
+    events = clinical["event"].to_numpy().astype(bool)[tr]
+
+    # Survived past the horizon, with censored-before-horizon patients carrying
+    # no weight because they say nothing about it.
+    label = (times > horizon).astype(int)
+    g = censoring_distribution(times, events)
+    weight = np.zeros(len(times))
+    past = times > horizon
+    died_before = (times <= horizon) & events
+    g_at_h = float(np.asarray(g(horizon)))
+    g_before = np.asarray(g.before(times), dtype=float)
+    if g_at_h > 0:
+        weight[past] = 1.0 / g_at_h
+    np.divide(1.0, g_before, out=weight, where=died_before & (g_before > 0))
+    usable = weight > 0
+    idx = np.flatnonzero(usable)
+    splits = _inner_splits(len(idx))
+
+    def genes_only(rows, labels, weights, c):
+        # random_state is not optional: saga shuffles, and without a fixed seed
+        # the report would not reproduce byte for byte on rerun.
+        return LogisticRegression(
+            solver="saga", l1_ratio=0.5, C=c, max_iter=MAX_ITER, tol=1e-3,
+            random_state=INNER_SEED,
+        ).fit(rows, labels, sample_weight=weights)
+
+    best, best_score = None, -np.inf
+    for c in LOGISTIC_C:
+        scores = []
+        for inner_tr, inner_te in splits:
+            a, b = idx[inner_tr], idx[inner_te]
+            model = genes_only(x_tr[a], label[a], weight[a], c)
+            scores.append(_concordance(
+                times[b], events[b], -model.predict_proba(x_tr[b])[:, 1]
+            ))
+        mean = float(np.mean(scores))
+        if mean > best_score:
+            best, best_score = c, mean
+
+    oof = np.zeros(len(times))
+    for inner_tr, inner_te in splits:
+        a, b = idx[inner_tr], idx[inner_te]
+        oof[b] = genes_only(x_tr[a], label[a], weight[a], best).predict_proba(x_tr[b])[:, 1]
+
+    final = genes_only(x_tr[usable], label[usable], weight[usable], best)
+    nonzero = np.flatnonzero(final.coef_[0] != 0)
+    combiner = combine(clinical_lp[tr][idx], -oof[idx], times[idx], events[idx])
+    molecular_te = -final.predict_proba(x_te)[:, 1]
+    risk_te, surv_te = _apply_combiner(combiner, clinical_lp[te], molecular_te, horizon)
+    weight_m = (float(combiner.params_["molecular"])
+                if "molecular" in combiner.params_.index else 0.0)
+    return SplitFit(risk_te, surv_te, [kept_ids[i] for i in nonzero], best, weight_m)
 
 
 def fit_arm2(
@@ -281,10 +381,7 @@ def fit_arm2(
     clinical_lp: np.ndarray | None = None,
     log=print,
 ) -> ArmResult:
-    """Every gene, weighted by the chance of still being observed at the horizon.
-
-    As with Arm 1, the genes are penalised and the clinical predictor is not.
-    """
+    """Arm 2 across every fold, producing an out-of-fold prediction per patient."""
     if clinical_lp is None:
         clinical_lp = np.log(np.clip(clinical["npi"].to_numpy(), 1e-9, None))
     index = list(clinical.index)
@@ -293,80 +390,20 @@ def fit_arm2(
     survival = pd.Series(index=clinical.index, dtype=float)
     result = ArmResult("Arm 2 · all genes", risk, survival)
 
-    all_times = clinical["duration"].to_numpy()
-    all_events = clinical["event"].to_numpy().astype(bool)
-
     for fold in range(assignment.n_folds):
         train_ids, held_ids = folds_module.split(assignment, fold)
         tr = np.array([position[p] for p in sorted(train_ids)])
         te = np.array([position[p] for p in sorted(held_ids)])
-
-        scaler = _Standardiser(expression[tr])
-        check_fold_contained("the scaler", scaler.n_fitted, len(tr))
-        x_tr = scaler.apply(expression[tr])
-        x_te = scaler.apply(expression[te])
-        kept_ids = [g for g, u in zip(gene_ids, scaler.usable) if u]
-
-        times, events = all_times[tr], all_events[tr]
-        # Survived past the horizon, with censored-before-horizon patients carrying
-        # no weight because they say nothing about it.
-        label = (times > horizon).astype(int)
-        g = censoring_distribution(times, events)
-        weight = np.zeros(len(times))
-        past = times > horizon
-        died_before = (times <= horizon) & events
-        g_at_h = float(np.asarray(g(horizon)))
-        g_before = np.asarray(g.before(times), dtype=float)
-        if g_at_h > 0:
-            weight[past] = 1.0 / g_at_h
-        np.divide(1.0, g_before, out=weight, where=died_before & (g_before > 0))
-        usable = weight > 0
-
-        idx = np.flatnonzero(usable)
-        splits = _inner_splits(len(idx))
-
-        def genes_only(rows: np.ndarray, labels: np.ndarray,
-                       weights: np.ndarray, c: float) -> LogisticRegression:
-            # random_state is not optional: saga shuffles, and without a fixed
-            # seed the report would not reproduce byte for byte on rerun.
-            return LogisticRegression(
-                solver="saga", l1_ratio=0.5, C=c, max_iter=MAX_ITER, tol=1e-3,
-                random_state=INNER_SEED,
-            ).fit(rows, labels, sample_weight=weights)
-
-        best, best_score = None, -np.inf
-        for c in LOGISTIC_C:
-            scores = []
-            for inner_tr, inner_te in splits:
-                a, b = idx[inner_tr], idx[inner_te]
-                model = genes_only(x_tr[a], label[a], weight[a], c)
-                predicted = model.predict_proba(x_tr[b])[:, 1]
-                scores.append(_concordance(times[b], events[b], -predicted))
-            mean = float(np.mean(scores))
-            if mean > best_score:
-                best, best_score = c, mean
-        result.penalty_by_fold[fold] = best
-
-        oof = np.zeros(len(times))
-        for inner_tr, inner_te in splits:
-            a, b = idx[inner_tr], idx[inner_te]
-            model = genes_only(x_tr[a], label[a], weight[a], best)
-            oof[b] = model.predict_proba(x_tr[b])[:, 1]
-
-        final = genes_only(x_tr[usable], label[usable], weight[usable], best)
-        nonzero = np.flatnonzero(final.coef_[0] != 0)
-        result.genes_by_fold[fold] = [kept_ids[i] for i in nonzero]
-
-        combiner = combine(clinical_lp[tr][idx], -oof[idx], times[idx], events[idx])
+        fitted = fit_split_arm2(
+            clinical, expression, tr, te, gene_ids, horizon, clinical_lp
+        )
         held = sorted(held_ids)
-        molecular_te = -final.predict_proba(x_te)[:, 1]
-        risk_te, surv_te = _apply_combiner(combiner, clinical_lp[te], molecular_te, horizon)
-        risk.loc[held] = risk_te
-        survival.loc[held] = surv_te
-        weight_m = (float(combiner.params_["molecular"])
-                    if "molecular" in combiner.params_.index else 0.0)
-        log(f"  arm 2 fold {fold}: C={best}, {len(nonzero)} of {x_tr.shape[1]} genes kept, "
-            f"inner C {best_score:.3f}, molecular weight {weight_m:+.3f}")
+        risk.loc[held] = fitted.risk
+        survival.loc[held] = fitted.survival
+        result.genes_by_fold[fold] = fitted.genes
+        result.penalty_by_fold[fold] = fitted.penalty
+        log(f"  arm 2 fold {fold}: C={fitted.penalty}, {len(fitted.genes)} genes kept, "
+            f"molecular weight {fitted.molecular_weight:+.3f}")
 
     if risk.isna().any():  # pragma: no cover
         raise ProtocolError("arm 2 left patients without an out-of-fold prediction")
