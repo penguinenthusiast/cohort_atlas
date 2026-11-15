@@ -20,6 +20,7 @@ DATA = ROOT / "data" / "metabric"
 REPORT = ROOT / "reports" / "clinical-baseline.md"
 PLAN2 = ROOT / "docs" / "plans" / "plan-02-clinical-baseline.html"
 README = ROOT / "README.md"
+PLAN3 = ROOT / "docs" / "plans" / "plan-03-molecular-increment.html"
 FOLDS = ROOT / "data" / "folds.csv"
 
 _ESTIMATE = re.compile(r"(\d+\.\d+) \(95% CI (\d+\.\d+) to (\d+\.\d+)\)")
@@ -138,6 +139,23 @@ class TestBaselineReport(unittest.TestCase):
                             cells[column], readme,
                             f"the README no longer states {cells[column]!r}",
                         )
+
+    def test_plan_03_states_the_cohort_and_bar_it_inherits(self):
+        """Plan 03 quotes M1's and M2's figures. They must still be the real ones."""
+        plan = PLAN3.read_text()
+        deaths = sum(1 for r in self.model if r.died)
+        self.assertIn(f"{len(self.model):,} patients", plan)
+        self.assertIn(f"{deaths:,} deaths", plan)
+        for line in self.text.splitlines():
+            if line.startswith("| 60 months | Uno's C |"):
+                point = _ESTIMATE.search(
+                    [c.strip() for c in line.strip("|").split("|")][2]
+                ).group(1)
+                self.assertIn(
+                    f"{point} at five years", plan,
+                    "Plan 03 quotes a baseline figure the report no longer states",
+                )
+                self.assertIn(f"the index alone scored {point}", plan)
 
     def test_plan_02_names_the_same_harder_bar_as_the_report(self):
         plan = PLAN2.read_text()

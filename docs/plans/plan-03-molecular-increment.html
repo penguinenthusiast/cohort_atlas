@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cohort Atlas Plan 03 · The molecular increment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (220px) + one reading column with wide diagram panels.
+   Stacks to a single column under 960px, with the contents list moved above the page.
+   Palette: petrol teal (#1f6b73) on a cool, blue-biased neutral. The roadmap assigns Cohort Atlas an
+   ink-violet (#62568e), which sits almost on top of the purple beginner boxes (--learn), so the plans
+   use petrol and the ink-violet is reserved for the product interface. See decision D8. */
+:root {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --fg: #1d2a33;
+  --muted: #5a6b78;
+  --line: #cfd8e0;
+  --accent: #1f6b73;
+  --accent-wash: #dbeaec;
+  --done: #2f7a5b;
+  --done-wash: #e1f0e8;
+  --warn: #9a6a12;
+  --warn-wash: #f6ecd8;
+  --learn: #6b4f8a;
+  --learn-wash: #efe9f6;
+  --code-bg: #eef2f6;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12181d; --surface: #1a2229; --fg: #e3e9ee; --muted: #9aabb8; --line: #33414c;
+    --accent: #7cc4cd; --accent-wash: #133238; --done: #74c39e; --done-wash: #1d3329;
+    --warn: #e0b45e; --warn-wash: #3a2f1a; --learn: #c3a9e3; --learn-wash: #2b2337;
+    --code-bg: #1f2931; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12181d; --surface: #1a2229; --fg: #e3e9ee; --muted: #9aabb8; --line: #33414c;
+  --accent: #7cc4cd; --accent-wash: #133238; --done: #74c39e; --done-wash: #1d3329;
+  --warn: #e0b45e; --warn-wash: #3a2f1a; --learn: #c3a9e3; --learn-wash: #2b2337;
+  --code-bg: #1f2931; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 16px/1.6 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+.shell { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+.page { display: grid; gap: 64px; min-width: 0; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+.eyebrow { font: 500 0.75rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.term { color: inherit; text-decoration: underline dotted var(--learn); text-underline-offset: 3px; }
+a.term:hover { color: var(--learn); }
+
+section { display: grid; gap: 20px; }
+.section-head { display: grid; gap: 8px; }
+.lede { font-size: 1.1rem; color: var(--muted); max-width: 65ch; }
+
+/* Table of contents */
+nav.toc { position: sticky; top: max(24px, env(safe-area-inset-top, 0px)); align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; display: grid; gap: 14px; font-size: 0.9rem; }
+nav.toc .eyebrow { padding-left: 12px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc ol ol { padding-left: 14px; margin-top: 2px; }
+nav.toc a { display: block; padding: 5px 12px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; line-height: 1.35; }
+nav.toc a:hover { color: var(--fg); border-left-color: var(--muted); }
+nav.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+nav.toc .toc-status { margin-left: 12px; }
+@media (max-width: 960px) {
+  .shell { grid-template-columns: 1fr; gap: 32px; }
+  nav.toc { position: static; max-height: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 12px; }
+  nav.toc > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+}
+@media (max-width: 520px) { nav.toc > ol { grid-template-columns: 1fr; } }
+
+/* Header */
+header.top { display: grid; gap: 18px; border-bottom: 1px solid var(--line); padding-bottom: 32px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font: 400 0.85rem/1.4 var(--mono); color: var(--muted); align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.04em;
+  padding: 6px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.pill.wait { color: var(--warn); background: var(--warn-wash); }
+.pill.approved { color: var(--done); background: var(--done-wash); }
+.pill.later { color: var(--muted); border-style: dashed; }
+
+/* Reading guide */
+.guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.guide > div { display: grid; gap: 6px; align-content: start; padding: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.guide b { font-weight: 600; }
+.guide small { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+@media (max-width: 760px) { .guide { grid-template-columns: 1fr; } }
+
+/* Beginner callout */
+.basics { border: 1px solid var(--learn); background: var(--learn-wash); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; max-width: 78ch; }
+.basics .label { font: 500 0.72rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--learn); }
+.basics p { font-size: 0.95rem; }
+.basics p + p { margin-top: 2px; }
+
+/* Milestone track */
+.track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ms { border-top: 3px solid var(--line); padding-top: 12px; display: grid; gap: 6px; align-content: start; }
+.ms.now { border-color: var(--accent); }
+.ms b { font: 500 0.8rem/1.2 var(--mono); color: var(--muted); }
+.ms span { font-weight: 600; }
+.ms small { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+@media (max-width: 640px) { .track { grid-template-columns: 1fr 1fr; } }
+
+/* Diagram panels */
+figure { margin: 0; display: grid; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; overflow-x: auto; }
+.panel svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.panel.narrow svg { min-width: 520px; }
+figcaption { color: var(--muted); font-size: 0.9rem; max-width: 75ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 22px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1.5px solid var(--line); }
+.legend i.done { background: var(--done-wash); border-color: var(--done); }
+.legend i.now { background: var(--accent-wash); border-color: var(--accent); }
+.legend i.later { background: var(--surface); border-style: dashed; border-color: var(--muted); }
+.legend i.ext { background: var(--code-bg); border-color: var(--line); }
+
+/* SVG node styles: every colour comes from tokens */
+svg text { fill: var(--fg); font-family: var(--sans); font-size: 13px; }
+svg .t-title { font-weight: 600; font-size: 13.5px; }
+svg .t-sub { fill: var(--muted); font-size: 11.5px; }
+svg .t-tag { fill: var(--muted); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; }
+svg .t-edge { fill: var(--muted); font-size: 11.5px; font-style: italic; }
+svg .n rect { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .n.done rect { fill: var(--done-wash); stroke: var(--done); stroke-dasharray: none; }
+svg .n.now rect { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+svg .n.ext rect { fill: var(--code-bg); stroke: var(--line); stroke-dasharray: none; }
+svg .e { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg .e.dash { stroke-dasharray: 4 4; }
+svg .e.accent { stroke: var(--accent); stroke-width: 2; }
+svg .arrow { fill: var(--muted); }
+svg .arrow.accent { fill: var(--accent); }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+svg .badge circle { fill: var(--fg); }
+svg .badge text { fill: var(--bg); font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+
+/* Step-by-step walkthrough under each diagram */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; }
+.steps .k { width: 22px; height: 22px; border-radius: 50%; background: var(--fg); color: var(--bg); font: 500 0.7rem/22px var(--mono); text-align: center; margin-top: 1px; }
+.steps b { font-weight: 600; }
+.steps p { font-size: 0.93rem; color: var(--fg); }
+.steps p span { color: var(--muted); }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+/* Two-column grid */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 1100px) { .grid2.eda { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.card ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.note { font-size: 0.9rem; color: var(--muted); }
+
+/* Validation ladder */
+.ladder { display: grid; }
+.rung { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line); }
+.rung:last-child { border-bottom: 1px solid var(--line); }
+.rung .num { font: 500 1.6rem/1 var(--serif); color: var(--accent); }
+.rung.later .num { color: var(--muted); }
+.rung h3 { margin-bottom: 4px; }
+.rung p { color: var(--muted); font-size: 0.93rem; }
+.err { font: 400 0.8rem/1.5 var(--mono); background: var(--code-bg); border-radius: 6px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
+.err b { color: var(--warn); font-weight: 500; }
+@media (max-width: 720px) { .rung { grid-template-columns: 40px minmax(0, 1fr); } .rung .err { grid-column: 2; } }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.75rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); }
+/* Row headers are content, not column labels: the uppercase mono treatment
+   mangles formulas and identifiers, so it applies to column headers only. */
+th[scope="row"] { font: 600 0.92rem/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg); background: var(--surface); }
+th[scope="row"] code { font-size: 0.85em; }
+tr:last-child td { border-bottom: none; }
+@media (max-width: 600px) {
+  #feasibility table, #flow-table table { min-width: 0; }
+  #feasibility th, #feasibility td { padding: 8px 6px; }
+  #feasibility th { overflow-wrap: anywhere; }
+}
+td.tag { white-space: nowrap; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+pre { margin: 0; font: 400 0.84rem/1.6 var(--mono); background: var(--code-bg); border-radius: 10px; padding: 16px 18px; overflow-x: auto; color: var(--fg); }
+pre .c { color: var(--muted); }
+pre .new { color: var(--accent); font-weight: 500; }
+
+/* Decisions */
+.decisions { display: grid; gap: 12px; }
+.decision { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; background: var(--surface); }
+.decision.settled { border-left-color: var(--done); }
+.decision .q { font-weight: 600; }
+.decision .rec { grid-column: 2; color: var(--muted); font-size: 0.93rem; }
+.decision .k { font: 500 0.8rem/1.6 var(--mono); color: var(--warn); }
+.decision.settled .k { color: var(--done); }
+
+/* Glossary */
+dl.glossary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
+dl.glossary div { padding: 12px 0; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+dl.glossary div:target { background: var(--learn-wash); outline: 1px solid var(--learn); border-radius: 6px; padding-inline: 10px; }
+dl.glossary dt { font-weight: 600; }
+dl.glossary dd { margin: 2px 0 0; color: var(--muted); font-size: 0.93rem; }
+@media (max-width: 760px) { dl.glossary { grid-template-columns: 1fr; } }
+
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 20px; }
+
+figure > .panel { padding-inline: 14px; }
+.panel[tabindex]:focus-visible { outline-offset: 3px; }
+details.card { display: block; padding: 12px 16px; }
+details.card summary { cursor: pointer; font-weight: 600; }
+details.card[open] summary { margin-bottom: 10px; }
+section li a, td a { overflow-wrap: anywhere; }
+.promise { border: 1px solid var(--accent); background: var(--accent-wash); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; max-width: 78ch; }
+.promise .label { font: 500 0.72rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.promise ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow accent" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+</svg>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <div class="eyebrow">Contents</div>
+  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#constraints">Three measured constraints</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#arms">The two molecular arms</a></li><li><a href="#increment">What the increment is</a></li><li><a href="#stability">Stability, beside every gene list</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
+  <span class="pill wait toc-status">Awaiting your approval</span>
+</nav>
+<main class="page">
+<header class="top" id="overview">
+  <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 03</div>
+  <h1>The molecular increment</h1>
+  <p class="lede">This is the question the project exists to answer. M2 measured what the clinic already knew: <a class="term" href="#g-concordance">Uno&rsquo;s C</a> 0.699 at five years, from a published index and nothing else. M3 adds twenty thousand genes and measures whether that number moves &mdash; reported as a difference with an interval, beside how often the genes behind it reappear when the cohort is resampled.</p>
+  <div class="meta"><span class="pill wait">Awaiting your approval</span><span>Revision 1 · 14 Nov 2026</span><span>M3 · The molecular increment</span></div>
+  <p class="prose note" style="max-width:80ch">Everything this plan is allowed to do was fixed in <a href="../pre-registration.md">the pre-registration</a>, committed before any model existed. <a class="term" href="#g-prereg">Pre-registration</a> is what keeps a disappointing increment reportable rather than negotiable. Two of its choices turn out not to be buildable on this machine, which this plan confronts in the open rather than quietly substituting.</p>
+</header>
+
+<section id="reading">
+  <div class="section-head"><div class="eyebrow">Orientation</div><h2>How to read this plan</h2></div>
+  <div class="guide">
+    <div><b>Numbered diagrams</b><small>Match each box to the numbered explanation below it. Green is built, teal is this build, dashed is later.</small></div>
+    <div><b>Purple &ldquo;In plain terms&rdquo; boxes</b><small>Read these for a beginner&rsquo;s explanation of the statistical choice, and why it matters here.</small></div>
+    <div><b>Dotted-underline terms</b><small>Open their definitions in the glossary. This plan is the most technical of the three.</small></div>
+  </div>
+  <p class="prose note">The cohort figures below come from the committed reports. The timing and transfer figures were measured on this machine on 14 November 2026 and are stated as environment facts, not as properties of the data — they are the reason the design is what it is.</p>
+</section>
+
+<section id="progress">
+  <div class="section-head"><div class="eyebrow">Progress</div><h2>Where this step sits</h2></div>
+  <div class="track" role="list">
+    <div class="ms" role="listitem"><b>M1 · complete</b><span>Scope and cohort audit</span><small>1,874 analysed, 1,089 deaths. The supplied clinical index was found not to be the published one.</small></div>
+    <div class="ms" role="listitem"><b>M2 · complete</b><span>Clinical baseline</span><small>1,793 patients, 1,029 deaths. Uno&rsquo;s C 0.699 at 60 months from the index alone, and no single stronger baseline.</small></div>
+    <div class="ms now" role="listitem"><b>M3 · now</b><span>The molecular increment</span><small>Add expression on the folds M2 froze, and measure the paired difference with an interval and a stability figure.</small></div>
+    <div class="ms" role="listitem"><b>M4 · later</b><span>Transport and the explorer</span><small>Leave-one-site-out, calibration, the cohort explorer and the case study.</small></div>
+  </div>
+  <div class="basics"><div class="label">In plain terms · why this is the whole project</div><p>Everything so far has been preparation for one subtraction. A molecular assay costs money and time, and the claim that justifies it is that it tells you something the clinic did not already know. That claim is a difference between two numbers, and a difference is only meaningful if both sides were measured the same way, on the same patients, with the uncertainty attached. The previous two milestones existed to make this subtraction trustworthy.</p></div>
+</section>
+
+<section id="constraints">
+  <div class="section-head"><div class="eyebrow">Measured 14 November 2026</div><h2>Three constraints that shape this plan</h2>
+  <p class="prose">All three were measured before this plan was written, because each one changes the design. Discovering them mid-build would have meant redesigning with results already in view.</p></div>
+
+  <div class="card"><h3>1 &middot; The expression matrix is large on the wire, small on disk</h3>
+    <p>M1 deliberately downloaded no expression at all. M3 needs it. Measured against the live API: each value costs <b>246.6 bytes</b> of JSON, so about 20,000 genes across 1,980 samples is roughly <b>9.8 GB</b> &mdash; impractical, and rude to a public service.</p>
+    <p>With gzip on the wire the same request carries <b>12.1 bytes per value</b>, which brings the whole matrix to about <b>0.48 GB</b>, stored locally as a compact float array of roughly 158 MB. The <code>projection</code> parameter makes no difference; compression is the whole saving. The bulk tarball route returns HTTP 403 and is not available.</p>
+    <p class="note">So the fetch is chunked, compressed and checksummed, and the exact gene count is recorded by the fetch rather than assumed here.</p>
+  </div>
+
+  <div class="card"><h3>2 &middot; A penalized Cox model cannot take twenty thousand genes</h3>
+    <p>The pre-registration names regularized Cox. Measured on this cohort&rsquo;s size, lifelines scales roughly with the cube of the number of features:</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Penalized Cox fit time by number of features">
+      <table>
+        <thead><tr><th scope="col">Features</th><th scope="col" class="num">One fit</th><th scope="col">What a nested run would cost</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">20</th><td class="num">0.5 s</td><td>minutes</td></tr>
+          <tr><th scope="row">100</th><td class="num">2.6 s</td><td>minutes</td></tr>
+          <tr><th scope="row">400</th><td class="num">27.7 s</td><td>about 14 minutes</td></tr>
+          <tr><th scope="row">1,000</th><td class="num">179.3 s</td><td>about 90 minutes</td></tr>
+          <tr><th scope="row">20,000</th><td class="num">&asymp; 16 days</td><td>not buildable</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The last row is an extrapolation from the cubic trend, not a measurement &mdash; nobody waited. The consequence is the same either way: the Cox arm has to be given a smaller set of genes, and <b>choosing that set is itself a learned step, so it belongs inside the training fold</b>.</p>
+  </div>
+
+  <div class="card"><h3>3 &middot; There is no survival forest available</h3>
+    <p>The pre-registration names a survival forest as the second model class. It lives in <code>scikit-survival</code>, which cannot be installed here: every version depends on <code>ecos</code>, which publishes no usable wheel for this platform, and building from source fails against the machine&rsquo;s SDK. M2 already recorded one deviation for the same reason.</p>
+    <p>Rather than drop the second model class, D22 proposes a different one that happens to answer a question the plan wants answered anyway &mdash; see <a href="#arms">the two arms</a>.</p>
+  </div>
+
+  <div class="basics"><div class="label">In plain terms · when the tool shapes the result</div><p>It is easy to present a method as if it were chosen purely on scientific merit, when in truth a library would not install or a fit would have taken a fortnight. Those constraints are real and they do shape results, so hiding them makes the write-up a worse description of what happened. Stating them costs nothing and lets a reader judge whether the substitution was reasonable. It also stops a future reader assuming the choice was deliberate when it was forced.</p></div>
+</section>
+
+<section id="system">
+  <div class="section-head"><div class="eyebrow">Architecture</div><h2>The whole system at a glance</h2>
+  <p class="prose">Unchanged in shape since Plan 01. This plan fills nodes 5 and 6 — the molecular arm and the comparison that is the product.</p></div>
+
+<figure id="system-map">
+  <h3 id="system-map-heading">From a public cohort to a measured increment</h3>
+  <div class="panel" tabindex="0" role="region" aria-labelledby="system-map-heading">
+    <svg viewBox="0 0 1000 267" role="img" aria-labelledby="system-map-svg-title">
+      <title id="system-map-svg-title">cBioPortal to Frozen snapshot to Analysis cohort to Clinical baseline; the analysis cohort also feeds the molecular models, and both arms feed the increment, which feeds the cohort explorer</title>
+      <path class="e" d="M230,61 H263" marker-end="url(#arr)"/>
+<path class="e" d="M476,61 H509" marker-end="url(#arr)"/>
+<path class="e" d="M722,61 H755" marker-end="url(#arr)"/>
+<path class="e accent" d="M617,94 V131 H371 V166" marker-end="url(#arrA)"/>
+<text class="t-edge" x="400" y="125">molecular arm</text>
+<path class="e" d="M863,94 V148 H617 V166" marker-end="url(#arr)"/>
+<text class="t-edge" x="700" y="142">clinical arm</text>
+<path class="e accent" d="M476,202 H509" marker-end="url(#arrA)"/>
+<path class="e" d="M722,202 H755" marker-end="url(#arr)"/>
+<g class="n ext"><rect x="20" y="28" width="210" height="66" rx="8"/><text class="t-title" x="34" y="58">cBioPortal</text><text class="t-sub" x="34" y="78">Clinical, expression, samples</text></g><g class="badge"><circle cx="20" cy="28" r="10"/><text x="20" y="28">1</text></g>
+<g class="n done"><rect x="266" y="28" width="210" height="66" rx="8"/><text class="t-title" x="280" y="58">Frozen snapshot</text><text class="t-sub" x="280" y="78">Plus the expression matrix</text></g><g class="badge"><circle cx="266" cy="28" r="10"/><text x="266" y="28">2</text></g>
+<g class="n done"><rect x="512" y="28" width="210" height="66" rx="8"/><text class="t-title" x="526" y="58">Analysis cohort</text><text class="t-sub" x="526" y="78">1,793 in the model cohort</text></g><g class="badge"><circle cx="512" cy="28" r="10"/><text x="512" y="28">3</text></g>
+<g class="n done"><rect x="758" y="28" width="210" height="66" rx="8"/><text class="t-title" x="772" y="58">Clinical baseline</text><text class="t-sub" x="772" y="78">Uno&#8217;s C 0.699 at 60 months</text></g><g class="badge"><circle cx="758" cy="28" r="10"/><text x="758" y="28">4</text></g>
+<g class="n now"><rect x="266" y="169" width="210" height="66" rx="8"/><text class="t-title" x="280" y="199">Molecular models</text><text class="t-sub" x="280" y="219">Two arms, same folds</text></g><g class="badge"><circle cx="266" cy="169" r="10"/><text x="266" y="169">5</text></g>
+<g class="n now"><rect x="512" y="169" width="210" height="66" rx="8"/><text class="t-title" x="526" y="199">The increment</text><text class="t-sub" x="526" y="219">Difference with an interval</text></g><g class="badge"><circle cx="512" cy="169" r="10"/><text x="512" y="169">6</text></g>
+<g class="n"><rect x="758" y="169" width="210" height="66" rx="8"/><text class="t-title" x="772" y="199">Cohort explorer</text><text class="t-sub" x="772" y="219">Filters, curve, definitions</text></g><g class="badge"><circle cx="758" cy="169" r="10"/><text x="758" y="169">7</text></g>
+    </svg>
+  </div>
+  <div class="legend"><span><i class="done"></i>Built</span><span><i class="now"></i>This plan</span><span><i class="later"></i>Planned</span><span><i class="ext"></i>External</span></div>
+  <ol class="steps"><li><span class="k">1</span><p><b>cBioPortal.</b> Read once per resource and never live again. M3 adds one more resource to the snapshot: the expression matrix. <span>External.</span></p></li>
+<li><span class="k">2</span><p><b>Frozen snapshot.</b> Gains the chunked, compressed expression fetch, with the gene count and a checksum per chunk recorded in the manifest. <span>M1 built · extended here.</span></p></li>
+<li><span class="k">3</span><p><b>Analysis cohort.</b> The 1,793-patient model cohort, unchanged. Expression is joined to it, never the other way round. <span>M1&ndash;M2 · built.</span></p></li>
+<li><span class="k">4</span><p><b>Clinical baseline.</b> Already measured and frozen. M3 does not refit it; it reads the committed out-of-fold predictions so the comparison is against the number that was published. <span>M2 · built.</span></p></li>
+<li><span class="k">5</span><p><b>Molecular models.</b> Two arms on the folds M2 froze: screened Cox, and an all-genes model at the pre-registered <a class="term" href="#g-horizon">horizon</a>. <span>M3 · this plan.</span></p></li>
+<li><span class="k">6</span><p><b>The increment.</b> The paired difference between node 4 and node 5, with a <a class="term" href="#g-bootstrap">bootstrap</a> interval and a <a class="term" href="#g-stability">stability</a> figure beside it. This is the product. <span>M3 · this plan.</span></p></li>
+<li><span class="k">7</span><p><b>Cohort explorer.</b> The interface, parsing its figures out of committed reports. <span>M4.</span></p></li></ol>
+  <div class="basics"><div class="label">In plain terms · why the baseline is not refitted</div><p>It would be natural to refit the clinical model alongside the molecular one, to keep everything in a single script. The trouble is that a refit can differ, even slightly, from the one already published &mdash; and then the difference being reported is partly a difference between two versions of the baseline rather than the contribution of the genes. Reading back the frozen predictions removes that whole class of doubt for the cost of loading a file.</p></div>
+  <figcaption>Both arrows into node 6 are the point: the increment exists only as a comparison, and the two sides share patients, folds and horizon.</figcaption>
+</figure>
+</section>
+
+<section id="flows">
+  <div class="section-head"><div class="eyebrow">Process</div><h2>The four flows</h2></div>
+
+<figure id="data-processing">
+  <h3 id="data-processing-heading">Data processing · M3</h3>
+  <div class="panel" tabindex="0" role="region" aria-labelledby="data-processing-heading">
+    <svg viewBox="0 0 1000 126" role="img" aria-labelledby="data-processing-svg-title">
+      <title id="data-processing-svg-title">Chunked gzip fetch to Frozen expression matrix to Join to the model cohort to Feature matrix</title>
+      <path class="e" d="M230,61 H263" marker-end="url(#arr)"/>
+<path class="e" d="M476,61 H509" marker-end="url(#arr)"/>
+<path class="e" d="M722,61 H755" marker-end="url(#arr)"/>
+<g class="n now"><rect x="20" y="28" width="210" height="66" rx="8"/><text class="t-title" x="34" y="58">Chunked gzip fetch</text><text class="t-sub" x="34" y="78">About 0.48 GB on the wire</text></g><g class="badge"><circle cx="20" cy="28" r="10"/><text x="20" y="28">1</text></g>
+<g class="n now"><rect x="266" y="28" width="210" height="66" rx="8"/><text class="t-title" x="280" y="58">Frozen matrix</text><text class="t-sub" x="280" y="78">Checksum per chunk</text></g><g class="badge"><circle cx="266" cy="28" r="10"/><text x="266" y="28">2</text></g>
+<g class="n now"><rect x="512" y="28" width="210" height="66" rx="8"/><text class="t-title" x="526" y="58">Join to the cohort</text><text class="t-sub" x="526" y="78">1,793 patients, one row each</text></g><g class="badge"><circle cx="512" cy="28" r="10"/><text x="512" y="28">3</text></g>
+<g class="n now"><rect x="758" y="28" width="210" height="66" rx="8"/><text class="t-title" x="772" y="58">Feature matrix</text><text class="t-sub" x="772" y="78">Genes by patients, no filter</text></g><g class="badge"><circle cx="758" cy="28" r="10"/><text x="758" y="28">4</text></g>
+    </svg>
+  </div>
+  <div class="legend"><span><i class="done"></i>Built</span><span><i class="now"></i>This plan</span><span><i class="later"></i>Planned</span><span><i class="ext"></i>External</span></div>
+  <ol class="steps"><li><span class="k">1</span><p><b>Chunked gzip fetch.</b> Request genes in declared chunks with compression on, recording the chunk boundaries so a partial download is visible rather than silently short. Measured at 12.1 bytes per value compressed, against 246.6 uncompressed. <span>M3.</span></p></li>
+<li><span class="k">2</span><p><b>Frozen matrix.</b> Store as a compact float array with a checksum per chunk and the gene count in the manifest, alongside M1&rsquo;s clinical resources. The audit refuses to run if any checksum moves. <span>M3.</span></p></li>
+<li><span class="k">3</span><p><b>Join to the cohort.</b> Expression is joined onto the 1,793-patient model cohort, never the reverse: a patient with expression but no eligible clinical record does not enter. Any patient missing expression stops the join, since the cohort was built to guarantee it. <span>M3.</span></p></li>
+<li><span class="k">4</span><p><b>Feature matrix.</b> Every gene the profile reports, with no filtering by variance, annotation or anything else. Filtering is a learned step and happens inside the fold. <span>M3.</span></p></li></ol>
+  <div class="basics"><div class="label">In plain terms · why no filtering happens here</div><p>Removing genes that barely vary looks like tidying rather than modelling, and it is tempting to do it once at the start to make everything faster. But &ldquo;barely varies&rdquo; is measured on the patients you have, including the ones you are about to test on, so the choice of which genes survive has already peeked at the answer. Doing it inside each fold costs a little speed and removes the peek entirely.</p></div>
+  <figcaption>The only new resource in the snapshot is the matrix itself. Nothing about the cohort changes in this milestone.</figcaption>
+</figure>
+
+<figure id="eda">
+  <h3 id="eda-heading">Exploratory data analysis · M3</h3>
+  <div class="panel" tabindex="0" role="region" aria-labelledby="eda-heading">
+    <svg viewBox="0 0 1000 126" role="img" aria-labelledby="eda-svg-title">
+      <title id="eda-svg-title">Gene coverage to Batch structure to Overlap with the index to Dimension budget</title>
+      <path class="e" d="M230,61 H263" marker-end="url(#arr)"/>
+<path class="e" d="M476,61 H509" marker-end="url(#arr)"/>
+<path class="e" d="M722,61 H755" marker-end="url(#arr)"/>
+<g class="n now"><rect x="20" y="28" width="210" height="66" rx="8"/><text class="t-title" x="34" y="58">Gene coverage</text><text class="t-sub" x="34" y="78">Missing and constant genes</text></g><g class="badge"><circle cx="20" cy="28" r="10"/><text x="20" y="28">1</text></g>
+<g class="n now"><rect x="266" y="28" width="210" height="66" rx="8"/><text class="t-title" x="280" y="58">Batch structure</text><text class="t-sub" x="280" y="78">Expression by acquisition site</text></g><g class="badge"><circle cx="266" cy="28" r="10"/><text x="266" y="28">2</text></g>
+<g class="n now"><rect x="512" y="28" width="210" height="66" rx="8"/><text class="t-title" x="526" y="58">Overlap with the index</text><text class="t-sub" x="526" y="78">Is the signal already there?</text></g><g class="badge"><circle cx="512" cy="28" r="10"/><text x="512" y="28">3</text></g>
+<g class="n now"><rect x="758" y="28" width="210" height="66" rx="8"/><text class="t-title" x="772" y="58">Dimension budget</text><text class="t-sub" x="772" y="78">1,029 deaths, 20,000 genes</text></g><g class="badge"><circle cx="758" cy="28" r="10"/><text x="758" y="28">4</text></g>
+    </svg>
+  </div>
+  <div class="legend"><span><i class="done"></i>Built</span><span><i class="now"></i>This plan</span><span><i class="later"></i>Planned</span><span><i class="ext"></i>External</span></div>
+  <ol class="steps"><li><span class="k">1</span><p><b>Gene coverage.</b> Count genes with missing values and genes that are constant across the cohort. Reported, not acted on: the handling happens inside folds. <span>M3.</span></p></li>
+<li><span class="k">2</span><p><b>Batch structure.</b> Check whether expression separates by <a class="term" href="#g-acquisition">acquisition site</a>. A <a class="term" href="#g-batch">batch effect</a> of that kind is learnable. If it does, a molecular model can learn the site rather than the biology, which M4&rsquo;s transport test would then expose as a collapse. Better to know now. <span>M3.</span></p></li>
+<li><span class="k">3</span><p><b>Overlap with the index.</b> How strongly expression predicts the clinical index itself. Genes that merely restate grade and node stage cannot add much, and knowing that in advance makes a small increment interpretable rather than disappointing. <span>M3.</span></p></li>
+<li><span class="k">4</span><p><b>Dimension budget.</b> State the ratio plainly: about twenty thousand candidate features against 1,029 observed deaths. That ratio, not the sample size, is what makes <a class="term" href="#g-regularization">regularization</a> compulsory rather than optional. <span>M3.</span></p></li></ol>
+  <div class="basics"><div class="label">In plain terms · twenty thousand guesses and a thousand answers</div><p>With more genes than patients, some gene will always appear to predict survival by luck alone — with twenty thousand candidates, hundreds will look convincing. This is why a signature can be found in any dataset and fail in the next one. Regularization is the discipline that forces the model to pay for every gene it uses, and measuring how often the same genes get picked under resampling is how you tell a real signal from a lucky one.</p></div>
+  <figcaption>None of these steps fits a model or chooses a gene. They set expectations, so that whatever the increment turns out to be, it can be read rather than merely reported.</figcaption>
+</figure>
+
+<figure id="ai-modeling">
+  <h3 id="ai-modeling-heading">ML and AI modeling · M3</h3>
+  <div class="panel" tabindex="0" role="region" aria-labelledby="ai-modeling-heading">
+    <svg viewBox="0 0 1000 126" role="img" aria-labelledby="ai-modeling-svg-title">
+      <title id="ai-modeling-svg-title">Frozen folds from M2 to Arm one screened Cox to Arm two all genes at the horizon to The paired increment</title>
+      <path class="e" d="M230,61 H263" marker-end="url(#arr)"/>
+<path class="e" d="M476,61 H509" marker-end="url(#arr)"/>
+<path class="e" d="M722,61 H755" marker-end="url(#arr)"/>
+<g class="n done"><rect x="20" y="28" width="210" height="66" rx="8"/><text class="t-title" x="34" y="58">Frozen folds</text><text class="t-sub" x="34" y="78">Read, never reassigned</text></g><g class="badge"><circle cx="20" cy="28" r="10"/><text x="20" y="28">1</text></g>
+<g class="n now"><rect x="266" y="28" width="210" height="66" rx="8"/><text class="t-title" x="280" y="58">Arm 1 · screened Cox</text><text class="t-sub" x="280" y="78">Screen inside the fold, then fit</text></g><g class="badge"><circle cx="266" cy="28" r="10"/><text x="266" y="28">2</text></g>
+<g class="n now"><rect x="512" y="28" width="210" height="66" rx="8"/><text class="t-title" x="526" y="58">Arm 2 · all genes</text><text class="t-sub" x="526" y="78">Weighted model at the horizon</text></g><g class="badge"><circle cx="512" cy="28" r="10"/><text x="512" y="28">3</text></g>
+<g class="n now"><rect x="758" y="28" width="210" height="66" rx="8"/><text class="t-title" x="772" y="58">The paired increment</text><text class="t-sub" x="772" y="78">Difference, interval, stability</text></g><g class="badge"><circle cx="758" cy="28" r="10"/><text x="758" y="28">4</text></g>
+    </svg>
+  </div>
+  <div class="legend"><span><i class="done"></i>Built</span><span><i class="now"></i>This plan</span><span><i class="later"></i>Planned</span><span><i class="ext"></i>External</span></div>
+  <ol class="steps"><li><span class="k">1</span><p><b>Frozen folds.</b> Read <code>data/folds.csv</code>, committed in M2 before any molecular model existed. M3 never reassigns them, and a test fails if the file and the cohort disagree. <span>M2 · built.</span></p></li>
+<li><span class="k">2</span><p><b>Arm 1 · screened Cox.</b> Inside each training fold: rank genes by a <a class="term" href="#g-screening">univariate score</a>, keep a declared number, then fit an <a class="term" href="#g-elasticnet">elastic-net</a> Cox on those. The screen is refitted per fold, because choosing genes is learning. <span>M3.</span></p></li>
+<li><span class="k">3</span><p><b>Arm 2 · all genes.</b> An <a class="term" href="#g-ipcw">inverse-probability-weighted</a> elastic-net model of survival past the pre-registered horizon, over every gene with no screening. Measured at about 30 seconds a fit, so the full matrix is affordable. <span>M3.</span></p></li>
+<li><span class="k">4</span><p><b>The paired increment.</b> Each arm&rsquo;s <a class="term" href="#g-outoffold">out-of-fold</a> predictions against the frozen clinical baseline, as a difference with a bootstrap interval, beside the stability of whatever genes were chosen. <span>M3.</span></p></li></ol>
+  <div class="basics"><div class="label">In plain terms · two arms, and what their disagreement would mean</div><p>Arm 1 must throw away most genes before it can run at all, which raises an obvious worry: what if the discarded genes mattered? Arm 2 keeps every gene, so comparing the two answers that worry directly. If they agree, the screening cost nothing and the result is about the biology. If Arm 2 does much better, the screening was throwing away signal. If Arm 1 does much better, the extra genes were mostly noise. Any of the three is informative, which is why both are run.</p></div>
+  <figcaption>There is still no language model in this project. Both arms are penalised regressions, and the pre-registered acceptance rule already allows for the answer being that neither helps.</figcaption>
+</figure>
+
+<figure id="backend-frontend">
+  <h3 id="backend-frontend-heading">Backend and frontend · M3&ndash;M4</h3>
+  <div class="panel" tabindex="0" role="region" aria-labelledby="backend-frontend-heading">
+    <svg viewBox="0 0 1000 126" role="img" aria-labelledby="backend-frontend-svg-title">
+      <title id="backend-frontend-svg-title">Audit and baseline commands to Expression fetch command to Increment command to Cohort explorer</title>
+      <path class="e" d="M230,61 H263" marker-end="url(#arr)"/>
+<path class="e" d="M476,61 H509" marker-end="url(#arr)"/>
+<path class="e" d="M722,61 H755" marker-end="url(#arr)"/>
+<g class="n done"><rect x="20" y="28" width="210" height="66" rx="8"/><text class="t-title" x="34" y="58">Audit and baseline</text><text class="t-sub" x="34" y="78">Built in M1 and M2</text></g><g class="badge"><circle cx="20" cy="28" r="10"/><text x="20" y="28">1</text></g>
+<g class="n now"><rect x="266" y="28" width="210" height="66" rx="8"/><text class="t-title" x="280" y="58">Expression command</text><text class="t-sub" x="280" y="78">Fetch, freeze, verify</text></g><g class="badge"><circle cx="266" cy="28" r="10"/><text x="266" y="28">2</text></g>
+<g class="n now"><rect x="512" y="28" width="210" height="66" rx="8"/><text class="t-title" x="526" y="58">Increment command</text><text class="t-sub" x="526" y="78">Both arms, one report</text></g><g class="badge"><circle cx="512" cy="28" r="10"/><text x="512" y="28">3</text></g>
+<g class="n"><rect x="758" y="28" width="210" height="66" rx="8"/><text class="t-title" x="772" y="58">Cohort explorer</text><text class="t-sub" x="772" y="78">Inspect, save and export</text></g><g class="badge"><circle cx="758" cy="28" r="10"/><text x="758" y="28">4</text></g>
+    </svg>
+  </div>
+  <div class="legend"><span><i class="done"></i>Built</span><span><i class="now"></i>This plan</span><span><i class="later"></i>Planned</span><span><i class="ext"></i>External</span></div>
+  <ol class="steps"><li><span class="k">1</span><p><b>Audit and baseline.</b> <code>cohort-atlas audit</code> and <code>cohort-atlas baseline</code>, both deterministic and byte-identical on rerun. Unchanged by this plan. <span>M1&ndash;M2 · built.</span></p></li>
+<li><span class="k">2</span><p><b>Expression command.</b> A separate command from the increment, so the long download is not repeated every time a model is refitted, and so a failed fetch is a failed fetch rather than a failed analysis. <span>M3.</span></p></li>
+<li><span class="k">3</span><p><b>Increment command.</b> Reads the frozen matrix, the frozen folds and the frozen baseline predictions, runs both arms and writes one report. Deterministic from the committed seeds. <span>M3.</span></p></li>
+<li><span class="k">4</span><p><b>Cohort explorer.</b> The browser interface, parsing its figures out of committed reports. <span>M4.</span></p></li></ol>
+  <div class="basics"><div class="label">In plain terms · separating the slow step from the interesting one</div><p>Downloading half a gigabyte and fitting a model are different kinds of work with different failure modes, and tying them together means a network hiccup looks like a modelling failure. Splitting them also means the expensive download happens once while the analysis can be rerun freely, which matters when the analysis is the part you will want to check.</p></div>
+  <figcaption>M3 adds two commands and one report. The interface work stays in M4.</figcaption>
+</figure>
+</section>
+
+<section id="arms">
+  <div class="section-head"><div class="eyebrow">What gets fitted</div><h2>The two molecular arms</h2>
+  <p class="prose">Both run on the folds M2 froze, and both are scored <a class="term" href="#g-outoffold">out of fold</a>, so either can be subtracted from the clinical baseline on the same patients.</p></div>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="The two molecular arms">
+    <table>
+      <thead><tr><th scope="col">Arm</th><th scope="col">Genes it sees</th><th scope="col">Model</th><th scope="col">Why it is here</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 · screened Cox</th><td>A declared number, chosen inside each training fold</td><td>Elastic-net Cox</td><td>The pre-registered model class, made computable. The screen is a learned step and is refitted per fold.</td></tr>
+        <tr><th scope="row">2 · all genes</th><td>Every gene the profile reports</td><td>Weighted elastic-net model of survival past the horizon</td><td>Replaces the unavailable survival forest, and tests directly whether Arm 1&rsquo;s screening throws away signal.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card"><h3>Everything learned stays inside the fold</h3>
+    <p>Plan 01&rsquo;s <a class="term" href="#g-leakage">leakage</a> ladder finally has a model to guard. In both arms, each of these is fitted on the training part of a split and applied to the held-out part:</p>
+    <ul>
+      <li>Gene-wise centring and scaling &mdash; the first rung of <a class="term" href="#g-foldcontained">fold-contained preprocessing</a>.</li>
+      <li>Dropping constant or near-constant genes.</li>
+      <li>The univariate screen in Arm 1, including which genes survive it.</li>
+      <li>Any imputation of missing expression values.</li>
+      <li>The penalty strength and the mix between the two penalty types, chosen by an inner loop (<a class="term" href="#g-nested-cv">nested cross-validation</a>).</li>
+    </ul>
+    <p class="note">Each of these is a test, and each test is written to fail when the step is fitted on everything. A pipeline that scores well because it peeked is the single most likely way this project produces a wrong answer.</p>
+  </div>
+  <div class="basics"><div class="label">In plain terms · what an elastic net does</div><p>Given far more genes than patients, a plain model will happily use all of them and fit the noise perfectly. An elastic net charges the model for every gene it uses, with two kinds of charge: one that pushes weak genes to exactly zero, so most genes drop out entirely, and one that spreads credit across genes that carry the same information rather than picking one arbitrarily. The balance between the two charges is itself fitted, which is why there is an inner loop.</p></div>
+</section>
+
+<section id="increment">
+  <div class="section-head"><div class="eyebrow">The product</div><h2>What the increment is</h2>
+  <p class="prose">One sentence, whose shape was fixed in the pre-registration before any of these numbers existed.</p></div>
+  <div class="promise">
+    <div class="label">The headline, with blanks the run fills</div>
+    <p><i>&ldquo;Adding expression to the clinical index changes Uno&rsquo;s C by <b>&Delta;</b> (95% CI <b>a</b> to <b>b</b>) at a pre-registered 60-month horizon on 1,793 METABRIC patients, and the gene list behind it has a selection frequency of <b>f</b>.&rdquo;</i></p>
+    <ol>
+      <li>The difference is computed on the <b>same patients and the same folds</b>, by resampling patients and recomputing the difference &mdash; never by subtracting two separately published numbers.</li>
+      <li>A &Delta; whose interval contains zero is published <b>exactly as readily</b> as one that does not. The pre-registration committed to this before anyone knew which it would be.</li>
+      <li>The comparison is against the baseline that is the <b>harder bar</b> at each horizon and metric, as M2 measured &mdash; not against whichever one flatters the result.</li>
+    </ol>
+  </div>
+  <div class="card"><h3>What M2 left as the bar</h3>
+    <p>At the pre-registered primary, Uno&rsquo;s C at 60 months, the index alone scored 0.699 and is the harder bar. At 120 months the fuller clinical model is harder, and it has the better <a class="term" href="#g-brier">Brier score</a> at both horizons. The increment is therefore reported as a grid, against the harder bar in each cell.</p>
+    <p class="note">Reporting a single increment against a single baseline would let an arm that clears one cell be presented as if it cleared them all. The grid costs nothing and removes the choice.</p>
+  </div>
+  <div class="basics"><div class="label">In plain terms · why the difference needs its own interval</div><p>Two numbers each with their own uncertainty cannot simply be subtracted: the result&rsquo;s uncertainty depends on whether the two move together, and on the same patients they usually do. Resampling the patients and recomputing the difference each time measures that directly. Published separately, two overlapping intervals can hide a real difference, or suggest one that is not there.</p></div>
+</section>
+
+<section id="stability">
+  <div class="section-head"><div class="eyebrow">The second claim</div><h2>Stability, beside every gene list</h2>
+  <p class="prose">A model that predicts well and a gene list you can believe are different claims. This project reports both, and never the second without its stability.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>What gets measured</h3>
+      <ul>
+        <li><b>Selection frequency per gene</b>, across the outer folds and across resamples of the cohort.</li>
+        <li><b>Overlap between fold-level lists</b>, as a <a class="term" href="#g-jaccard">Jaccard index</a>, so a list that changes completely between folds is visible as a number.</li>
+        <li><b>How many genes each fit keeps</b>, which the penalty decides and which is itself worth reporting.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>What gets said about it</h3>
+      <p>No gene is named in prose without its selection frequency attached. A list with low overlap between folds is reported as a fact about this cohort rather than as a finding about breast cancer.</p>
+      <p class="note">This is the clause of the promise most likely to be quietly dropped, because an unstable list is a disappointing thing to publish beside a decent prediction. It is in the pre-registration for exactly that reason.</p>
+    </div>
+  </div>
+  <div class="basics"><div class="label">In plain terms · the same question, a different sample</div><p>Imagine running the whole study again with a slightly different set of patients. If the model picks largely the same genes, the list is telling you something about the disease. If it picks a mostly different set and predicts just as well, then many genes carry overlapping information and the particular list you got was close to arbitrary — fine for prediction, worthless as a claim about which genes matter. Resampling is how you tell those apart without recruiting anybody.</p></div>
+</section>
+
+<section id="build">
+  <div class="section-head"><div class="eyebrow">Implementation</div><h2>What gets built</h2></div>
+  <pre>cohort_atlas/
+├── src/cohort_atlas/
+│   ├── <span class="new">expression.py</span>                  <span class="c"># chunked gzip fetch, freeze, verify</span>
+│   ├── <span class="new">screening.py</span>                   <span class="c"># univariate screen, fitted per fold</span>
+│   ├── <span class="new">molecular.py</span>                   <span class="c"># both arms, out-of-fold predictions</span>
+│   └── <span class="new">increment.py</span>                   <span class="c"># paired difference, stability, report</span>
+├── <span class="new">data/expression/</span>                   <span class="c"># frozen matrix, chunk checksums, gene index</span>
+├── <span class="new">reports/molecular-increment.md</span>     <span class="c"># the artefact we review together</span>
+└── tests/<span class="new">test_expression.py</span>, <span class="new">test_screening.py</span>, <span class="new">test_molecular.py</span>, <span class="new">test_increment.py</span></pre>
+  <div class="grid2">
+    <div class="card"><h3>One new dependency</h3><p><code>scikit-learn</code>, for Arm 2&rsquo;s penalised fit over the full matrix. It installs from wheels and needs no compiler, which is the constraint that ruled out <code>scikit-survival</code>. Added to the existing <code>baseline</code> extra. Decision D26.</p><p class="note">Still no API key, no account and no spending. Nothing in this project calls a paid service.</p></div>
+    <div class="card"><h3>Determinism, with more moving parts</h3><p>The folds are committed, the screen is deterministic given a fold, the penalty grid is declared, and both the bootstrap and the resampling for stability carry their own seeds. <code>cohort-atlas increment</code> must produce a byte-identical report on rerun, and a test asserts it &mdash; as the audit and the baseline already do.</p></div>
+  </div>
+</section>
+
+<section id="tests">
+  <div class="section-head"><div class="eyebrow">Implementation review</div><h2>Tests and checks</h2>
+  <p class="prose">The M1 and M2 suites carry over. These are the additions, and the ones that matter must <b>fail</b>.</p></div>
+  <div class="card"><h3>Tests that must fail on bad input</h3>
+    <ol>
+      <li><b>Every leakage rung, now testable.</b> Scaling, constant-gene removal, the screen, imputation and the penalty choice each get a test that fits the step on the whole cohort, hands it to the fold runner, and requires the run to raise rather than score well.</li>
+      <li><b>A screen that sees the held-out fold fails.</b> The sharpest version: screen on all patients, then score, and assert the pipeline refuses. Done wrongly this inflates the result in the flattering direction and nothing downstream would notice.</li>
+      <li><b>A fold file that does not match the cohort fails.</b> Already true in M2; extended so that M3 reading a reassigned file is refused.</li>
+      <li><b>An incomplete expression fetch fails.</b> A missing chunk, a short chunk or a changed checksum must stop the run, not silently produce a smaller matrix.</li>
+      <li><b>A patient in the cohort with no expression fails the join.</b> The cohort was built to guarantee expression, so this means an upstream assumption broke.</li>
+      <li><b>An increment reported without an interval fails</b>, and so does a gene named without its selection frequency.</li>
+      <li><b>A refit of the clinical baseline fails.</b> M3 must read the frozen predictions; refitting would make the difference partly a difference between baselines.</li>
+    </ol>
+  </div>
+  <div class="card"><h3>Checks on the result itself</h3>
+    <ol>
+      <li><b>A negative control.</b> Replace expression with random numbers of the same shape and rerun one fold: the increment must land near zero with an interval containing it. A pipeline that finds signal in noise is broken, and this is the cheapest way to find that out.</li>
+      <li><b>Determinism.</b> Byte-identical report on rerun from the same snapshot and seeds.</li>
+      <li><b>The prose is checked against the data.</b> The existing chain extends to the increment report and this plan.</li>
+      <li><b>What we review together at the end of M3.</b> The increment grid with its intervals, the stability figures, the negative control, and the two arms side by side &mdash; before anything is written up.</li>
+    </ol>
+  </div>
+  <div class="basics"><div class="label">In plain terms · testing with noise on purpose</div><p>The most reassuring test of a pipeline that hunts for signal is to give it data with none and check that it finds none. Feed it random numbers in place of real measurements and the honest answer is &ldquo;no improvement&rdquo;. If it reports an improvement anyway, something in the machinery is manufacturing it, and you have learned that before publishing rather than after.</p></div>
+</section>
+
+<section id="decisions">
+  <div class="section-head"><div class="eyebrow">Your checkpoint</div><h2>Decisions for you</h2>
+  <p class="prose">Numbering continues from Plan 02, which settled D12 to D18. Each carries a recommendation; approving this plan takes them as written.</p></div>
+  <div class="decisions">
+    <div class="decision"><span class="k">D19</span><div class="q">Open · How the expression matrix is fetched and frozen.</div>
+      <p class="rec"><b>Recommendation:</b> chunked requests with gzip on the wire, a checksum per chunk, the gene count recorded by the fetch, stored as a compact float array. Measured at 12.1 bytes per value compressed against 246.6 uncompressed, so about 0.48 GB rather than 9.8 GB. The bulk tarball route returns 403 and is not an option.</p>
+    </div>
+    <div class="decision"><span class="k">D20</span><div class="q">Open · What counts as the gene universe.</div>
+      <p class="rec"><b>Recommendation:</b> every gene the profile reports, with no filtering by annotation, variance or anything else before the folds. Any filter is a choice made on the whole cohort, and the whole cohort includes the patients each model will be scored on.</p>
+    </div>
+    <div class="decision"><span class="k">D21</span><div class="q">Open · How Arm 1 handles twenty thousand genes it cannot fit.</div>
+      <p class="rec"><b>Recommendation:</b> a univariate screen to a declared number of genes, refitted inside each training fold, then an elastic-net Cox on the survivors. Declare the number in advance rather than tuning it, so the screen cannot become a second place to search. The measured cost table in <a href="#constraints">the constraints</a> is why this is necessary rather than preferred.</p>
+    </div>
+    <div class="decision"><span class="k">D22</span><div class="q">Open · What replaces the unavailable survival forest.</div>
+      <p class="rec"><b>Recommendation:</b> an inverse-probability-weighted elastic-net model of survival past the pre-registered horizon, over every gene. It is a genuinely different model class, it is computable on the full matrix at about 30 seconds a fit, and it answers a question Arm 1 raises anyway &mdash; whether the screening throws away signal. Recorded as a disclosed deviation, as M2&rsquo;s metrics were.</p>
+    </div>
+    <div class="decision"><span class="k">D23</span><div class="q">Open · What the increment is measured against.</div>
+      <p class="rec"><b>Recommendation:</b> the harder clinical bar in each cell of the horizon-by-metric grid M2 produced, using the frozen out-of-fold baseline predictions rather than a refit. Report the whole grid. A single number against a single baseline would let an arm that clears one cell be presented as though it cleared them all.</p>
+    </div>
+    <div class="decision"><span class="k">D24</span><div class="q">Open · How stability is measured and reported.</div>
+      <p class="rec"><b>Recommendation:</b> selection frequency per gene across outer folds and across resamples, plus the Jaccard overlap between fold-level lists and the number of genes each fit keeps. No gene named in prose without its frequency; a low-overlap list reported as a fact about this cohort, not a finding about the disease.</p>
+    </div>
+    <div class="decision"><span class="k">D25</span><div class="q">Open · One pre-registered run, not a search.</div>
+      <p class="rec"><b>Recommendation:</b> run it once, at roughly 75 minutes, and treat any rerun with changed settings as a disclosed deviation recorded in the pre-registration. The acceptance rule already names &ldquo;the clinical index is as good&rdquo; as a legitimate outcome, and that clause is worth nothing if a disappointing run can quietly become the first of several.</p>
+    </div>
+    <div class="decision"><span class="k">D26</span><div class="q">Open · The one new dependency, which is yours to install.</div>
+      <p class="rec"><b>Recommendation:</b> add <code>scikit-learn</code> to the existing <code>baseline</code> extra. It installs from wheels with no compiler, which is exactly the constraint that ruled out <code>scikit-survival</code>. No key, no account, no spending.</p>
+    </div>
+  </div>
+</section>
+
+<section id="boundaries">
+  <div class="section-head"><h2>Not in this plan</h2></div>
+  <div class="card"><h3>Out of scope for M3</h3>
+    <ul>
+      <li><b>No transport test.</b> Holding out an acquisition site is M4 and uses a separate split, deliberately not mixed into these folds.</li>
+      <li><b>No calibration correction.</b> Calibration is measured and reported, never corrected; correcting it would change what is being compared.</li>
+      <li><b>No biological interpretation.</b> Pathway-level reading of whichever genes survive belongs with M4&rsquo;s write-up, and only with alternative explanations stated.</li>
+      <li><b>No tuning of the screen size</b>, which would turn a declared constant into a second search.</li>
+    </ul>
+  </div>
+  <div class="card"><h3>Unchanged from Plans 01 and 02</h3>
+    <ul>
+      <li>No risk score for an individual patient, and no claim to be a validated prognostic model.</li>
+      <li>No mechanism from association. A gene that predicts survival has not thereby been shown to cause anything.</li>
+      <li>No language model and no agent anywhere in this project.</li>
+      <li>No causal or treatment-effect claims.</li>
+      <li>No external cohort. The strongest transport claim available here is across METABRIC&rsquo;s own sites, and that is M4.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="section-head"><h2>Glossary</h2></div>
+  <dl class="glossary">
+    <div id="g-horizon"><dt>Horizon</dt><dd>The time point at which a prediction is evaluated, fixed before fitting so it cannot be chosen to flatter a result. 60 months here, with 120 as a declared secondary.</dd></div>
+    <div id="g-outoffold"><dt>Out-of-fold scoring</dt><dd>Scoring each patient with the model fitted without them, so the number reflects patients the model has not seen.</dd></div>
+    <div id="g-nested-cv"><dt>Nested cross-validation</dt><dd>Two loops of splitting: the inner chooses settings such as the penalty strength, the outer scores the result. It stops the reported score being inflated by the choices made to reach it.</dd></div>
+    <div id="g-foldcontained"><dt>Fold-contained preprocessing</dt><dd>Every step learned from data — scaling, filtering, screening, imputation, penalty choice — fitted only on the training part of a split.</dd></div>
+    <div id="g-leakage"><dt>Leakage</dt><dd>When information from the data a model is scored on reaches the model beforehand. It inflates results quietly and in the flattering direction.</dd></div>
+    <div id="g-regularization"><dt>Regularization</dt><dd>A penalty that charges a model for the features it uses, which is what makes fitting far more genes than patients possible at all.</dd></div>
+    <div id="g-elasticnet"><dt>Elastic net</dt><dd>Two penalties combined: one that drives weak coefficients to exactly zero, and one that shares credit between correlated features instead of picking one arbitrarily.</dd></div>
+    <div id="g-screening"><dt>Univariate screening</dt><dd>Ranking features one at a time against the outcome and keeping the best. Cheap and effective, and a learned step, so it belongs inside the training fold.</dd></div>
+    <div id="g-ipcw"><dt>Inverse-probability weighting</dt><dd>Reweighting patients by their probability of still being under observation, so that those followed for longer do not dominate a <a class="term" href="#g-censoring">censored</a> comparison.</dd></div>
+    <div id="g-concordance"><dt>Concordance, Uno's C</dt><dd>The chance the model ranks the patient who died sooner as higher risk, corrected for censoring. 0.5 is coin-flipping.</dd></div>
+    <div id="g-brier"><dt>Time-dependent Brier score</dt><dd>The mean squared difference between predicted survival probability and what happened at a given time, computed censoring-aware. Lower is better.</dd></div>
+    <div id="g-bootstrap"><dt>Paired bootstrap</dt><dd>Resampling the same patients many times and recomputing the difference between two models each time, to get an interval for the difference rather than for either model alone.</dd></div>
+    <div id="g-stability"><dt>Selection stability</dt><dd>How consistently the same features are chosen when the model is refitted on resampled data. A list that changes every time is a fact about the cohort, not about the disease.</dd></div>
+    <div id="g-jaccard"><dt>Jaccard index</dt><dd>The size of the overlap between two sets divided by the size of their union. Used here to compare gene lists chosen in different folds.</dd></div>
+    <div id="g-acquisition"><dt>Acquisition cohort</dt><dd>A group of patients collected together, here one of METABRIC's five site groupings. Held out whole in M4's transport test.</dd></div>
+    <div id="g-batch"><dt>Batch effect</dt><dd>Systematic differences between measurements caused by when or where they were made rather than by biology. A model can learn the batch and look predictive until it meets a new one.</dd></div>
+    <div id="g-censoring"><dt>Censoring</dt><dd>A patient whose follow-up ended before the event, so their survival time is known only to exceed some value. Information about a bound, not a missing value.</dd></div>
+    <div id="g-prereg"><dt>Pre-registration</dt><dd>Writing down the endpoint, horizon, metrics and acceptance rule before fitting, so a disappointing result is reportable instead of negotiable.</dd></div>
+  </dl>
+</section>
+
+<footer>Cohort Atlas · Plan 03 · revision 1 · the molecular increment · awaiting approval</footer>
+</main>
+</div>
+<script>
+// Highlight the contents entry for the section currently in view.
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var targets = Object.keys(byId).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  if (!('IntersectionObserver' in window) || !targets.length) return;
+  var visible = {};
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+    var current = targets.filter(function (t) { return visible[t.id]; }).pop();
+    if (!current) return;
+    links.forEach(function (a) { a.classList.remove('active'); });
+    byId[current.id].classList.add('active');
+  }, { rootMargin: '0px 0px -65% 0px' });
+  targets.forEach(function (t) { io.observe(t); });
+})();
+</script>
+</body>
+</html>
