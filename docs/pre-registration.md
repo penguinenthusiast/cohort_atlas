@@ -113,4 +113,4 @@ reason — not edited away.
 
 | Date | Change | Reason |
 | --- | --- | --- |
-| — | none yet | — |
+| 2026-11-14 | Uno's C and the time-dependent Brier score are implemented in `src/cohort_atlas/survival.py` instead of being imported from `scikit-survival`. | Every version of `scikit-survival` depends on `ecos`, which publishes no usable wheel for this platform, so it can only be installed by compiling — and compiling fails on this machine's Command Line Tools SDK (`libSystem.B.tbd: unknown architecture arm64e.x1-macos`). **The pre-registered metrics are unchanged**; only their source changed. `tests/test_survival.py` validates the implementation against lifelines (Uno's C must equal Harrell's C exactly when nobody is censored), against hand-computed Kaplan–Meier and Brier cases, and against properties that must hold regardless of the data. If the toolchain is repaired later, swapping to the library is a one-file change and the tests become a cross-check. |

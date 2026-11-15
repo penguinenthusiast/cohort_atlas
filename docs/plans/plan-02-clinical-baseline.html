@@ -255,15 +255,15 @@ section li a, td a { overflow-wrap: anywhere; }
 <div class="shell">
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
-  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#handover">What M1 handed over</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#cohort-change">The cohort changes</a></li><li><a href="#baselines">The two baselines</a></li><li><a href="#assumptions">Assumptions, checked</a></li><li><a href="#folds">Folds, frozen now</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill approved toc-status">Approved · ready to build</span>
+  <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#handover">What M1 handed over</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#cohort-change">The cohort changes</a></li><li><a href="#baselines">The two baselines</a></li><li><a href="#assumptions">Assumptions, checked</a></li><li><a href="#folds">Folds, frozen now</a></li><li><a href="#build">What gets built</a></li><li><a href="#m2-results">What M2 measured</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
+  <span class="pill approved toc-status">M2 built · baseline measured</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 02</div>
   <h1>The clinical baseline</h1>
   <p class="lede">Milestone 1 found that the clinical index this cohort supplies is not the index it is named after. Milestone 2 builds the bar the molecular layer will have to clear: a survival model on the rebuilt index, with its assumptions checked, its uncertainty stated, and its <a class="term" href="#g-fold">folds</a> frozen now so that the comparison in M3 is paired rather than negotiated.</p>
-  <div class="meta"><span class="pill approved">Approved · ready to build</span><span>Revision 2 · 14 Nov 2026</span><span>M2 · Clinical baseline</span></div>
+  <div class="meta"><span class="pill approved">M2 built · baseline measured</span><span>Revision 3 · 14 Nov 2026</span><span>M2 · Clinical baseline</span></div>
   <p class="prose note" style="max-width:80ch">This plan is the first thing in the project to fit a model. Everything it is allowed to do was fixed in <a href="../pre-registration.md">the pre-registration</a>, committed before this plan was written. <a class="term" href="#g-prereg">Pre-registration</a> is what makes a disappointing baseline reportable rather than negotiable.</p>
 </header>
 
@@ -530,6 +530,43 @@ claim to have ruled it out.</div></div>
   </div>
 </section>
 
+<section id="m2-results">
+  <div class="section-head"><div class="eyebrow">14 November 2026 · M2 built</div><h2>What the baseline measured</h2>
+  <p class="prose">Both baselines were fitted on the frozen folds and scored out of fold. The figures below are read out of <a href="../../reports/clinical-baseline.md">the baseline report</a>, which is generated from the data. Two things came out differently from what this plan assumed.</p></div>
+
+  <div class="card"><h3>There is no single stronger baseline</h3>
+    <p>D4 said to report the increment against the stronger of the two. Which one that is turns out to depend on the horizon and the metric, so naming one winner would have been a presentational choice rather than a finding.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Out-of-fold scores for both baselines">
+      <table>
+        <thead><tr><th scope="col">Horizon and metric</th><th scope="col">A · index alone</th><th scope="col">B · index and context</th><th scope="col">Harder bar</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">60 months · Uno&rsquo;s C</th><td>0.699 (95% CI 0.676 to 0.723)</td><td>0.669 (95% CI 0.643 to 0.696)</td><td class="tag">Baseline A</td></tr>
+        <tr><th scope="row">60 months · Brier</th><td>0.159 (95% CI 0.149 to 0.169)</td><td>0.157 (95% CI 0.147 to 0.168)</td><td class="tag">Baseline B</td></tr>
+        <tr><th scope="row">120 months · Uno&rsquo;s C</th><td>0.645 (95% CI 0.626 to 0.665)</td><td>0.662 (95% CI 0.643 to 0.683)</td><td class="tag">Baseline B</td></tr>
+        <tr><th scope="row">120 months · Brier</th><td>0.225 (95% CI 0.218 to 0.233)</td><td>0.211 (95% CI 0.202 to 0.220)</td><td class="tag">Baseline B</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>At the pre-registered primary — <a class="term" href="#g-concordance">Uno&rsquo;s C</a> at 60 months — Baseline A is the harder bar, and that is the number M3 has to beat. The other cells are kept so that an increment clearing one bar and not another cannot be reported as if it cleared them all.</p>
+    <p class="note">The pattern reads against M1&rsquo;s other-cause finding. Adding age helps at ten years and hurts at five: age predicts death from anything, which matters more as follow-up lengthens, while the index predicts death from this disease, which dominates early. The rebuilt index carries a hazard ratio of 1.3784 per point in Baseline A (p = 4.965e-33).</p>
+  </div>
+
+  <div class="card"><h3>Proportional hazards is violated, and D15 already said what to do</h3>
+    <p>The <a class="term" href="#g-schoenfeld">Schoenfeld</a> test rejects <a class="term" href="#g-ph">proportional hazards</a> for the index in both baselines, and for age and hormone therapy in Baseline B. D15 fixed the response before any of it was computed: report it, keep the pre-registered fixed-horizon analysis, do not switch metric.</p>
+    <p>A question about survival at a named time point does not require the hazard ratio to be constant, so the pre-registered analysis survives. The value of having decided in advance is visible here — the alternative was deciding what to do about these p-values while looking at them.</p>
+    <p class="note">One coefficient needs reading carefully: chemotherapy carries a <i>higher</i> hazard in Baseline B. That is confounding by indication, since sicker patients are the ones who receive it, not evidence that chemotherapy shortens life. The treatment flags are covariates for adjustment and are not interpretable as treatment effects.</p>
+  </div>
+
+  <div class="card"><h3>A disclosed deviation: where the metrics came from</h3>
+    <p>Uno&rsquo;s C and the <a class="term" href="#g-brier">time-dependent Brier score</a> are implemented in the project rather than imported. Every version of <code>scikit-survival</code> depends on <code>ecos</code>, which publishes no usable wheel for this machine, and building it fails against the installed SDK. The pre-registered <i>metrics</i> are unchanged; only their source is.</p>
+    <p>Recorded in <a href="../pre-registration.md">the pre-registration</a> as a dated deviation, and validated against lifelines — where nobody is censored, Uno&rsquo;s C must equal Harrell&rsquo;s C exactly, because every weight is one — plus hand-computed Kaplan&ndash;Meier and Brier cases.</p>
+  </div>
+
+  <div class="basics"><div class="label">In plain terms · when two models swap places</div><p>It is tempting to ask which model is better, as if that had one answer. It usually does not. One model can rank patients better at five years while the other states more accurate probabilities and ranks better at ten. Reporting a single winner means quietly choosing the comparison that flatters your conclusion. Publishing the whole grid costs nothing and removes the temptation.</p></div>
+
+  <p class="prose"><a href="../../reports/clinical-baseline.md">Baseline report</a> · <a href="../../reports/cohort-audit.md">Cohort audit</a> · <a href="../pre-registration.md">Pre-registration</a></p>
+</section>
+
 <section id="tests">
   <div class="section-head"><div class="eyebrow">Implementation review</div><h2>Tests and checks</h2>
   <p class="prose">The M1 suite carries over unchanged. These are the additions, and again the ones that matter must <b>fail</b>.</p></div>
@@ -629,7 +666,7 @@ claim to have ruled it out.</div></div>
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 02 · revision 2 · the clinical baseline · approved 14 Nov 2026</footer>
+<footer>Cohort Atlas · Plan 02 · revision 3 · the clinical baseline · approved and built 14 Nov 2026</footer>
 </main>
 </div>
 <script>

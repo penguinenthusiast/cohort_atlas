@@ -8,9 +8,14 @@ dependencies = []
 # Milestone 2 onward. Milestone 1 needs none of this: the cohort audit is
 # standard library only. Decision D17 — the install is the owner's to run.
 [project.optional-dependencies]
+# scikit-survival is NOT here, and not by preference. Every version of it
+# depends on `ecos`, which publishes no usable wheel for this platform, so it
+# can only be installed by compiling -- and compiling fails on this machine's
+# Command Line Tools SDK. The censoring-aware metrics it would have supplied are
+# implemented in `survival.py` instead, and validated there. Recorded as a
+# disclosed deviation in docs/pre-registration.md.
 baseline = [
-    "lifelines",
-    "scikit-survival",
+    "lifelines>=0.30,<0.31",
 ]
 
 [project.scripts]

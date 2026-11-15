@@ -11,6 +11,8 @@ from .errors import CohortAtlasError
 
 DEFAULT_DATA = Path("data/metabric")
 DEFAULT_REPORT = Path("reports/cohort-audit.md")
+DEFAULT_BASELINE_REPORT = Path("reports/clinical-baseline.md")
+DEFAULT_FOLDS = Path("data/folds.csv")
 
 
 def _build(data_dir: Path) -> tuple[cohort.CohortBuild, dict]:
@@ -39,6 +41,11 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--data", type=Path, default=DEFAULT_DATA)
     run.add_argument("--report", type=Path, default=DEFAULT_REPORT)
 
+    fit = sub.add_parser("baseline", help="fit the clinical baselines and score them out of fold")
+    fit.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    fit.add_argument("--folds", type=Path, default=DEFAULT_FOLDS)
+    fit.add_argument("--report", type=Path, default=DEFAULT_BASELINE_REPORT)
+
     args = parser.parse_args(argv)
     try:
         if args.command == "snapshot":
@@ -51,6 +58,26 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "verify":
             manifest = snapshot.verify(args.data)
             print(f"snapshot matches its manifest ({len(manifest['files'])} files)")
+            return 0
+
+        if args.command == "baseline":
+            from . import baseline as baseline_module  # needs the `baseline` extra
+            from .cohort import model_cohort
+
+            build, manifest = _build(args.data)
+            records = model_cohort(build)
+            result = baseline_module.run(records, args.folds)
+            baseline_module.write_report(result, manifest, args.report)
+            stronger = result["baselines"][result["stronger"]]
+            primary = stronger["scores"][baseline_module.PRIMARY_HORIZON]["concordance"]
+            print(f"{result['n']:,} patients, {result['events']:,} deaths, "
+                  f"{result['folds'].n_folds} folds (seed {result['folds'].seed})")
+            for name in ("A", "B"):
+                entry = result["baselines"][name]
+                score = entry["scores"][baseline_module.PRIMARY_HORIZON]["concordance"]
+                print(f"  {entry['label']}: Uno's C {score.format()}")
+            print(f"the bar for M3 is {stronger['label']} at {primary.format()}")
+            print(f"wrote {args.report}")
             return 0
 
         build, manifest = _build(args.data)
