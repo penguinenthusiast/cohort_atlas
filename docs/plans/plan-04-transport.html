@@ -256,14 +256,14 @@ section li a, td a { overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
   <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#debt">What Plan 03 did not build</a></li><li><a href="#sites">The five sites, measured</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#design">How the transport test is run</a></li><li><a href="#calibration">Calibration, measured not corrected</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">Approved · ready to build</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 04</div>
   <h1>Does it travel?</h1>
   <p class="lede">M3 measured what expression adds on patients drawn from the same five hospitals, split at random: 0.013 of <a class="term" href="#g-concordance">concordance</a>, with an interval containing zero. This step asks the harder question. Hold out a whole collection site, learn everything from the other four, and see what survives the move &mdash; a <a class="term" href="#g-transport">transport</a> test.</p>
-  <div class="meta"><span class="pill wait">Awaiting your approval</span><span>Revision 1 · 15 Nov 2026</span><span>M4 · Transport and calibration</span></div>
+  <div class="meta"><span class="pill approved">Approved · ready to build</span><span>Revision 2 · 15 Nov 2026</span><span>M4 · Transport and calibration</span></div>
   <p class="prose note" style="max-width:80ch">This plan covers the measurement half of M4. The cohort explorer and the case study get their own plan, because an interface built while the numbers are still moving is an interface built twice.</p>
 </header>
 
@@ -554,28 +554,28 @@ section li a, td a { overflow-wrap: anywhere; }
 
 <section id="decisions">
   <div class="section-head"><div class="eyebrow">Your checkpoint</div><h2>Decisions for you</h2>
-  <p class="prose">Numbering continues from Plan 03, which settled D19 to D26. Each carries a recommendation; approving this plan takes them as written.</p></div>
+  <p class="prose">Numbering continues from Plan 03, which settled D19 to D26. All seven below were approved as recommended on 15 November 2026, so each records the course taken rather than a proposal. A later change to any of them is a disclosed deviation, recorded in <a href="../pre-registration.md">the pre-registration</a>.</p></div>
   <div class="decisions">
-    <div class="decision"><span class="k">D27</span><div class="q">Open · Refit the whole procedure per site, not just score the fitted model.</div>
-      <p class="rec"><b>Recommendation:</b> refit everything inside the four training sites &mdash; scaling, screen, penalty, combiner. What a researcher wants to know is whether the method works on their patients, not whether one particular fitted object does, and the screen is part of the method.</p>
+    <div class="decision settled"><span class="k">D27</span><div class="q">Settled · Refit the whole procedure per site, not just score the fitted model.</div>
+      <p class="rec"><b>Taken as recommended:</b> refit everything inside the four training sites &mdash; scaling, screen, penalty, combiner. What a researcher wants to know is whether the method works on their patients, not whether one particular fitted object does, and the screen is part of the method.</p>
     </div>
-    <div class="decision"><span class="k">D28</span><div class="q">Open · Refit the clinical baseline for the transport splits.</div>
-      <p class="rec"><b>Recommendation:</b> yes, and note the apparent contradiction with Plan 03, which forbade refitting it. That rule existed so the increment could not be contaminated by a differently-fitted baseline on the same folds. Here there are no frozen predictions for a site split, and reusing the random-fold ones would pit a model that never saw the site against a baseline that did. Refitting both together is what keeps it paired.</p>
+    <div class="decision settled"><span class="k">D28</span><div class="q">Settled · Refit the clinical baseline for the transport splits.</div>
+      <p class="rec"><b>Taken as recommended:</b> yes, and note the apparent contradiction with Plan 03, which forbade refitting it. That rule existed so the increment could not be contaminated by a differently-fitted baseline on the same folds. Here there are no frozen predictions for a site split, and reusing the random-fold ones would pit a model that never saw the site against a baseline that did. Refitting both together is what keeps it paired.</p>
     </div>
-    <div class="decision"><span class="k">D29</span><div class="q">Open · Report five sites, never a pooled average.</div>
-      <p class="rec"><b>Recommendation:</b> five numbers, each with its interval, plus the random-fold result beside them. A pooled mean lets one failing site hide behind four adequate ones, and the failing site is the most useful thing this test can find. A test refuses the pooled form outright.</p>
+    <div class="decision settled"><span class="k">D29</span><div class="q">Settled · Report five sites, never a pooled average.</div>
+      <p class="rec"><b>Taken as recommended:</b> five numbers, each with its interval, plus the random-fold result beside them. A pooled mean lets one failing site hide behind four adequate ones, and the failing site is the most useful thing this test can find. A test refuses the pooled form outright.</p>
     </div>
-    <div class="decision"><span class="k">D30</span><div class="q">Open · Calibration measured by decile and never corrected.</div>
-      <p class="rec"><b>Recommendation:</b> decile curves with censoring-aware observed rates, decile sizes printed beside them, and no recalibration of any kind. The smallest site gives about sixteen patients a decile, which the report must say rather than let a smooth-looking curve imply precision.</p>
+    <div class="decision settled"><span class="k">D30</span><div class="q">Settled · Calibration measured by decile and never corrected.</div>
+      <p class="rec"><b>Taken as recommended:</b> decile curves with censoring-aware observed rates, decile sizes printed beside them, and no recalibration of any kind. The smallest site gives about sixteen patients a decile, which the report must say rather than let a smooth-looking curve imply precision.</p>
     </div>
-    <div class="decision"><span class="k">D31</span><div class="q">Open · Pay Plan 03&rsquo;s exploratory debt.</div>
-      <p class="rec"><b>Recommendation:</b> build the four checks Plan 03 specified and M3 skipped &mdash; gene coverage, batch structure, overlap with the clinical index, follow-up by site &mdash; as <code>reports/expression-profile.md</code>. They change no number and make every number readable.</p>
+    <div class="decision settled"><span class="k">D31</span><div class="q">Settled · Pay Plan 03&rsquo;s exploratory debt.</div>
+      <p class="rec"><b>Taken as recommended:</b> build the four checks Plan 03 specified and M3 skipped &mdash; gene coverage, batch structure, overlap with the clinical index, follow-up by site &mdash; as <code>reports/expression-profile.md</code>. They change no number and make every number readable.</p>
     </div>
-    <div class="decision"><span class="k">D32</span><div class="q">Open · Do not batch-correct the expression matrix.</div>
-      <p class="rec"><b>Recommendation:</b> no correction. Removing site structure requires estimating it across the whole cohort, including the site being held out, which is the exact leak this test exists to avoid. The batch effect is reported as context for the transport result instead, and a correction fitted only within training sites is named as possible later work rather than smuggled in now.</p>
+    <div class="decision settled"><span class="k">D32</span><div class="q">Settled · Do not batch-correct the expression matrix.</div>
+      <p class="rec"><b>Taken as recommended:</b> no correction. Removing site structure requires estimating it across the whole cohort, including the site being held out, which is the exact leak this test exists to avoid. The batch effect is reported as context for the transport result instead, and a correction fitted only within training sites is named as possible later work rather than smuggled in now.</p>
     </div>
-    <div class="decision"><span class="k">D33</span><div class="q">Open · One <a class="term" href="#g-prereg">pre-registered</a> run, with the M3 lesson applied.</div>
-      <p class="rec"><b>Recommendation:</b> one run, figures cached from the start, and a rerun with changed settings recorded as a disclosed deviation. M3 needed three runs because the cache and the seeding arrived late; both are in place before the first run this time.</p>
+    <div class="decision settled"><span class="k">D33</span><div class="q">Settled · One <a class="term" href="#g-prereg">pre-registered</a> run, with the M3 lesson applied.</div>
+      <p class="rec"><b>Taken as recommended:</b> one run, figures cached from the start, and a rerun with changed settings recorded as a disclosed deviation. M3 needed three runs because the cache and the seeding arrived late; both are in place before the first run this time.</p>
     </div>
   </div>
 </section>
@@ -623,7 +623,7 @@ section li a, td a { overflow-wrap: anywhere; }
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 04 · revision 1 · does it travel? · awaiting approval</footer>
+<footer>Cohort Atlas · Plan 04 · revision 2 · does it travel? · approved 15 Nov 2026</footer>
 </main>
 </div>
 <script>
