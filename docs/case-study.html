@@ -197,11 +197,11 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
   <header class="mast">
     <p class="eyebrow">Project 03 · Cohort Atlas · Translational research</p>
     <h1>Does the molecular layer earn its place?</h1>
-    <p class="standfirst">Gene expression adds 0.013 of concordance over a published clinical index, with an interval that contains zero. The number is not the interesting part. How it was kept honest is.</p>
+    <p class="standfirst">Adding gene expression to a published clinical index changes concordance by 0.013, and the interval contains zero. The number is not the interesting part. How it was kept honest is.</p>
     <p class="byline">
       <span>METABRIC · 1,793 patients · 1,029 deaths</span>
       <span>Overall survival at 60 months, fixed before fitting</span>
-      <span>Five milestones, 14–15 November 2026</span>
+      <span>Four milestones, 14–15 November 2026</span>
     </p>
   </header>
 
@@ -218,9 +218,9 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
       <p class="scene-cap" id="cap0"></p>
       <p class="scene-cap" id="cap1"></p>
       <p class="scene-cap" id="cap2"></p>
-      <p class="scene-fallback" id="sceneFallback">Each patient in the analysis cohort is one point, placed at the month their follow-up ended, with the Kaplan–Meier curve above them. The figure needs JavaScript; every figure stated in the text below does not.</p>
+      <p class="scene-fallback" id="sceneFallback">Each patient in the model cohort is one point, placed at the month their follow-up ended, with the Kaplan–Meier curve above them. The figure needs JavaScript; every figure stated in the text below does not.</p>
     </div>
-    <p class="scene-note">One dot per patient, placed at the month their follow-up ended in, drawn from the rows this project ships. The curve is computed from those same points, so the two cannot disagree. Scroll to let it run; it is reversible, and it settles on its own.</p>
+    <p class="scene-note">One dot per patient, placed at the month their follow-up ended, drawn from the rows this project ships. The curve is computed from those same points, so the two cannot disagree. Scroll to let it run; it is reversible, and it settles on its own.</p>
   </section>
 
   <section class="sect" id="s1" aria-labelledby="h1">
@@ -271,16 +271,16 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
     </figure>
     <div class="prose">
       <p>From there the cohort was frozen. Every cBioPortal response was downloaded once, checksummed, and committed with a manifest; <code>cohort-atlas verify</code> recomputes every SHA-256 and fails if a byte moved. Nothing in the analysis has touched the network since 14 November 2026.</p>
-      <p>The eligibility rules take <strong>2,509</strong> METABRIC patients down to <strong>1,874</strong> with a survival record, expression on the same patient, and every required field. A further <strong>81</strong> cannot be scored at all, because the clinical index needs grade, tumour size and node count and they are missing one — which leaves the model cohort of <strong>1,793 patients and 1,029 deaths</strong>, with a median follow-up of <strong>114.5 months</strong> and <strong>393</strong> deaths by the 60-month horizon.</p>
+      <p>The eligibility rules take <strong>2,509</strong> METABRIC patients down to the <strong>1,874</strong> of the analysis cohort: a survival record, expression on the same patient, and every required field. A further <strong>81</strong> of those cannot be scored at all, because the clinical index needs grade, tumour size and node count and they lack at least one — which leaves the model cohort of <strong>1,793 patients and 1,029 deaths</strong>, with a median follow-up of <strong>114.5 months</strong> and <strong>393</strong> deaths by the 60-month horizon.</p>
       <p>Those 81 are not spread evenly: <strong>47</strong> of them come from acquisition cohort <strong>3</strong>. That is why they are dropped rather than imputed. An imputed grade borrowed across sites would manufacture a site effect and hand it to the model as biology.</p>
-      <p>One number from the audit shapes how everything below should be read. <strong>43.2%</strong> of the <strong>1,088</strong> classified deaths in this cohort are from other causes — <strong>470</strong> of them. A signature of tumour biology is partly being scored against deaths it has no reason to predict, so every increment here is a conservative lower bound.</p>
+      <p>One number from the audit shapes how everything below should be read. <strong>43.2%</strong> of the <strong>1,088</strong> classified deaths in the analysis cohort are from other causes — <strong>470</strong> of them. A signature of tumour biology is partly being scored against deaths it has no reason to predict, so every increment here is a conservative lower bound.</p>
     </div>
   </section>
 
   <section class="sect" id="s3" aria-labelledby="h3">
     <div class="sect-head rise"><span class="n">03</span><h2 id="h3">The index that was not the index</h2></div>
     <div class="prose">
-      <p class="first">The baseline is the Nottingham Prognostic Index, and the cohort ships a column called <code>NPI</code>. The plan did not use it. It rebuilt the index from its three inputs — tumour grade, tumour size and node stage — and compared.</p>
+      <p class="first">The baseline is the Nottingham Prognostic Index, and the cohort ships a column called <code>NPI</code>. It was not used. The analysis rebuilt the index from its three inputs — tumour grade, tumour size and node stage — and compared.</p>
       <p>Of <strong>1,793</strong> checkable patients, <strong>0</strong> match the published definition. <strong>1,790</strong> follow a convention whose size coefficient is one tenth of the published one, and <strong>3</strong> fit no convention tested.</p>
       <p>One tenth sounds like a rounding quarrel. It is not. At that coefficient a 50 mm tumour contributes 0.1 to an index that ranges over about four points, so the supplied field is effectively grade plus node stage with tumour size switched off. An increment reported over that column would be an increment over something that is not the index it is named after.</p>
     </div>
@@ -412,7 +412,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
     <div class="prose">
       <h3 style="font-size:1.12rem; margin-top:8px">Does it survive moving?</h3>
       <p>METABRIC was collected at five sites, and the sites are real groupings rather than a random split. Each one was held out whole while <em>every</em> learned step — scaling, the screen, the penalty, the combiner and both clinical baselines — was refitted on the other four and scored on the held-out site.</p>
-      <p>The increment survives: <strong>+0.010 to +0.026</strong> across the five, which brackets the <strong>0.013</strong> from random folds. Every one of the five intervals contains zero, exactly as the pooled result does.</p>
+      <p>The increment survives: <strong>+0.010 to +0.026</strong> across the five, which brackets the <strong>0.013</strong> from random folds. Every one of the five intervals contains zero, as the random-folds result does.</p>
     </div>
 
     <figure class="rise">
@@ -494,8 +494,8 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
       <li><b>No external validation</b><span>Holding out a collection site within one study is weaker evidence than an independent cohort. The sites differ in case mix as well as in handling — death rates run from 43% to 69% and median follow-up from 93 to 184 months — so a gap between them cannot be attributed to the laboratory rather than the patients. This project does not claim external validation and never will on this data.</span></li>
       <li><b>No mechanism</b><span>92 genes selected in every fold is a statement about this cohort's covariance, not about biology. No pathway is claimed, and the gene list is never published without its selection frequency.</span></li>
       <li><b>No causal or treatment-effect claim</b><span>Treatment flags are adjustment covariates. Chemotherapy's positive coefficient is confounding by indication, and reading it as an effect would be the error the model is built to avoid.</span></li>
-      <li><b>No competing-risks analysis</b><span>43.2% of classified deaths here are other-cause. That is acknowledged and quantified, and it makes the increment a lower bound — but a competing-risks model was never fitted and is not claimed.</span></li>
-      <li><b>No cohort it cannot support</b><span>The explorer declines to draw a survival curve for any cohort with fewer than 10 deaths by the horizon, which is 44% of the three-filter combinations it offers. A curve through six deaths looks exactly as confident as one through six hundred.</span></li>
+      <li><b>No competing-risks analysis</b><span>43.2% of the analysis cohort's classified deaths are other-cause. That is acknowledged and quantified, and it makes the increment a lower bound — but a competing-risks model was never fitted and is not claimed.</span></li>
+      <li><b>No curve without the evidence for it</b><span>The explorer declines to draw a survival curve for any cohort with fewer than 10 deaths by the horizon, which is 44% of the three-filter combinations it offers. A curve through six deaths looks exactly as confident as one through six hundred.</span></li>
       <li><b>No language model, anywhere</b><span>There is no agent and no LLM in this project. The two portfolio projects before it have them where they earn their place; this one is a measurement, and a measurement does not need one.</span></li>
     </ul>
   </section>
@@ -535,7 +535,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
         <span class="mark">5</span>
         <h3>An eligibility rule that gated on a column nothing used</h3>
         <p>M1's eligibility gate required the supplied <code>NPI</code> column to be present — in the same milestone whose audit had just shown that column follows the wrong formula, and which no model downstream reads. It was incoherent rather than harmful: the field is missing for nobody in the pool, so no count changed when D12 dropped it in M2.</p>
-        <p class="caught">The sentence describing that gate was still stale in two hand-written documents when this case study was written, five milestones later, because no test bound the number of required fields to the code. <b>Found while writing this page; the number is now bound to <code>cohort.REQUIRED_FIELDS</code>.</b></p>
+        <p class="caught">The sentence describing that gate was still stale in two hand-written documents when this case study was written, two milestones after D12 made it wrong, because no test bound the number of required fields to the code. <b>Found while writing this page; the number is now bound to <code>cohort.REQUIRED_FIELDS</code>.</b></p>
       </li>
       <li>
         <span class="mark">6</span>
@@ -566,9 +566,10 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 uv run --python 3.12 python -m cohort_atlas.cli audit
 uv run --python 3.12 --extra baseline python -m cohort_atlas.cli baseline
 uv run --python 3.12 --extra baseline python -m cohort_atlas.cli expression
+uv run --python 3.12 --extra baseline python -m cohort_atlas.cli profile
 uv run --python 3.12 --extra baseline python -m cohort_atlas.cli increment
 uv run --python 3.12 --extra baseline python -m cohort_atlas.cli transport
-uv run --python 3.12 python -m cohort_atlas.cli publish</code></pre>
+uv run --python 3.12 --extra baseline python -m cohort_atlas.cli publish</code></pre>
       <p style="font-size:13.5px; color:var(--body); max-width:68ch">No account, no API key and no spending. The snapshot downloads about 14 MB from cBioPortal once and nothing afterwards touches the network. <code>cohort-atlas verify</code> recomputes every checksum, so a byte that moved upstream stops the audit instead of quietly changing a result. The last command rebuilds the explorer's payload out of the committed reports; if a report has changed since, the test suite says so rather than the page going stale.</p>
       <p style="font-size:13.5px; color:var(--body); max-width:68ch">Then run the suite: <code>uv run --python 3.12 --extra baseline python -m unittest discover -s tests</code>. Among its tests are the ones that read the figures back out of this page.</p>
     </div>

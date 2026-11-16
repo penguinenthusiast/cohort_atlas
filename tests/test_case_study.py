@@ -31,6 +31,10 @@ PAGE = ROOT / "docs" / "case-study.html"
 #: these, or the page is making a claim the data cannot support.
 NEGATIONS = ("no ", "not ", "never", "cannot", "weaker", "within one study")
 
+#: The commands that run on the standard library alone. The README says so and
+#: the page prints them without `--extra baseline`, so it is checked.
+STDLIB_ONLY = frozenset({"snapshot", "verify", "audit"})
+
 
 def page_text(path: Path) -> str:
     raw = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", path.read_text(), flags=re.S)
@@ -91,10 +95,13 @@ class TestCaseStudyFigures(unittest.TestCase):
     def test_the_cohort_flow_is_the_audited_one(self):
         c = self.figures["cohort"]
         self.assertStated(
-            f"take {c['snapshot']:,} METABRIC patients down to {c['eligible']:,}",
+            f"take {c['snapshot']:,} METABRIC patients down to the {c['eligible']:,} "
+            "of the analysis cohort",
             "the eligibility flow",
         )
-        self.assertStated(f"A further {c['unscorable']} cannot be scored", "the unscorable count")
+        self.assertStated(
+            f"A further {c['unscorable']} of those cannot be scored", "the unscorable count"
+        )
         self.assertStated(
             f"the model cohort of {c['patients']:,} patients and {c['deaths']:,} deaths",
             "the model cohort",
@@ -113,7 +120,7 @@ class TestCaseStudyFigures(unittest.TestCase):
     def test_the_other_cause_share_is_the_audited_one(self):
         o = self.figures["other_cause"]
         self.assertStated(
-            f"{o['share']}% of the {o['classified']:,} classified deaths in this cohort "
+            f"{o['share']}% of the {o['classified']:,} classified deaths in the analysis cohort "
             f"are from other causes — {o['n']} of them",
             "the other-cause share",
         )
@@ -154,6 +161,17 @@ class TestCaseStudyFigures(unittest.TestCase):
         )
         self.assertTrue(increment["spans_zero"])
         self.assertStated("The interval contains zero.", "that the interval contains zero")
+        # The headline sentence is the most-read figure on the page, so it is
+        # bound too -- and in the pre-registered wording, which says "changes"
+        # rather than "adds" because the interval contains zero.
+        self.assertStated(
+            f"changes concordance by {increment['point']}, and the interval contains zero",
+            "the headline",
+        )
+        self.assertNotIn(
+            f"adds {increment['point']} of concordance", self.page,
+            "the headline reads as a finding; the pre-registration says 'changes'",
+        )
 
     def test_the_noise_floor_is_stated_and_the_first_run_is_not_hidden(self):
         m = self.figures["molecular"]
@@ -361,6 +379,50 @@ class TestTheCaseStudyIsAStaticPage(unittest.TestCase):
 
     def test_it_links_to_the_explorer(self):
         self.assertIn('href="explorer/index.html"', self.raw)
+
+    def test_every_command_it_prints_can_actually_run(self):
+        """`publish` imports the baseline, which imports lifelines, so the command
+        as first printed here could not have run. And the block skipped `profile`,
+        whose report two of this page's figures come from."""
+        from cohort_atlas import cli
+
+        block = self.raw[self.raw.index("<pre><code>"):self.raw.index("</code></pre>")]
+        lines = [line.strip() for line in block.splitlines() if "cohort_atlas.cli" in line]
+        self.assertGreaterEqual(len(lines), 7)
+
+        known = set(re.findall(r'sub\.add_parser\("(\w+)"', Path(cli.__file__).read_text()))
+        for line in lines:
+            command = line.rsplit(" ", 1)[1]
+            self.assertIn(command, known, f"{command!r} is not a cohort-atlas command")
+            if command in STDLIB_ONLY:
+                self.assertNotIn("--extra", line, f"{command} needs no extras")
+            else:
+                self.assertIn("--extra baseline", line,
+                              f"{command} cannot run without the baseline extras")
+
+        named = [line.rsplit(" ", 1)[1] for line in lines]
+        self.assertIn("profile", named, "the page cites reports/expression-profile.md")
+        self.assertEqual(named[-1], "publish", "the payload is built last")
+
+    def test_the_commands_that_claim_no_dependencies_really_have_none(self):
+        """Checked through the import graph, not by the comment above them."""
+        package = Path(publish.__file__).parent
+        third_party = re.compile(
+            r"^\s*(?:import|from) (numpy|pandas|lifelines|sklearn|scipy)", re.M
+        )
+        for command in STDLIB_ONLY:
+            seen, queue = set(), [command]
+            while queue:
+                name = queue.pop()
+                if name in seen or not (package / f"{name}.py").exists():
+                    continue
+                seen.add(name)
+                source = (package / f"{name}.py").read_text()
+                self.assertIsNone(
+                    third_party.search(source),
+                    f"`cohort-atlas {command}` reaches {name}.py, which needs the stack",
+                )
+                queue += re.findall(r"^from \.(\w+) import", source, re.M)
 
     def test_it_needs_no_framework_and_no_build_step(self):
         """D40. One page, plain HTML, and only the generated payload beside it."""
