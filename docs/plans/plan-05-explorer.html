@@ -256,14 +256,14 @@ section li a, td a { overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
   <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#refusal">How often it has to say no</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#explorer">What the explorer does</a></li><li><a href="#casestudy">The case study</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">Approved · design first</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 05</div>
   <h1>The explorer and the case study</h1>
   <p class="lede">Four milestones produced one sentence: expression adds an <a class="term" href="#g-increment">increment</a> of 0.013 of <a class="term" href="#g-concordance">concordance</a> over a published clinical index, with an interval containing zero, and it survives holding out a whole hospital. This step makes that inspectable &mdash; a browser interface for defining a cohort and reading its outcomes, and a written case study of how the number was reached and where the work went wrong.</p>
-  <div class="meta"><span class="pill wait">Awaiting your approval</span><span>Revision 1 · 15 Nov 2026</span><span>M4 · Delivery half</span></div>
+  <div class="meta"><span class="pill approved">Approved · design first</span><span>Revision 2 · 15 Nov 2026</span><span>M4 · Delivery half</span></div>
   <p class="prose note" style="max-width:80ch">Deferred from Plan 04 on purpose. Three of this project&rsquo;s numbers moved after they were first reported, and an interface built against them would have been rebuilt three times.</p>
 </header>
 
@@ -553,28 +553,28 @@ Remove a filter to widen the cohort.</div>
 
 <section id="decisions">
   <div class="section-head"><div class="eyebrow">Your checkpoint</div><h2>Decisions for you</h2>
-  <p class="prose">Numbering continues from Plan 04, which settled D27 to D33.</p></div>
+  <p class="prose">Numbering continues from Plan 04, which settled D27 to D33. All seven below were approved as recommended on 15 November 2026. D38 means the next step is artboards, not interface code.</p></div>
   <div class="decisions">
-    <div class="decision"><span class="k">D34</span><div class="q">Open · A static page, with no server.</div>
-      <p class="rec"><b>Recommendation:</b> no backend. Everything the explorer shows is either already computed or counted from 142 KB of rows in front of it, and the expensive work takes about an hour. A server would hand over a file it was given, while adding a deployment story and a way for the page and the analysis to disagree. Variant and Ligand both shipped an API because they had something to compute live; this does not.</p>
+    <div class="decision settled"><span class="k">D34</span><div class="q">Settled · A static page, with no server.</div>
+      <p class="rec"><b>Taken as recommended:</b> no backend. Everything the explorer shows is either already computed or counted from 142 KB of rows in front of it, and the expensive work takes about an hour. A server would hand over a file it was given, while adding a deployment story and a way for the page and the analysis to disagree. Variant and Ligand both shipped an API because they had something to compute live; this does not.</p>
     </div>
-    <div class="decision"><span class="k">D35</span><div class="q">Open · The increment never recomputes for a filter.</div>
-      <p class="rec"><b>Recommendation:</b> never. The increment belongs to a pre-registered analysis of the whole cohort. Recomputing it per filter would be subgroup-hunting with a slider, and with 194 three-filter combinations something would eventually look impressive. Filters change what is <i>described</i>, never what is <i>claimed</i>, and a test enforces that there is exactly one increment in the bundle.</p>
+    <div class="decision settled"><span class="k">D35</span><div class="q">Settled · The increment never recomputes for a filter.</div>
+      <p class="rec"><b>Taken as recommended:</b> never. The increment belongs to a pre-registered analysis of the whole cohort. Recomputing it per filter would be subgroup-hunting with a slider, and with 194 three-filter combinations something would eventually look impressive. Filters change what is <i>described</i>, never what is <i>claimed</i>, and a test enforces that there is exactly one increment in the bundle.</p>
     </div>
-    <div class="decision"><span class="k">D36</span><div class="q">Open · Design the empty state first.</div>
-      <p class="rec"><b>Recommendation:</b> yes, and give it the same care as the curve. At three filters it is what a user meets 44% of the time. It shows the counts, names the shortfall against the declared minimum, and suggests widening &mdash; rather than saying &ldquo;no data&rdquo; when there are patients and simply too few deaths.</p>
+    <div class="decision settled"><span class="k">D36</span><div class="q">Settled · Design the empty state first.</div>
+      <p class="rec"><b>Taken as recommended:</b> yes, and give it the same care as the curve. At three filters it is what a user meets 44% of the time. It shows the counts, names the shortfall against the declared minimum, and suggests widening &mdash; rather than saying &ldquo;no data&rdquo; when there are patients and simply too few deaths.</p>
     </div>
-    <div class="decision"><span class="k">D37</span><div class="q">Open · Ship the patient rows.</div>
-      <p class="rec"><b>Recommendation:</b> ship the 1,793 clinical rows and no expression. They are already public in cBioPortal under its terms, which the manifest records, and shipping them is what lets the explorer be honest about counts rather than serving pre-baked summaries. 142 KB measured.</p>
+    <div class="decision settled"><span class="k">D37</span><div class="q">Settled · Ship the patient rows.</div>
+      <p class="rec"><b>Taken as recommended:</b> ship the 1,793 clinical rows and no expression. They are already public in cBioPortal under its terms, which the manifest records, and shipping them is what lets the explorer be honest about counts rather than serving pre-baked summaries. 142 KB measured.</p>
     </div>
-    <div class="decision"><span class="k">D38</span><div class="q">Open · Artboards before interface code.</div>
-      <p class="rec"><b>Recommendation:</b> a design canvas first, iterated to your approval, as Variant did. The roadmap&rsquo;s direction for this project is an editorial research atlas in ink-violet, the colour D8 reserved for the product. No interface code starts until the artboards are approved.</p>
+    <div class="decision settled"><span class="k">D38</span><div class="q">Settled · Artboards before interface code.</div>
+      <p class="rec"><b>Taken as recommended:</b> a design canvas first, iterated to your approval, as Variant did. The roadmap&rsquo;s direction for this project is an editorial research atlas in ink-violet, the colour D8 reserved for the product. No interface code starts until the artboards are approved.</p>
     </div>
-    <div class="decision"><span class="k">D39</span><div class="q">Open · The case study&rsquo;s &ldquo;where I was wrong&rdquo; is not trimmed.</div>
-      <p class="rec"><b>Recommendation:</b> all six items, including the withdrawn finding and the prose guard that let it survive. The headline is a difference that cannot be told apart from zero, so the methods are the contribution and the mistakes are the evidence the methods work. A shorter list would make the project look better and be worth less.</p>
+    <div class="decision settled"><span class="k">D39</span><div class="q">Settled · The case study&rsquo;s &ldquo;where I was wrong&rdquo; is not trimmed.</div>
+      <p class="rec"><b>Taken as recommended:</b> all six items, including the withdrawn finding and the prose guard that let it survive. The headline is a difference that cannot be told apart from zero, so the methods are the contribution and the mistakes are the evidence the methods work. A shorter list would make the project look better and be worth less.</p>
     </div>
-    <div class="decision"><span class="k">D40</span><div class="q">Open · One page, no framework.</div>
-      <p class="rec"><b>Recommendation:</b> plain HTML and a few hundred lines of script, no React and no build step. The page filters an array and draws a curve. Revisit only if the approved artboards genuinely need more, with the designs in hand.</p>
+    <div class="decision settled"><span class="k">D40</span><div class="q">Settled · One page, no framework.</div>
+      <p class="rec"><b>Taken as recommended:</b> plain HTML and a few hundred lines of script, no React and no build step. The page filters an array and draws a curve. Revisit only if the approved artboards genuinely need more, with the designs in hand.</p>
     </div>
   </div>
 </section>
@@ -613,7 +613,7 @@ Remove a filter to widen the cohort.</div>
   </dl>
 </section>
 
-<footer>Cohort Atlas · Plan 05 · revision 1 · the explorer and the case study · awaiting approval</footer>
+<footer>Cohort Atlas · Plan 05 · revision 2 · the explorer and the case study · approved 15 Nov 2026</footer>
 </main>
 </div>
 <script>
