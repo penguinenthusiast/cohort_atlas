@@ -504,40 +504,40 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
     <div class="sect-head rise"><span class="n">07</span><h2 id="h7">Where I was wrong</h2></div>
     <div class="prose">
       <p class="first">Six of them, and the list is not trimmed. The headline of this project is a difference that cannot be told apart from zero, which means the methods are the contribution — and the mistakes are the evidence that the methods work. A shorter list would make the project look better and be worth less.</p>
-      <p>Each one was found by a check this project had already committed to running, not by inspection.</p>
+      <p>Two of the six were caught by a check this project had already committed to running. Two were caught by a later step needing something that turned out not to exist. Two were caught by reading. The first pair is the argument for pre-registered checks; the other four are the argument for never assuming they are complete.</p>
     </div>
     <ol class="ledger rise">
-      <li>
+      <li data-caught="check">
         <span class="mark">1</span>
         <h3>The pre-registered run failed its own negative control</h3>
         <p>Expression was replaced with random numbers, where the increment should be about zero. It came back at <strong>-0.058</strong> — significantly negative, and large enough to swallow the result it was reporting. Three defects were behind it: both arms carried the clinical index as a feature alongside the genes under one shared penalty, so the index was being shrunk; Arm 2's penalty grid was too weak to converge and kept about 85% of genes; and the gene screen ran outside the inner loop. The fixes took the floor from <strong>-0.058</strong> to <strong>-0.004</strong>, and the first run is kept verbatim in <code>reports/molecular-increment-v1.md</code> rather than deleted.</p>
         <p class="caught">Worse: the report's prose had anticipated only one direction of failure, so it printed the wrong diagnosis for its own control — a negative floor described as if it were a positive one. <b>Caught by the negative control; the prose bug caught by reading what it printed.</b></p>
       </li>
-      <li>
+      <li data-caught="check">
         <span class="mark">2</span>
         <h3>A leak that made the results worse, not better</h3>
         <p>The univariate gene screen ran once per training fold and its genes were reused across the inner loop, so the inner held-out rows influenced which genes they were later scored on. This does not inflate the outer result, which is why every leakage test in the suite correctly passed. It inflates the molecular score the combiner trains on, so the combiner over-weights it and the pipeline <em>loses</em> accuracy out of fold.</p>
         <p class="caught">A leak that costs you accuracy is invisible to every guard built on the assumption that leaks flatter. <b>Caught by the negative control, not by the leakage tests.</b></p>
       </li>
-      <li>
+      <li data-caught="later-step">
         <span class="mark">3</span>
         <h3>A finding I reported and then withdrew</h3>
         <p>M3 reported that both arms were clearly worse at ten-year calibration. They were not. Both arms produced survival probabilities at the 60-month horizon only, and the comparison reused that same array to score the 120-month Brier — systematically optimistic, because survival at five years exceeds survival at ten. The claim was an artefact of the bug and is withdrawn; the corrected figures replace it, and the withdrawal is dated in <code>docs/pre-registration.md</code> rather than edited away.</p>
         <p class="caught"><b>Caught by building the transport test</b>, which needed probabilities at both horizons and so exposed that only one had ever been computed.</p>
       </li>
-      <li>
+      <li data-caught="reading">
         <span class="mark">4</span>
         <h3>A prose guard that only bound half the figures</h3>
         <p>This project's defence against stale numbers is a test that reads figures back out of the prose and compares them with the data. It was bound to concordance figures only. So when the Brier figures were corrected, the withdrawn claim above survived in <strong>two</strong> documents through a full rerun, with every test passing.</p>
         <p class="caught">The guard now binds every metric at every horizon, plus a test that both pages still explain the withdrawal. <b>A check with a gap in it is worse than no check, because it buys confidence it has not earned.</b></p>
       </li>
-      <li>
+      <li data-caught="reading">
         <span class="mark">5</span>
         <h3>An eligibility rule that gated on a column nothing used</h3>
         <p>M1's eligibility gate required the supplied <code>NPI</code> column to be present — in the same milestone whose audit had just shown that column follows the wrong formula, and which no model downstream reads. It was incoherent rather than harmful: the field is missing for nobody in the pool, so no count changed when D12 dropped it in M2.</p>
         <p class="caught">The sentence describing that gate was still stale in two hand-written documents when this case study was written, two milestones after D12 made it wrong, because no test bound the number of required fields to the code. <b>Found while writing this page; the number is now bound to <code>cohort.REQUIRED_FIELDS</code>.</b></p>
       </li>
-      <li>
+      <li data-caught="later-step">
         <span class="mark">6</span>
         <h3>Exploratory checks specified in a plan and never built</h3>
         <p>Plan 03 named a set of exploratory checks on the expression matrix — coverage, batch structure, overlap with the clinical index — and M3 shipped without them. Nobody noticed, because nothing depended on them until M4 needed one: how much of expression's variance sits between collection sites decides how the transport result can be read at all.</p>

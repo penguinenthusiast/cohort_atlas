@@ -280,7 +280,9 @@ class TestCaseStudyClaims(unittest.TestCase):
     def test_where_i_was_wrong_is_not_trimmed(self):
         """D39: all six, including the guard that let a withdrawn claim survive."""
         ledger = self._ledger()
-        self.assertEqual(ledger.count("<li>"), 6, "the ledger has been shortened")
+        self.assertEqual(
+            len(re.findall(r"<li[ >]", ledger)), 6, "the ledger has been shortened"
+        )
         for subject in (
             "failed",                       # the negative control
             "outside the inner loop",       # the leak that cost accuracy
@@ -294,6 +296,38 @@ class TestCaseStudyClaims(unittest.TestCase):
     def test_it_says_which_check_caught_each_mistake(self):
         ledger = self._ledger()
         self.assertEqual(ledger.count('class="caught"'), 6)
+
+    def test_the_summary_of_what_caught_them_matches_the_list(self):
+        """It first claimed all six were caught by a committed check. Two were.
+        Each item now declares which, and the sentence is counted against them."""
+        words = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6}
+        ledger = self._ledger()
+        found = re.findall(r'data-caught="([a-z-]+)"', ledger)
+        self.assertEqual(len(found), 6, "every item declares what caught it")
+        self.assertEqual(set(found), {"check", "later-step", "reading"})
+
+        page, claimed = page_text(PAGE), {}
+        for kind, pattern in (
+            ("check", r"(\w+) of the six were caught by a check"),
+            ("later-step", r"(\w+) were caught by a later step"),
+            ("reading", r"(\w+) were caught by reading"),
+        ):
+            match = re.search(pattern, page)
+            self.assertIsNotNone(match, f"the page no longer counts the {kind} ones")
+            claimed[kind] = words[match.group(1)]
+
+        for kind, count in claimed.items():
+            self.assertEqual(
+                found.count(kind), count,
+                f"the page says {count} were caught by {kind}; the list has "
+                f"{found.count(kind)}",
+            )
+        self.assertEqual(sum(claimed.values()), 6)
+
+    def test_it_does_not_claim_every_mistake_was_caught_by_a_check(self):
+        claim = "Each one was found by a check this project had already committed to running"
+        if claim in page_text(PAGE):
+            self.fail("three of the six were not, and the page used to say otherwise")
 
 
 @unittest.skipUnless(PAGE.exists() and DATA.exists(), "needs the page and the snapshot")
