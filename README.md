@@ -153,7 +153,7 @@ as a positive result, which is the only reason the commitment was worth making.
 | --- | --- | --- |
 | 60 months · Uno's C | **0.013 (95% CI -0.002 to 0.027)** | -0.003 (95% CI -0.006 to 0.000) |
 | 120 months · Uno's C | 0.008 (95% CI -0.011 to 0.029) | -0.019 (95% CI -0.040 to 0.002) |
-| 120 months · Brier | -0.046 (95% CI -0.057 to -0.036) | -0.055 (95% CI -0.065 to -0.043) |
+| 120 months · Brier | -0.006 (95% CI -0.013 to 0.001) | -0.016 (95% CI -0.022 to -0.009) |
 
 Three things sharpen it. **Using every gene adds nothing**, so the screen was not
 discarding signal — the objection that would otherwise have had no answer.

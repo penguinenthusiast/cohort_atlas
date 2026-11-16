@@ -22,6 +22,8 @@ REPORT = ROOT / "reports" / "molecular-increment.md"
 BASELINE_REPORT = ROOT / "reports" / "clinical-baseline.md"
 
 _ESTIMATE = re.compile(r"(-?\d+\.\d+) \(95% CI (-?\d+\.\d+) to (-?\d+\.\d+)\)")
+#: The same shape, matched whole, for scanning a page for figures it states.
+_ESTIMATE_TEXT = re.compile(r"-?\d+\.\d+ \(95% CI -?\d+\.\d+ to -?\d+\.\d+\)")
 
 
 @unittest.skipUnless(REPORT.exists(), "run `cohort-atlas increment` first")
@@ -138,9 +140,46 @@ class TestIncrementReport(unittest.TestCase):
             # Every metric, not just concordance. Checking only Uno's C let a
             # withdrawn Brier claim survive in both pages unnoticed.
             if cells[2] == "Uno's C" or cells[1].startswith("120"):
-                self.assertIn(difference, plan, f"Plan 03 no longer states {difference!r}")
+                # Both pages, every time. This loop read the README and then
+                # asserted only against the plan, so the README's results table
+                # went on quoting a 120-month Brier pair from an intermediate
+                # run that exists in no report at all.
+                for name, page in (("Plan 03", plan), ("the README", readme)):
+                    self.assertIn(
+                        difference, page, f"{name} no longer states {difference!r}"
+                    )
                 checked += 1
         self.assertGreaterEqual(checked, 6)
+
+    def test_no_page_states_an_estimate_no_report_contains(self):
+        """Provenance, not presence.
+
+        The guard above proves the report's figure appears somewhere on the
+        page. It cannot see a *second*, wrong figure sitting beside it -- which
+        is how a 120-month Brier pair from an intermediate run that exists in no
+        report at all survived in the README's results table and Plan 03's,
+        directly under a paragraph quoting the corrected values. Every estimate
+        written by hand must be findable in a committed report.
+        """
+        reports = " ".join(p.read_text() for p in sorted((ROOT / "reports").glob("*.md")))
+        pages = [ROOT / "README.md", ROOT / "docs" / "cohort-brief.md",
+                 ROOT / "docs" / "pre-registration.md", ROOT / "docs" / "case-study.html"]
+        pages += sorted((ROOT / "docs" / "plans").glob("*.html"))
+        checked = 0
+        for page in pages:
+            if not page.exists():
+                continue
+            # The brief holds definitions and states no estimate; the total
+            # below is what proves the scan is reaching the pages that do.
+            for estimate in sorted(set(_ESTIMATE_TEXT.findall(page.read_text()))):
+                if estimate not in reports:
+                    self.fail(
+                        f"{page.name} states {estimate!r}, which appears in no "
+                        "committed report. A figure with no provenance is how "
+                        "three of this project's corrections survived."
+                    )
+                checked += 1
+        self.assertGreater(checked, 40, "the scan is not reaching the pages")
 
     def test_neither_page_still_claims_both_arms_fail_at_ten_years(self):
         """A withdrawn claim must not survive anywhere it was written."""
