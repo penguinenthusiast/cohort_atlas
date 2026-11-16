@@ -73,6 +73,11 @@ def main(argv: list[str] | None = None) -> int:
     trans.add_argument("--baseline", type=Path, default=Path("reports"))
     trans.add_argument("--report", type=Path, default=DEFAULT_TRANSPORT_REPORT)
 
+    pub = sub.add_parser("publish", help="build the explorer's payload from the reports")
+    pub.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    pub.add_argument("--reports", type=Path, default=Path("reports"))
+    pub.add_argument("--out", type=Path, default=Path("docs/explorer/cohort.json"))
+
     args = parser.parse_args(argv)
     try:
         if args.command == "snapshot":
@@ -85,6 +90,20 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "verify":
             manifest = snapshot.verify(args.data)
             print(f"snapshot matches its manifest ({len(manifest['files'])} files)")
+            return 0
+
+        if args.command == "publish":
+            from . import publish as publish_module
+            from .cohort import model_cohort
+
+            build_result, _ = _build(args.data)
+            records = model_cohort(build_result)
+            bundle = publish_module.build(records, args.reports)
+            size = publish_module.write(bundle, args.out)
+            print(f"{len(bundle['patients']):,} patient rows, {size / 1024:.0f} KB")
+            print(f"increment {bundle['increment']['text']}, "
+                  f"floor {bundle['noise_floor']:.3f}")
+            print(f"wrote {args.out}")
             return 0
 
         if args.command in ("profile", "transport"):
