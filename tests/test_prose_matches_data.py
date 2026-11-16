@@ -25,6 +25,7 @@ REPORT = ROOT / "reports" / "cohort-audit.md"
 README = ROOT / "README.md"
 BRIEF = ROOT / "docs" / "cohort-brief.md"
 PLAN = ROOT / "docs" / "plans" / "plan-01-cohort-audit.html"
+PLAN2 = ROOT / "docs" / "plans" / "plan-02-clinical-baseline.html"
 
 
 def _text(path: Path) -> str:
@@ -231,6 +232,31 @@ class TestProseMatchesData(unittest.TestCase):
             npi["agree_with_published"], 0,
             "the README says 0 match the published definition; the data now disagrees",
         )
+
+    def test_every_page_states_the_right_number_of_required_fields(self):
+        """The gate stopped requiring the supplied NPI column in M2 (D12), and two
+        hand-written pages went on saying ten for five more milestones. Nothing
+        bound that count to the code, so nothing caught it."""
+        words = {7: "seven", 9: "nine", 10: "ten", 11: "eleven"}
+        fields = len(cohort.REQUIRED_FIELDS)
+        covariates = len(cohort.BASELINE_COVARIATES)
+        self.assertIn(fields, words, "add the word for this count")
+        for name, text in (("the brief", self.brief), ("Plan 01", self.plan),
+                           ("Plan 02", _text(PLAN2)), ("the report", self.report)):
+            for stale, word in words.items():
+                if stale == fields:
+                    continue
+                self.assertNotIn(
+                    f"{word} required fields", text,
+                    f"{name} says {word} required fields; the code uses {fields}",
+                )
+        self.assertStated(
+            self.brief,
+            f"{words[fields]} required fields (two survival, {words[covariates]} covariates)",
+            "the brief",
+        )
+        self.assertStated(self.plan, f"all {words[fields]} required fields", "Plan 01")
+        self.assertStated(self.report, f"And all {words[fields]} required fields", "the report")
 
     def test_brief_states_the_right_metabric_figures(self):
         outcome, follow = self.result["outcome"], self.result["follow_up"]

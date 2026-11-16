@@ -152,3 +152,183 @@ def write(bundle: dict, path: Path) -> int:
         "window.COHORT_ATLAS = " + text + ";\n"
     )
     return len(text)
+
+
+# --- the case study -----------------------------------------------------------
+#
+# The case study is prose, so unlike the explorer it does state figures. The
+# guard is the other one this project already runs: a test reads the numbers
+# back out of the page and compares them with a fresh parse of the reports.
+# Everything the page is allowed to claim is parsed here, so the test compares
+# the page against the reports rather than against a second set of typed
+# numbers.
+
+_N = r"([\d,]+)"
+_F = r"([\d.]+)"
+
+
+def _int(text: str) -> int:
+    return int(text.replace(",", ""))
+
+
+def _cell(match: re.Match, offset: int) -> dict:
+    return _estimate(match, offset=offset - 1)
+
+
+def case_figures(reports: Path, brief: Path) -> dict:
+    """Every figure the case study is allowed to state, read out of the reports."""
+    audit_raw = (reports / "cohort-audit.md").read_text()
+    baseline_raw = (reports / "clinical-baseline.md").read_text()
+    increment_raw = (reports / "molecular-increment.md").read_text()
+    first_run_raw = (reports / "molecular-increment-v1.md").read_text()
+    transport_raw = (reports / "transport.md").read_text()
+    profile_raw = (reports / "expression-profile.md").read_text()
+    brief_raw = brief.read_text()
+
+    # Prose in these reports is wrapped, so sentences are matched against a
+    # whitespace-collapsed copy while tables are matched line by line.
+    flat = {
+        "audit": re.sub(r"\s+", " ", audit_raw),
+        "increment": re.sub(r"\s+", " ", increment_raw),
+        "transport": re.sub(r"\s+", " ", transport_raw),
+        "profile": re.sub(r"\s+", " ", profile_raw),
+    }
+
+    cohort_flow = _find(audit_raw, rf"\| All METABRIC patients in cBioPortal \| {_N} \|", "the snapshot total")
+    eligible = _find(flat["audit"], rf"The analysis cohort holds \*\*{_N} patients\*\*", "the analysis cohort")
+    cause = _find(
+        flat["audit"],
+        rf"\*\*{_F}% of the {_N} classified deaths are other-cause\*\* \({_N} of them\)",
+        "the other-cause share",
+    )
+    rebuilt = _find(flat["audit"], rf"Rebuilt for {_N} eligible patients \({_N} lack an input\)", "the index check")
+    agree = _find(flat["audit"], rf"Agree with the published index: \*\*{_N}\*\*", "the index agreement")
+    tenth = _find(audit_raw, rf"\| 0\.002 x size_mm \+ grade \+ node_stage \([^|]*\) \| {_N} \|", "the size-tenth count")
+    unexplained = _find(audit_raw, rf"\| fits none of the observed conventions \| {_N} \|", "the unexplained count")
+    patients = _find(audit_raw, rf"\| Patients \| {_N} \| {_N} \|", "the model cohort size")
+    deaths = _find(audit_raw, rf"\| Deaths \| {_N} \| {_N} \|", "the model cohort deaths")
+    median = _find(audit_raw, rf"\| Median follow-up \(months\) \| {_F} \| {_F} \|", "the model cohort follow-up")
+    by_horizon = _find(audit_raw, rf"\| Deaths by 60 months \| {_N} \| {_N} \|", "the deaths by horizon")
+    unscorable = _find(flat["audit"], rf"The {_N} patients who cannot be scored", "the unscorable count")
+    concentrated = _find(
+        flat["audit"], rf"{_N} of {_N} come from acquisition cohort {_N}", "where the unscorable sit"
+    )
+
+    bars = {}
+    for horizon in (60, 120):
+        for metric in ("Uno's C", "Brier"):
+            match = _find(
+                baseline_raw,
+                rf"\| {horizon} months \| {re.escape(metric)} \| {ESTIMATE} \| {ESTIMATE} \| (\w) \|",
+                f"the {horizon}-month {metric} bar",
+            )
+            bars[f"{horizon}-{metric}"] = {
+                "A": _cell(match, 1),
+                "B": _cell(match, 4),
+                "harder": match.group(7),
+            }
+
+    genes = _find(increment_raw, rf"- {_N} genes, every one the profile reports", "the gene count")
+    jaccard = _find(
+        increment_raw, rf"\| Arm 1 · screened Cox \| (?:300, ){{4}}300 \| {_F} \|", "Arm 1's fold overlap"
+    )
+    always = _find(
+        flat["increment"],
+        rf"\*\*Arm 1 · screened Cox\*\*: {_N} genes were chosen in 100% of folds",
+        "the always-chosen gene count",
+    )
+    floor = _find(flat["increment"], rf"Increment on noise: \*\*{ESTIMATE}\*\*", "the noise floor")
+    first_floor = _find(
+        re.sub(r"\s+", " ", first_run_raw),
+        rf"Increment on noise: \*\*{ESTIMATE}\*\*",
+        "the first run's noise floor",
+    )
+
+    sites = [
+        {
+            "site": m.group(1),
+            "held_out": _int(m.group(2)),
+            "baseline": float(m.group(3)),
+            "arm": float(m.group(4)),
+            **_estimate(m, offset=4),
+        }
+        for m in re.finditer(
+            rf"\| (\d+) \| {_N} \| 60 months \| Uno's C \| {_F} \(B\w\) \| {_F} \| {ESTIMATE}",
+            transport_raw.split("## Arm 2")[0],
+        )
+    ]
+    if len(sites) < 2:
+        raise ReportError("could not read the per-site transport results")
+    spread = _find(
+        flat["transport"],
+        rf"death rates run from {_N}% to {_N}% and median follow-up from {_N} to {_N} months",
+        "the spread between sites",
+    )
+    degenerate = _find(transport_raw, r"\| (-?[\d.]+) \| \*\*selected nothing", "the degenerate split")
+
+    pc3 = _find(flat["profile"], rf"PC3 is the most site-linked at {_F}%", "the most site-linked component")
+    overlap = _find(flat["profile"], rf"explain \*\*{_F}%\*\* of the variation", "the index overlap")
+
+    def pair(pattern, what, cast=_int):
+        m = _find(brief_raw, pattern, what)
+        return {"metabric": cast(m.group(1)), "luad": cast(m.group(2))}
+
+    return {
+        "cohort": {
+            "snapshot": _int(cohort_flow.group(1)),
+            "eligible": _int(eligible.group(1)),
+            "patients": _int(patients.group(2)),
+            "deaths": _int(deaths.group(2)),
+            "median_follow_up": float(median.group(2)),
+            "deaths_by_horizon": _int(by_horizon.group(2)),
+            "unscorable": _int(unscorable.group(1)),
+            "unscorable_worst_site": _int(concentrated.group(1)),
+            "unscorable_worst_site_id": concentrated.group(3),
+        },
+        "other_cause": {
+            "share": float(cause.group(1)),
+            "classified": _int(cause.group(2)),
+            "n": _int(cause.group(3)),
+        },
+        "index": {
+            "checked": _int(rebuilt.group(1)),
+            "missing_inputs": _int(rebuilt.group(2)),
+            "agree": _int(agree.group(1)),
+            "size_tenth": _int(tenth.group(1)),
+            "unexplained": _int(unexplained.group(1)),
+        },
+        "bars": bars,
+        "molecular": {
+            "genes": _int(genes.group(1)),
+            "kept_per_fold": 300,
+            "jaccard": float(jaccard.group(1)),
+            "always_chosen": _int(always.group(1)),
+            "noise_floor": abs(_estimate(floor)["point"]),
+            "first_run_noise_floor": abs(_estimate(first_floor)["point"]),
+        },
+        # `read_figures` already carries a "transport" key with the range the
+        # explorer shows, so the per-site detail gets its own name rather than
+        # silently replacing it.
+        "per_site": {
+            "sites": sites,
+            "low": min(s["point"] for s in sites),
+            "high": max(s["point"] for s in sites),
+            "death_rate_low": _int(spread.group(1)),
+            "death_rate_high": _int(spread.group(2)),
+            "follow_up_low": _int(spread.group(3)),
+            "follow_up_high": _int(spread.group(4)),
+            "degenerate_weight": float(degenerate.group(1).replace("−", "-")),
+        },
+        "expression": {
+            "most_site_linked": float(pc3.group(1)),
+            "index_overlap": float(overlap.group(1)),
+        },
+        "candidates": {
+            "with_expression": pair(rf"\| Patients with expression \| {_N} \| {_N} \|", "the candidate cohort sizes"),
+            "deaths": pair(rf"\| Deaths \| {_N} \| {_N} \|", "the candidate death counts"),
+            "median_follow_up": pair(
+                rf"\| Median follow-up \| {_F} mo \| {_F} mo \|", "the candidate follow-up", float
+            ),
+        },
+        **read_figures(reports),
+    }

@@ -359,7 +359,7 @@ section li a, td a { overflow-wrap: anywhere; }
     </svg>
   </div>
   <div class="legend"><span><i class="done"></i>Built</span><span><i class="now"></i>This plan</span><span><i class="later"></i>Planned</span><span><i class="ext"></i>External</span></div>
-  <ol class="steps"><li><span class="k">1</span><p><b>Eligible cohort.</b> M1&rsquo;s output: 1,874 patients, each with a survival record, expression membership and all ten required fields. <span>M1 · built.</span></p></li>
+  <ol class="steps"><li><span class="k">1</span><p><b>Eligible cohort.</b> M1&rsquo;s output: 1,874 patients, each with a survival record, expression membership and all nine required fields. <span>M1 · built.</span></p></li>
 <li><span class="k">2</span><p><b>Rebuild the index.</b> Compute NPI from grade, tumour size and positive nodes for every patient who has all three, using the published coefficients. Already implemented in <code>npi.py</code> and exercised by the audit. <span>M2.</span></p></li>
 <li><span class="k">3</span><p><b>Re-gate on its inputs.</b> Replace the requirement that the supplied <code>NPI</code> column be present with a requirement that the three rebuild inputs be present and in range. Decision D12. <span>M2.</span></p></li>
 <li><span class="k">4</span><p><b>Frozen model cohort.</b> Write the resulting patient list to a committed file, so M3 trains on exactly these patients and a later change is visible as a diff rather than a drift. <span>M2.</span></p></li></ol>

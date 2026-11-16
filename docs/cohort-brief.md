@@ -38,7 +38,7 @@ deliberately and stated wherever this project is described.
 - **Repeated samples.** One row per patient. More than one expression sample
   stops the join rather than contributing twice.
 - **Eligibility.** A survival record, expression on the same patient, and all
-  ten required fields (two survival, eight covariates). Every exclusion carries
+  nine required fields (two survival, seven covariates). Every exclusion carries
   a reason code.
 
 ## Rules are evaluated independently of gate order

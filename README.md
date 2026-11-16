@@ -11,13 +11,22 @@ prognostic information beyond a published clinical index?**
 > individual patient, and it declines any cohort filter that leaves too few
 > events to estimate the difference.
 
+**Start here: [the case study](docs/case-study.html)** covers the whole project in
+about ten minutes, including where the work went wrong. Then
+[the cohort explorer](docs/explorer/index.html) lets you define a cohort and read
+its outcomes; it is one static page that opens from disk, and it declines any
+cohort with too few deaths to answer.
+
 Each build step has an HTML plan approved before any code was written:
 [01 cohort brief and outcome audit](docs/plans/plan-01-cohort-audit.html),
 [02 the clinical baseline](docs/plans/plan-02-clinical-baseline.html),
-[03 the molecular increment](docs/plans/plan-03-molecular-increment.html). The
-scope is in the [cohort brief](docs/cohort-brief.md) and what milestones 2 and 3
-are allowed to do is fixed in the [pre-registration](docs/pre-registration.md),
-committed before any model exists.
+[03 the molecular increment](docs/plans/plan-03-molecular-increment.html),
+[04 does it travel?](docs/plans/plan-04-transport.html),
+[05 the explorer and the case study](docs/plans/plan-05-explorer.html). The
+scope is in the [cohort brief](docs/cohort-brief.md) and what the modelling
+milestones were allowed to do is fixed in the
+[pre-registration](docs/pre-registration.md), committed before any model
+existed, with every later deviation dated in it rather than edited away.
 
 The cohort is METABRIC, chosen over TCGA LUAD on the quantity that bounds this
 project — observed deaths. There is no language model and no agent anywhere in
@@ -216,7 +225,15 @@ cohort audit and Plan 01, and compares them with the computed cohort. Ligand's
 only real defect was a correct number retyped into prose and left behind when the
 data moved, because prose was the one place where nothing checked.
 
-Leakage guards and the interval rule are tests for milestones 2 and 3, where
-there is a model to guard. They are listed in
-[the plan](docs/plans/plan-01-cohort-audit.html#tests) and are not yet written,
-because nothing is fitted yet.
+The leakage guards and the interval rule, listed in
+[Plan 01](docs/plans/plan-01-cohort-audit.html#tests) before there was a model to
+guard, are written: every learned step raises if it was fitted on more rows than
+the fold trains on, and no two concordance figures are published without their
+difference.
+
+`tests/test_case_study.py` extends the prose guard to the deliverable. Every
+figure [the case study](docs/case-study.html) states is parsed back out of the
+page and compared with a fresh parse of the committed reports, and a case study
+claiming external validation fails. The explorer goes further and states no
+number of its own: `cohort-atlas publish` builds its payload out of those same
+reports, and a report that changes without a rebuild fails on a recorded hash.

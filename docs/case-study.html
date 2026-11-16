@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cohort Atlas · Does the molecular layer earn its place?</title>
+<meta name="description" content="A case study: measuring what gene expression adds beyond a published clinical index, on one breast-cancer cohort, at one horizon fixed before fitting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Direction A, "editorial atlas", as approved on the design canvas: warm white,
+   ink-violet, Source Serif over Inter. The plans use petrol teal (D8); the
+   ink-violet belongs to the product and to this page. */
+:root {
+  --paper: #FAF8F4;
+  --ink: #241F33;
+  --body: #3A3447;
+  --muted: #4A4458;
+  --faint: #6A6075;
+  --rule: #E2DCD0;
+  --rule-soft: #EDE8DE;
+  --accent: #62568e;
+  --accent-soft: #B7AEC6;
+  --accent-wash: #F0EDF5;
+  --warn-ink: #8A5A12;
+  --warn-rule: #DCCFA8;
+  --warn-wash: #FCF7E9;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: Inter, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.68 var(--sans);
+  -webkit-text-size-adjust: 100%;
+  padding-left: max(0px, env(safe-area-inset-left, 0px));
+  padding-right: max(0px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; line-height: 1.14; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: #443a66; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: 0.86em; }
+strong { font-weight: 600; }
+.eyebrow { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* How far through the read you are. Continuous, and it shows a real change. */
+#progress { position: fixed; inset: 0 auto auto 0; height: 2px; width: 0; background: var(--accent); z-index: 40; }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 56px); }
+
+/* ---- masthead ---- */
+header.mast { padding-top: clamp(40px, 7vw, 84px); }
+header.mast h1 { font-size: clamp(2.1rem, 6.4vw, 4.1rem); font-weight: 700; letter-spacing: -0.02em; max-width: 21ch; margin: 14px 0 0; }
+header.mast .standfirst { font-family: var(--serif); font-size: clamp(1.1rem, 2.3vw, 1.45rem); line-height: 1.5; color: var(--muted); max-width: 54ch; margin-top: 22px; }
+header.mast .byline { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--faint); }
+
+/* ---- the opening scene ---- */
+.scene { margin: clamp(26px, 4vw, 44px) 0 clamp(40px, 6vw, 72px); }
+.scene-box { position: relative; width: 100%; height: clamp(300px, 46vh, 460px); }
+.scene-box canvas, .scene-box svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-strip { position: relative; height: 5.6em; margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.scene-cap { position: absolute; left: 0; right: 0; top: 14px; margin: 0; font-family: var(--serif); font-size: clamp(1.05rem, 2.4vw, 1.4rem); line-height: 1.4; max-width: 40ch; opacity: 0; pointer-events: none; }
+.scene-cap b { color: var(--accent); font-weight: 600; }
+.scene-note { margin-top: 10px; font-size: 12.5px; color: var(--faint); max-width: 76ch; }
+.scene-fallback { font-size: 13.5px; color: var(--muted); }
+
+/* ---- section rail ---- */
+nav.rail { position: fixed; left: 26px; top: 50%; transform: translateY(-50%); z-index: 30; display: none; }
+nav.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 15px; }
+nav.rail a { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--faint); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+nav.rail i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--accent-soft); flex: 0 0 auto; }
+nav.rail span { opacity: 0; transition: opacity 220ms linear; white-space: nowrap; }
+nav.rail a:hover span, nav.rail a:focus-visible span { opacity: 1; }
+nav.rail a[aria-current="true"] i { background: var(--accent); border-color: var(--accent); }
+nav.rail a[aria-current="true"] { color: var(--ink); }
+nav.rail a[aria-current="true"] span { opacity: 1; }
+@media (min-width: 1320px) { nav.rail { display: block; } }
+
+/* ---- sections ---- */
+.sect { padding: clamp(34px, 5vw, 58px) 0; border-top: 1px solid var(--rule); display: grid; gap: 10px 40px; grid-template-columns: 1fr; }
+/* A grid track is as wide as its widest item's minimum, so one nowrap table
+   cell was stretching the whole page past the phone's width. */
+.sect > * { min-width: 0; }
+.scroller { overflow-x: auto; }
+.scroller table.bars { min-width: 560px; }
+.sect:first-of-type { border-top-width: 2px; border-top-color: var(--ink); }
+.sect-head { display: flex; align-items: baseline; gap: 14px; }
+.sect-head .n { font-family: var(--serif); font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 0.04em; }
+.sect h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); max-width: 26ch; }
+.prose { max-width: 68ch; display: grid; gap: 17px; }
+.prose p { color: var(--body); }
+.prose p.first { font-size: 1.08em; color: var(--ink); }
+.pull { font-family: var(--serif); font-size: clamp(1.15rem, 2.6vw, 1.55rem); line-height: 1.42; color: var(--ink); border-left: 2px solid var(--accent); padding-left: 20px; max-width: 44ch; }
+@media (min-width: 900px) {
+  .sect { grid-template-columns: 10.5rem minmax(0, 1fr); }
+  .sect-head { flex-direction: column; gap: 9px; align-items: flex-start; }
+  .sect h2 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); }
+  /* Everything but the section label belongs to the reading column. Listing
+     the exceptions instead left any second prose block stranded in the
+     10.5rem label column as a one-word-wide stripe. */
+  .sect > * { grid-column: 2; }
+  .sect > .sect-head { grid-column: 1; grid-row: 1; }
+}
+
+/* ---- figures ---- */
+figure { margin: 26px 0 0; display: grid; gap: 12px; }
+figure svg { width: 100%; height: auto; display: block; overflow: visible; }
+figcaption { font-size: 12.5px; line-height: 1.6; color: var(--muted); max-width: 72ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.fig-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+table.bars { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+table.bars caption { text-align: left; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); padding-bottom: 10px; }
+table.bars th, table.bars td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: baseline; }
+table.bars thead th { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 500; border-bottom: 1px solid var(--ink); }
+table.bars td.e { font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.bars td.win { color: var(--accent); font-weight: 600; }
+
+/* The measured increment. It does not change when anything on the page changes,
+   so it is given no transition of any kind. */
+.plate { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 24px 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 22px 46px; align-items: flex-start; }
+.plate .big { font-family: var(--serif); font-size: clamp(3rem, 9vw, 4.6rem); font-weight: 700; line-height: 0.92; letter-spacing: -0.02em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.plate .big small { display: block; font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); margin-top: 12px; }
+.plate .reading { flex: 1 1 320px; min-width: 0; font-family: var(--serif); font-size: clamp(1.05rem, 2.2vw, 1.3rem); line-height: 1.46; }
+.plate dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 8px 18px; font-size: 12.5px; color: var(--muted); }
+.plate dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---- the ledger of mistakes ---- */
+.ledger { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 0; }
+.ledger > li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 4px 14px; padding: 20px 0; border-top: 1px solid var(--rule-soft); }
+.ledger > li:first-child { border-top: 1px solid var(--ink); }
+.ledger .mark { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--accent-soft); line-height: 1; padding-top: 2px; }
+.ledger h3 { font-size: 1.08rem; }
+.ledger p { grid-column: 2; font-size: 14px; color: var(--body); line-height: 1.62; max-width: 62ch; }
+.ledger .caught { grid-column: 2; font-size: 12.5px; color: var(--faint); }
+.ledger .caught b { color: var(--accent); font-weight: 600; }
+@media (min-width: 1040px) {
+  .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 42px; }
+  .ledger > li:nth-child(2) { border-top: 1px solid var(--ink); }
+}
+
+/* ---- limits and commands ---- */
+.limits { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 1px; background: var(--rule-soft); }
+.limits li { background: var(--paper); padding: 15px 0 15px 0; display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 4px 28px; font-size: 14px; }
+.limits b { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; }
+.limits span { color: var(--body); line-height: 1.6; }
+@media (max-width: 640px) { .limits li { grid-template-columns: 1fr; } }
+.runit { margin: 24px 0 0; display: grid; gap: 14px; }
+.runit pre { margin: 0; padding: 16px 18px; background: #F3F0E9; border: 1px solid var(--rule); border-radius: 3px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.8; color: #332C45; }
+.cta { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 22px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); border-radius: 2px; text-decoration: none; font-size: 14px; font-weight: 500; }
+.cta.ghost { background: transparent; color: var(--accent); }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+
+footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px); padding: 26px 0 clamp(40px, 7vw, 80px); display: flex; flex-wrap: wrap; gap: 10px 32px; justify-content: space-between; font-size: 12.5px; color: var(--faint); }
+
+/* Section openers arrive; measurements do not. Nothing here animates a figure,
+   because a number easing into place is a reveal, and these are measurements. */
+.js .rise { opacity: 0; transform: translateY(8px); transition: opacity 420ms linear, transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+.js .rise.seen { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .rise, .scene-cap { transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  .js .rise { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<!-- Scoped so that nothing on this page can be hidden by a reveal that
+     never runs: without JavaScript every .rise element stays visible. -->
+<script>document.documentElement.className = "js";</script>
+
+<div id="progress" role="presentation"></div>
+
+<nav class="rail" aria-label="Sections">
+  <ol>
+    <li><a href="#s1"><i></i><span>The decision</span></a></li>
+    <li><a href="#s2"><i></i><span>The data</span></a></li>
+    <li><a href="#s3"><i></i><span>The index</span></a></li>
+    <li><a href="#s4"><i></i><span>The baseline</span></a></li>
+    <li><a href="#s5"><i></i><span>The increment</span></a></li>
+    <li><a href="#s6"><i></i><span>What it cannot do</span></a></li>
+    <li><a href="#s7"><i></i><span>Where I was wrong</span></a></li>
+    <li><a href="#s8"><i></i><span>Try it</span></a></li>
+  </ol>
+</nav>
+
+<div class="wrap">
+
+  <header class="mast">
+    <p class="eyebrow">Project 03 · Cohort Atlas · Translational research</p>
+    <h1>Does the molecular layer earn its place?</h1>
+    <p class="standfirst">Gene expression adds 0.013 of concordance over a published clinical index, with an interval that contains zero. The number is not the interesting part. How it was kept honest is.</p>
+    <p class="byline">
+      <span>METABRIC · 1,793 patients · 1,029 deaths</span>
+      <span>Overall survival at 60 months, fixed before fitting</span>
+      <span>Five milestones, 14–15 November 2026</span>
+    </p>
+  </header>
+
+  <!-- The scene is drawn from the same generated payload the explorer uses, so
+       it cannot show a cohort the analysis does not have. -->
+  <script src="explorer/cohort-data.js"></script>
+
+  <section class="scene" aria-label="The cohort, dispersing from diagnosis">
+    <div class="scene-box" id="sceneBox">
+      <canvas id="swarm"></canvas>
+      <svg id="sceneSvg" aria-hidden="true" focusable="false"></svg>
+    </div>
+    <div class="scene-strip">
+      <p class="scene-cap" id="cap0"></p>
+      <p class="scene-cap" id="cap1"></p>
+      <p class="scene-cap" id="cap2"></p>
+      <p class="scene-fallback" id="sceneFallback">Each patient in the analysis cohort is one point, placed at the month their follow-up ended, with the Kaplan–Meier curve above them. The figure needs JavaScript; every figure stated in the text below does not.</p>
+    </div>
+    <p class="scene-note">One dot per patient, placed at the month their follow-up ended in, drawn from the rows this project ships. The curve is computed from those same points, so the two cannot disagree. Scroll to let it run; it is reversible, and it settles on its own.</p>
+  </section>
+
+  <section class="sect" id="s1" aria-labelledby="h1">
+    <div class="sect-head rise"><span class="n">01</span><h2 id="h1">The decision this was built to inform</h2></div>
+    <div class="prose">
+      <p class="first">A molecular assay costs money, tissue and time. Somebody has to decide whether running one changes what a clinician already knows from the microscope slide and the pathology report. That is a measurement, and it has a shape: take a clinical index that is already in use, add expression on top, and report the difference with an interval.</p>
+      <p>So the question was fixed in one sentence before any model existed: <strong>does gene expression add prognostic information beyond a published clinical index?</strong> One cohort, one endpoint, one horizon. Overall survival, time zero at diagnosis, scored at 60 months.</p>
+      <p>The endpoint, the horizon, the metrics and the acceptance rule were written into <code>docs/pre-registration.md</code> and committed before the first model was fitted. The rule that matters is the third one: <em>“the clinical index is as good” is a legitimate outcome.</em> Writing that down in advance is what makes the result below reportable rather than negotiable — and it is roughly the result that arrived.</p>
+      <p class="pull">A project that can only publish a win has no way to tell you it found nothing.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s2" aria-labelledby="h2">
+    <div class="sect-head rise"><span class="n">02</span><h2 id="h2">The data, and what choosing it cost</h2></div>
+    <div class="prose">
+      <p class="first">Two cohorts were compared on the one quantity that bounds a survival study: the number of observed deaths. Not patients — deaths. A thousand patients followed for a year tell you less about five-year survival than three hundred followed for a decade.</p>
+      <p>TCGA LUAD would have kept this whole portfolio inside non-small-cell lung cancer, alongside the two projects before it. It has <strong>566</strong> patients with expression and <strong>186</strong> deaths, at a median follow-up of <strong>21.5 months</strong>. METABRIC has <strong>1,980</strong> with expression, <strong>1,089</strong> deaths and a median follow-up of <strong>114.8 months</strong>.</p>
+      <p>186 deaths and under two years of follow-up can only produce an underpowered null: a statement about the sample size rather than about the biology. METABRIC was chosen, and the cost is a change of disease mid-portfolio, stated wherever this project is described rather than quietly dropped.</p>
+    </div>
+    <figure class="rise">
+      <p class="fig-label">Candidate cohorts, on what bounds the study</p>
+      <svg viewBox="0 0 760 196" role="img" aria-label="METABRIC against TCGA LUAD on patients with expression, deaths and median follow-up. METABRIC leads on all three: 1,980 against 566 patients, 1,089 against 186 deaths, and 114.8 against 21.5 months of median follow-up.">
+        <g font-family="Inter, sans-serif" font-size="11" fill="#6A6075">
+          <rect x="0" y="4" width="10" height="10" fill="#62568e"></rect><text x="16" y="13">METABRIC</text>
+          <rect x="104" y="4" width="10" height="10" fill="#B7AEC6"></rect><text x="120" y="13">TCGA LUAD</text>
+        </g>
+        <g font-family="Inter, sans-serif" font-size="12">
+          <text x="0" y="55" fill="#241F33">Patients with expression</text>
+          <rect x="196" y="38" width="500" height="13" fill="#62568e"></rect>
+          <rect x="196" y="55" width="143" height="13" fill="#B7AEC6"></rect>
+          <text x="704" y="48" font-size="11.5" fill="#241F33" class="num">1,980</text>
+          <text x="347" y="65" font-size="11.5" fill="#4A4458" class="num">566</text>
+
+          <text x="0" y="109" fill="#241F33">Deaths</text>
+          <rect x="196" y="92" width="500" height="13" fill="#62568e"></rect>
+          <rect x="196" y="109" width="85" height="13" fill="#B7AEC6"></rect>
+          <text x="704" y="102" font-size="11.5" fill="#241F33" class="num">1,089</text>
+          <text x="289" y="119" font-size="11.5" fill="#4A4458" class="num">186</text>
+
+          <text x="0" y="163" fill="#241F33">Median follow-up</text>
+          <rect x="196" y="146" width="500" height="13" fill="#62568e"></rect>
+          <rect x="196" y="163" width="94" height="13" fill="#B7AEC6"></rect>
+          <text x="704" y="156" font-size="11.5" fill="#241F33" class="num">114.8 mo</text>
+          <text x="298" y="173" font-size="11.5" fill="#4A4458" class="num">21.5 mo</text>
+        </g>
+      </svg>
+      <figcaption>Bars are scaled within each row, because the three quantities share no unit. <b>The deaths row is the one that decided it.</b></figcaption>
+    </figure>
+    <div class="prose">
+      <p>From there the cohort was frozen. Every cBioPortal response was downloaded once, checksummed, and committed with a manifest; <code>cohort-atlas verify</code> recomputes every SHA-256 and fails if a byte moved. Nothing in the analysis has touched the network since 14 November 2026.</p>
+      <p>The eligibility rules take <strong>2,509</strong> METABRIC patients down to <strong>1,874</strong> with a survival record, expression on the same patient, and every required field. A further <strong>81</strong> cannot be scored at all, because the clinical index needs grade, tumour size and node count and they are missing one — which leaves the model cohort of <strong>1,793 patients and 1,029 deaths</strong>, with a median follow-up of <strong>114.5 months</strong> and <strong>393</strong> deaths by the 60-month horizon.</p>
+      <p>Those 81 are not spread evenly: <strong>47</strong> of them come from acquisition cohort <strong>3</strong>. That is why they are dropped rather than imputed. An imputed grade borrowed across sites would manufacture a site effect and hand it to the model as biology.</p>
+      <p>One number from the audit shapes how everything below should be read. <strong>43.2%</strong> of the <strong>1,088</strong> classified deaths in this cohort are from other causes — <strong>470</strong> of them. A signature of tumour biology is partly being scored against deaths it has no reason to predict, so every increment here is a conservative lower bound.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s3" aria-labelledby="h3">
+    <div class="sect-head rise"><span class="n">03</span><h2 id="h3">The index that was not the index</h2></div>
+    <div class="prose">
+      <p class="first">The baseline is the Nottingham Prognostic Index, and the cohort ships a column called <code>NPI</code>. The plan did not use it. It rebuilt the index from its three inputs — tumour grade, tumour size and node stage — and compared.</p>
+      <p>Of <strong>1,793</strong> checkable patients, <strong>0</strong> match the published definition. <strong>1,790</strong> follow a convention whose size coefficient is one tenth of the published one, and <strong>3</strong> fit no convention tested.</p>
+      <p>One tenth sounds like a rounding quarrel. It is not. At that coefficient a 50 mm tumour contributes 0.1 to an index that ranges over about four points, so the supplied field is effectively grade plus node stage with tumour size switched off. An increment reported over that column would be an increment over something that is not the index it is named after.</p>
+    </div>
+    <figure class="rise">
+      <p class="fig-label">The two conventions</p>
+      <div style="display:grid; gap:14px; font-family:var(--mono); font-size:13px; line-height:1.7">
+        <div><span style="display:inline-block; min-width:9.5em; font-family:var(--sans); font-size:12px; color:var(--faint)">published</span> NPI = <b style="color:var(--accent)">0.02</b> × size_mm + grade + node_stage</div>
+        <div><span style="display:inline-block; min-width:9.5em; font-family:var(--sans); font-size:12px; color:var(--faint)">this column</span> NPI = <b style="color:var(--warn-ink)">0.002</b> × size_mm + grade + node_stage</div>
+      </div>
+      <figcaption>The only difference is one decimal place, and it is the term that carries tumour size. <b>Only rebuilding the index from its inputs could have caught this</b> — reading the column, checking it for missingness and plotting its distribution would all have passed.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>This is the finding I would keep if I had to throw the rest away. A supplied column that is almost right is more dangerous than one that is obviously wrong, because every check short of recomputation lets it through.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s4" aria-labelledby="h4">
+    <div class="sect-head rise"><span class="n">04</span><h2 id="h4">The baseline, and why there is no single one</h2></div>
+    <div class="prose">
+      <p class="first">Two clinical baselines were fitted on committed folds and scored out of fold: the rebuilt index alone (A), and the index plus age and the treatment flags (B). The pre-registration said the increment would be reported against whichever is stronger. Measuring them revealed that “whichever is stronger” is not a single model.</p>
+      <p>At the pre-registered primary — Uno's C at 60 months — the index alone is the harder bar at <strong>0.699 (95% CI 0.676 to 0.723)</strong>, against <strong>0.669 (95% CI 0.643 to 0.696)</strong> for the fuller model. At ten years, and on the Brier score at either horizon, the fuller model is harder. Which baseline is tougher depends on the horizon and the metric.</p>
+    </div>
+    <figure class="rise">
+      <p class="fig-label">The primary cell · Uno's C at 60 months</p>
+      <svg viewBox="0 0 760 132" role="img" aria-label="Baseline A scores Uno's C 0.699 with a 95% interval from 0.676 to 0.723; Baseline B scores 0.669 from 0.643 to 0.696. The intervals overlap.">
+        <g stroke="#E2DCD0" stroke-width="1">
+          <line x1="170" y1="24" x2="170" y2="100"></line>
+          <line x1="326" y1="24" x2="326" y2="100"></line>
+          <line x1="481" y1="24" x2="481" y2="100"></line>
+          <line x1="637" y1="24" x2="637" y2="100"></line>
+        </g>
+        <g font-family="Inter, sans-serif" font-size="12">
+          <text x="0" y="48" fill="#241F33">A · index</text>
+          <text x="152" y="48" font-size="11.5" fill="#241F33" text-anchor="end" class="num">0.699</text>
+          <line x1="406" y1="44" x2="553" y2="44" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="406" y1="38" x2="406" y2="50" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="553" y1="38" x2="553" y2="50" stroke="#62568e" stroke-width="1.5"></line>
+          <circle cx="478" cy="44" r="5.5" fill="#62568e"></circle>
+
+          <text x="0" y="88" fill="#241F33">B · plus age</text>
+          <text x="152" y="88" font-size="11.5" fill="#4A4458" text-anchor="end" class="num">0.669</text>
+          <line x1="304" y1="84" x2="469" y2="84" stroke="#B7AEC6" stroke-width="1.5"></line>
+          <line x1="304" y1="78" x2="304" y2="90" stroke="#B7AEC6" stroke-width="1.5"></line>
+          <line x1="469" y1="78" x2="469" y2="90" stroke="#B7AEC6" stroke-width="1.5"></line>
+          <circle cx="385" cy="84" r="5.5" fill="#B7AEC6"></circle>
+        </g>
+        <g font-family="Inter, sans-serif" font-size="10.5" fill="#6A6075" text-anchor="middle">
+          <text x="170" y="118">0.60</text>
+          <text x="326" y="118">0.65</text>
+          <text x="481" y="118">0.70</text>
+          <text x="637" y="118">0.75</text>
+        </g>
+      </svg>
+      <figcaption>Points are out-of-fold concordance, bars are 95% bootstrap intervals. 0.5 is coin-flipping, off this scale to the left. <b>The two intervals overlap</b>, which is itself worth saying: the fuller model is not reliably worse, it is just not better here.</figcaption>
+    </figure>
+    <figure class="rise">
+      <div class="scroller">
+      <table class="bars">
+        <caption>Which baseline is harder, per cell</caption>
+        <thead><tr><th scope="col">Horizon</th><th scope="col">Metric</th><th scope="col">A · index</th><th scope="col">B · plus age</th><th scope="col">Harder bar</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="num">60 months</th><td>Uno's C</td><td class="e">0.699 (95% CI 0.676 to 0.723)</td><td class="e">0.669 (95% CI 0.643 to 0.696)</td><td class="win">A</td></tr>
+          <tr><th scope="row" class="num">60 months</th><td>Brier</td><td class="e">0.159 (95% CI 0.149 to 0.169)</td><td class="e">0.157 (95% CI 0.147 to 0.168)</td><td class="win">B</td></tr>
+          <tr><th scope="row" class="num">120 months</th><td>Uno's C</td><td class="e">0.645 (95% CI 0.626 to 0.665)</td><td class="e">0.662 (95% CI 0.643 to 0.683)</td><td class="win">B</td></tr>
+          <tr><th scope="row" class="num">120 months</th><td>Brier</td><td class="e">0.225 (95% CI 0.218 to 0.233)</td><td class="e">0.211 (95% CI 0.202 to 0.220)</td><td class="win">B</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <figcaption>All four cells are published so that an increment clearing one bar and not another cannot be reported as if it cleared them all. Lower is better for Brier; higher for Uno's C.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>The pattern is readable against the other-cause share. Adding age helps at ten years and hurts at five: age predicts death from anything, which matters more as follow-up lengthens, while the index predicts death from this disease, which dominates early.</p>
+      <p>Two other things came out of this milestone and were reported rather than fixed. Proportional hazards is <strong>violated</strong> for the index in both baselines. The pre-registration had already settled what to do about that — report it, keep the fixed-horizon analysis, do not switch metric — because a question about survival at a named time point does not require a constant hazard ratio. Deciding it in advance is the whole point; deciding it with the p-values on screen would be deciding it with the answer in view.</p>
+      <p>And chemotherapy carries a <em>higher</em> hazard in Baseline B. That is confounding by indication, not evidence that chemotherapy shortens life: sicker patients are the ones who receive it. The treatment flags are adjustment covariates here and are not interpretable as treatment effects, which is why this project makes no causal claims about them.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s5" aria-labelledby="h5">
+    <div class="sect-head rise"><span class="n">05</span><h2 id="h5">The increment</h2></div>
+    <div class="prose">
+      <p class="first">Two molecular arms were run on the folds M2 had already committed. Arm 1 screens genes by a univariate Cox score test inside each inner fold and fits a penalised Cox model on the survivors. Arm 2 hands all <strong>19,850</strong> genes to an elastic net. Both are combined with the clinical baseline by an unpenalised two-term model, so the clinical predictor can never be shrunk by the penalty meant for the genes.</p>
+      <p>The clinical baseline is <em>not</em> refitted. Its frozen out-of-fold predictions are read back, so the difference cannot be partly a difference between two baselines.</p>
+    </div>
+
+    <div class="plate">
+      <p class="big num">0.013<small>Uno's C, added</small></p>
+      <div class="reading">
+        <p>Adding expression to the clinical index changes Uno's C by <strong>0.013 (95% CI -0.002 to 0.027)</strong> at 60 months: <strong>0.712</strong> against the index's <strong>0.699</strong>. The interval contains zero.</p>
+      </div>
+      <dl>
+        <dt>Arm</dt><dd>screened Cox</dd>
+        <dt>Baseline</dt><dd>A · 0.699</dd>
+        <dt>Noise floor</dt><dd>0.004</dd>
+        <dt>Held-out sites</dt><dd>+0.010 to +0.026</dd>
+      </dl>
+    </div>
+
+    <figure class="rise">
+      <p class="fig-label">The increment against zero, and against the pipeline's own noise</p>
+      <svg viewBox="0 0 760 152" role="img" aria-label="The increment is 0.013 with a 95% interval from minus 0.002 to 0.027. The interval crosses zero. The pipeline's noise floor spans plus or minus 0.004.">
+        <rect x="169" y="30" width="132" height="62" fill="#F0EDF5"></rect>
+        <line x1="235" y1="22" x2="235" y2="100" stroke="#241F33" stroke-width="1.5"></line>
+        <line x1="202" y1="61" x2="680" y2="61" stroke="#62568e" stroke-width="1.5"></line>
+        <line x1="202" y1="53" x2="202" y2="69" stroke="#62568e" stroke-width="1.5"></line>
+        <line x1="681" y1="53" x2="681" y2="69" stroke="#62568e" stroke-width="1.5"></line>
+        <circle cx="450" cy="61" r="7" fill="#62568e"></circle>
+        <g font-family="Inter, sans-serif" font-size="10.5" fill="#6A6075" text-anchor="middle">
+          <text x="70" y="118">−0.010</text>
+          <text x="235" y="118">0</text>
+          <text x="400" y="118">+0.010</text>
+          <text x="565" y="118">+0.020</text>
+          <text x="730" y="118">+0.030</text>
+        </g>
+        <g font-family="Inter, sans-serif" font-size="11">
+          <text x="235" y="16" fill="#241F33" text-anchor="middle">no difference</text>
+          <text x="169" y="140" fill="#62568e">the noise floor, ±0.004</text>
+          <text x="450" y="42" fill="#241F33" text-anchor="middle" font-size="11.5" font-weight="500">0.013</text>
+        </g>
+      </svg>
+      <figcaption>The shaded band is what this pipeline scores when the genes carry nothing at all. <b>The point estimate clears the floor; the interval does not clear zero.</b> Both facts are the result.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>That shaded band is the part of this project I would most want a reviewer to look at. The whole path was rerun with expression replaced by 2,000 columns of random numbers, where the increment should be about zero. It came back at <strong>-0.004 (95% CI -0.006 to -0.001)</strong>: on pure noise the machinery <em>costs</em> a little accuracy, because a pipeline that estimates one extra coefficient cannot be exactly neutral. So <strong>0.004</strong> of concordance is the floor, and a difference smaller than it is not evidence about expression.</p>
+      <p>No pass/fail tolerance is declared for that control, because declaring one with the number already visible would be fitting the control rather than reading it.</p>
+      <p>The gene list behind the increment is reported with its stability, never without. Arm 1 keeps <strong>300</strong> genes per fold, the fold-level lists overlap at a Jaccard of <strong>0.416</strong>, and <strong>92</strong> genes were chosen in every fold. Naming a handful of the 92 would imply a ranking that does not exist, so the count is the finding.</p>
+    </div>
+
+    <div class="prose">
+      <h3 style="font-size:1.12rem; margin-top:8px">Does it survive moving?</h3>
+      <p>METABRIC was collected at five sites, and the sites are real groupings rather than a random split. Each one was held out whole while <em>every</em> learned step — scaling, the screen, the penalty, the combiner and both clinical baselines — was refitted on the other four and scored on the held-out site.</p>
+      <p>The increment survives: <strong>+0.010 to +0.026</strong> across the five, which brackets the <strong>0.013</strong> from random folds. Every one of the five intervals contains zero, exactly as the pooled result does.</p>
+    </div>
+
+    <figure class="rise">
+      <p class="fig-label">Uno's C added, with each site held out whole</p>
+      <svg viewBox="0 0 886 248" role="img" aria-label="Held-out site increments in Uno's C at 60 months: site 1 plus 0.020, site 2 plus 0.020, site 3 plus 0.016, site 4 plus 0.026, site 5 plus 0.010. All five intervals contain zero, and all five bracket the 0.013 measured on random folds.">
+        <g stroke="#E2DCD0" stroke-width="1">
+          <line x1="116" y1="20" x2="116" y2="218"></line>
+          <line x1="505" y1="20" x2="505" y2="218"></line>
+          <line x1="700" y1="20" x2="700" y2="218"></line>
+        </g>
+        <line x1="311" y1="20" x2="311" y2="218" stroke="#241F33" stroke-width="1.5"></line>
+        <line x1="712" y1="20" x2="712" y2="218" stroke="#E2DCD0" stroke-width="1"></line>
+        <g font-family="Inter, sans-serif" font-size="12">
+          <text x="0" y="46" fill="#4A4458">random folds</text>
+          <line x1="303" y1="42" x2="416" y2="42" stroke="#B7AEC6" stroke-width="1.5"></line>
+          <line x1="303" y1="36" x2="303" y2="48" stroke="#B7AEC6" stroke-width="1.5"></line>
+          <line x1="416" y1="36" x2="416" y2="48" stroke="#B7AEC6" stroke-width="1.5"></line>
+          <circle cx="361" cy="42" r="5.5" fill="#B7AEC6"></circle>
+          <text x="726" y="46" font-size="10.5" fill="#4A4458" class="num">+0.013 (−0.002 to 0.027)</text>
+
+          <text x="0" y="90" fill="#241F33">site 1 · 461</text>
+          <line x1="283" y1="86" x2="501" y2="86" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="283" y1="80" x2="283" y2="92" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="501" y1="80" x2="501" y2="92" stroke="#62568e" stroke-width="1.5"></line>
+          <circle cx="389" cy="86" r="5.5" fill="#62568e"></circle>
+          <text x="726" y="90" font-size="10.5" fill="#241F33" class="num">+0.020 (−0.007 to 0.049)</text>
+
+          <text x="0" y="120" fill="#241F33">site 2 · 282</text>
+          <line x1="248" y1="116" x2="529" y2="116" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="248" y1="110" x2="248" y2="122" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="529" y1="110" x2="529" y2="122" stroke="#62568e" stroke-width="1.5"></line>
+          <circle cx="389" cy="116" r="5.5" fill="#62568e"></circle>
+          <text x="726" y="120" font-size="10.5" fill="#241F33" class="num">+0.020 (−0.016 to 0.056)</text>
+
+          <text x="0" y="150" fill="#241F33">site 3 · 674</text>
+          <line x1="276" y1="146" x2="474" y2="146" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="276" y1="140" x2="276" y2="152" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="474" y1="140" x2="474" y2="152" stroke="#62568e" stroke-width="1.5"></line>
+          <circle cx="373" cy="146" r="5.5" fill="#62568e"></circle>
+          <text x="726" y="150" font-size="10.5" fill="#241F33" class="num">+0.016 (−0.009 to 0.042)</text>
+
+          <text x="0" y="180" fill="#241F33">site 4 · 220</text>
+          <line x1="190" y1="176" x2="653" y2="176" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="190" y1="170" x2="190" y2="182" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="653" y1="170" x2="653" y2="182" stroke="#62568e" stroke-width="1.5"></line>
+          <circle cx="412" cy="176" r="5.5" fill="#62568e"></circle>
+          <text x="726" y="180" font-size="10.5" fill="#241F33" class="num">+0.026 (−0.031 to 0.088)</text>
+
+          <text x="0" y="210" fill="#241F33">site 5 · 156</text>
+          <line x1="151" y1="206" x2="560" y2="206" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="151" y1="200" x2="151" y2="212" stroke="#62568e" stroke-width="1.5"></line>
+          <line x1="560" y1="200" x2="560" y2="212" stroke="#62568e" stroke-width="1.5"></line>
+          <circle cx="350" cy="206" r="5.5" fill="#62568e"></circle>
+          <text x="726" y="210" font-size="10.5" fill="#241F33" class="num">+0.010 (−0.041 to 0.064)</text>
+        </g>
+        <g font-family="Inter, sans-serif" font-size="10.5" fill="#6A6075" text-anchor="middle">
+          <text x="116" y="236">−0.05</text>
+          <text x="311" y="236">0</text>
+          <text x="505" y="236">+0.05</text>
+          <text x="700" y="236">+0.10</text>
+        </g>
+      </svg>
+      <figcaption>Five numbers, never one. <b>A pooled mean would let a site where the method fails hide behind four where it does not</b> — and that site is the most useful thing this test can find, so a test refuses the pooled form outright. The number after each site is how many patients it holds.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>Two reasons the transport test matters more than it looks. The exploratory profile found that the most site-linked principal component of expression carries <strong>19.3%</strong> of its variance between sites rather than within them — a batch fingerprint a model is free to lean on, and exactly what holding out a whole site removes. And those same components explain <strong>18.7%</strong> of the variation in the rebuilt clinical index, which is context for a small increment rather than an excuse for one: to the extent that expression restates grade and node stage, it cannot add much beyond them.</p>
+      <p>Arm 2 is the cautionary half. It is worse than the baseline nearly everywhere, and on one held-out site its elastic net selected <strong>no genes at all</strong> while the combiner applied a weight of <strong>-44.247</strong> to a flat column. That row is kept in the report and labelled, because a method that sometimes selects nothing is a finding, not a blank to be dropped.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s6" aria-labelledby="h6">
+    <div class="sect-head rise"><span class="n">06</span><h2 id="h6">What this cannot do</h2></div>
+    <div class="prose">
+      <p class="first">Every one of these was a limit before it was a result, written into the brief and the pre-registration rather than discovered afterwards and conceded.</p>
+    </div>
+    <ul class="limits rise">
+      <li><b>No individual risk score</b><span>This is a cohort-level comparison of two models, not a validated prognostic tool. Nothing here should be put in front of a patient, and nothing in the product will score one.</span></li>
+      <li><b>No external validation</b><span>Holding out a collection site within one study is weaker evidence than an independent cohort. The sites differ in case mix as well as in handling — death rates run from 43% to 69% and median follow-up from 93 to 184 months — so a gap between them cannot be attributed to the laboratory rather than the patients. This project does not claim external validation and never will on this data.</span></li>
+      <li><b>No mechanism</b><span>92 genes selected in every fold is a statement about this cohort's covariance, not about biology. No pathway is claimed, and the gene list is never published without its selection frequency.</span></li>
+      <li><b>No causal or treatment-effect claim</b><span>Treatment flags are adjustment covariates. Chemotherapy's positive coefficient is confounding by indication, and reading it as an effect would be the error the model is built to avoid.</span></li>
+      <li><b>No competing-risks analysis</b><span>43.2% of classified deaths here are other-cause. That is acknowledged and quantified, and it makes the increment a lower bound — but a competing-risks model was never fitted and is not claimed.</span></li>
+      <li><b>No cohort it cannot support</b><span>The explorer declines to draw a survival curve for any cohort with fewer than 10 deaths by the horizon, which is 44% of the three-filter combinations it offers. A curve through six deaths looks exactly as confident as one through six hundred.</span></li>
+      <li><b>No language model, anywhere</b><span>There is no agent and no LLM in this project. The two portfolio projects before it have them where they earn their place; this one is a measurement, and a measurement does not need one.</span></li>
+    </ul>
+  </section>
+
+  <section class="sect" id="s7" aria-labelledby="h7">
+    <div class="sect-head rise"><span class="n">07</span><h2 id="h7">Where I was wrong</h2></div>
+    <div class="prose">
+      <p class="first">Six of them, and the list is not trimmed. The headline of this project is a difference that cannot be told apart from zero, which means the methods are the contribution — and the mistakes are the evidence that the methods work. A shorter list would make the project look better and be worth less.</p>
+      <p>Each one was found by a check this project had already committed to running, not by inspection.</p>
+    </div>
+    <ol class="ledger rise">
+      <li>
+        <span class="mark">1</span>
+        <h3>The pre-registered run failed its own negative control</h3>
+        <p>Expression was replaced with random numbers, where the increment should be about zero. It came back at <strong>-0.058</strong> — significantly negative, and large enough to swallow the result it was reporting. Three defects were behind it: both arms carried the clinical index as a feature alongside the genes under one shared penalty, so the index was being shrunk; Arm 2's penalty grid was too weak to converge and kept about 85% of genes; and the gene screen ran outside the inner loop. The fixes took the floor from <strong>-0.058</strong> to <strong>-0.004</strong>, and the first run is kept verbatim in <code>reports/molecular-increment-v1.md</code> rather than deleted.</p>
+        <p class="caught">Worse: the report's prose had anticipated only one direction of failure, so it printed the wrong diagnosis for its own control — a negative floor described as if it were a positive one. <b>Caught by the negative control; the prose bug caught by reading what it printed.</b></p>
+      </li>
+      <li>
+        <span class="mark">2</span>
+        <h3>A leak that made the results worse, not better</h3>
+        <p>The univariate gene screen ran once per training fold and its genes were reused across the inner loop, so the inner held-out rows influenced which genes they were later scored on. This does not inflate the outer result, which is why every leakage test in the suite correctly passed. It inflates the molecular score the combiner trains on, so the combiner over-weights it and the pipeline <em>loses</em> accuracy out of fold.</p>
+        <p class="caught">A leak that costs you accuracy is invisible to every guard built on the assumption that leaks flatter. <b>Caught by the negative control, not by the leakage tests.</b></p>
+      </li>
+      <li>
+        <span class="mark">3</span>
+        <h3>A finding I reported and then withdrew</h3>
+        <p>M3 reported that both arms were clearly worse at ten-year calibration. They were not. Both arms produced survival probabilities at the 60-month horizon only, and the comparison reused that same array to score the 120-month Brier — systematically optimistic, because survival at five years exceeds survival at ten. The claim was an artefact of the bug and is withdrawn; the corrected figures replace it, and the withdrawal is dated in <code>docs/pre-registration.md</code> rather than edited away.</p>
+        <p class="caught"><b>Caught by building the transport test</b>, which needed probabilities at both horizons and so exposed that only one had ever been computed.</p>
+      </li>
+      <li>
+        <span class="mark">4</span>
+        <h3>A prose guard that only bound half the figures</h3>
+        <p>This project's defence against stale numbers is a test that reads figures back out of the prose and compares them with the data. It was bound to concordance figures only. So when the Brier figures were corrected, the withdrawn claim above survived in <strong>two</strong> documents through a full rerun, with every test passing.</p>
+        <p class="caught">The guard now binds every metric at every horizon, plus a test that both pages still explain the withdrawal. <b>A check with a gap in it is worse than no check, because it buys confidence it has not earned.</b></p>
+      </li>
+      <li>
+        <span class="mark">5</span>
+        <h3>An eligibility rule that gated on a column nothing used</h3>
+        <p>M1's eligibility gate required the supplied <code>NPI</code> column to be present — in the same milestone whose audit had just shown that column follows the wrong formula, and which no model downstream reads. It was incoherent rather than harmful: the field is missing for nobody in the pool, so no count changed when D12 dropped it in M2.</p>
+        <p class="caught">The sentence describing that gate was still stale in two hand-written documents when this case study was written, five milestones later, because no test bound the number of required fields to the code. <b>Found while writing this page; the number is now bound to <code>cohort.REQUIRED_FIELDS</code>.</b></p>
+      </li>
+      <li>
+        <span class="mark">6</span>
+        <h3>Exploratory checks specified in a plan and never built</h3>
+        <p>Plan 03 named a set of exploratory checks on the expression matrix — coverage, batch structure, overlap with the clinical index — and M3 shipped without them. Nobody noticed, because nothing depended on them until M4 needed one: how much of expression's variance sits between collection sites decides how the transport result can be read at all.</p>
+        <p class="caught">They were built late and paid for themselves immediately, in <code>reports/expression-profile.md</code>. <b>An unbuilt check is indistinguishable from a passing one until something needs it.</b></p>
+      </li>
+    </ol>
+    <div class="prose">
+      <p class="pull">Three of the numbers this project reported moved after they were first published. That is why the interface was built last.</p>
+      <p>Every correction above is recorded as a dated deviation in <code>docs/pre-registration.md</code>, with what changed and why, rather than quietly swapped in. The test that decides whether this page is allowed to state a figure reads it back out of the HTML and compares it with a fresh parse of the committed reports — the same guard, extended to the deliverable, because prose is the one place in a project where a stale number can live indefinitely.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s8" aria-labelledby="h8">
+    <div class="sect-head rise"><span class="n">08</span><h2 id="h8">Try it</h2></div>
+    <div class="prose">
+      <p class="first">The explorer is one static page with no server and no build step. It filters the 1,793 patients this project ships, draws a Kaplan–Meier curve from whoever is left, and declines when there are too few deaths to draw one honestly. It opens from the filesystem.</p>
+    </div>
+    <div class="ctas rise">
+      <a class="cta" href="explorer/index.html">Open the cohort explorer</a>
+      <a class="cta ghost" href="../reports/molecular-increment.md">Read the increment report</a>
+      <a class="cta ghost" href="pre-registration.md">Read the pre-registration</a>
+    </div>
+    <div class="runit">
+      <p class="fig-label">Reproduce it from scratch</p>
+      <pre><code>uv run --python 3.12 python -m cohort_atlas.cli snapshot
+uv run --python 3.12 python -m cohort_atlas.cli audit
+uv run --python 3.12 --extra baseline python -m cohort_atlas.cli baseline
+uv run --python 3.12 --extra baseline python -m cohort_atlas.cli expression
+uv run --python 3.12 --extra baseline python -m cohort_atlas.cli increment
+uv run --python 3.12 --extra baseline python -m cohort_atlas.cli transport
+uv run --python 3.12 python -m cohort_atlas.cli publish</code></pre>
+      <p style="font-size:13.5px; color:var(--body); max-width:68ch">No account, no API key and no spending. The snapshot downloads about 14 MB from cBioPortal once and nothing afterwards touches the network. <code>cohort-atlas verify</code> recomputes every checksum, so a byte that moved upstream stops the audit instead of quietly changing a result. The last command rebuilds the explorer's payload out of the committed reports; if a report has changed since, the test suite says so rather than the page going stale.</p>
+      <p style="font-size:13.5px; color:var(--body); max-width:68ch">Then run the suite: <code>uv run --python 3.12 --extra baseline python -m unittest discover -s tests</code>. Among its tests are the ones that read the figures back out of this page.</p>
+    </div>
+  </section>
+
+  <footer class="end">
+    <span>Cohort Atlas · the explorer and the case study · 15 November 2026</span>
+    <span>METABRIC via cBioPortal, under its terms · snapshot frozen 14 November 2026</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduced = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
+
+  /* ---- how far through the read you are ---------------------------------- */
+
+  var bar = document.getElementById("progress");
+  var links = [].slice.call(document.querySelectorAll("nav.rail a"));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+
+  function readingProgress() {
+    var span = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (span > 0 ? Math.min(1, window.scrollY / span) * 100 : 0) + "%";
+    var mark = window.innerHeight * 0.42, current = -1;
+    for (var i = 0; i < sections.length; i += 1) {
+      if (sections[i] && sections[i].getBoundingClientRect().top <= mark) current = i;
+    }
+    links.forEach(function (a, i) { a.setAttribute("aria-current", i === current ? "true" : "false"); });
+  }
+
+  /* ---- section openers arrive; measurements do not ----------------------- */
+
+  var rising = [].slice.call(document.querySelectorAll(".rise"));
+  if (reduced || !("IntersectionObserver" in window)) {
+    rising.forEach(function (node) { node.classList.add("seen"); });
+  } else {
+    var watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("seen");
+        watcher.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    rising.forEach(function (node) { watcher.observe(node); });
+  }
+
+  /* ---- the opening scene ------------------------------------------------- */
+
+  var bundle = window.COHORT_ATLAS;
+  var box = document.getElementById("sceneBox");
+  var canvas = document.getElementById("swarm");
+  var svg = document.getElementById("sceneSvg");
+  var caps = [document.getElementById("cap0"), document.getElementById("cap1"), document.getElementById("cap2")];
+  var fallback = document.getElementById("sceneFallback");
+
+  if (!bundle || !bundle.patients || !canvas.getContext) {
+    window.addEventListener("scroll", readingProgress, { passive: true });
+    window.addEventListener("resize", readingProgress);
+    readingProgress();
+    return;
+  }
+
+  var rows = bundle.patients;
+  var deaths = 0;
+  for (var r = 0; r < rows.length; r += 1) if (rows[r].e) deaths += 1;
+  var censored = rows.length - deaths;
+
+  function fmt(n) { return n.toLocaleString("en-GB"); }
+  caps[0].innerHTML = "<b>" + fmt(rows.length) + "</b> patients, each one a point, leaving diagnosis.";
+  caps[1].innerHTML = "<b>" + fmt(deaths) + "</b> died. The curve steps down at every one of them.";
+  caps[2].innerHTML = "<b>" + fmt(censored) + "</b> were last seen alive — censored, not survivors.";
+  fallback.hidden = true;
+
+  /* Kaplan-Meier over the whole cohort, computed from the rows above, so the
+     curve and the points can never describe different patients. */
+  function kaplanMeier(list) {
+    var times = list.map(function (row) { return row.t; }).sort(function (a, b) { return a - b; });
+    var events = {};
+    list.forEach(function (row) { if (row.e) events[row.t] = (events[row.t] || 0) + 1; });
+    var distinct = Object.keys(events).map(Number).sort(function (a, b) { return a - b; });
+    var curve = [{ t: 0, s: 1 }], survival = 1, cursor = 0;
+    distinct.forEach(function (t) {
+      while (cursor < times.length && times[cursor] < t) cursor += 1;
+      var atRisk = times.length - cursor;
+      if (atRisk <= 0) return;
+      survival *= 1 - events[t] / atRisk;
+      curve.push({ t: t, s: survival });
+    });
+    return curve;
+  }
+  var curve = kaplanMeier(rows);
+
+  /* A deterministic pseudo-random number, so the scene is identical on every
+     render and on every reload. */
+  function noise(i, salt) {
+    var x = Math.sin((i + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  var MAX_MONTHS = 360;
+  var ctx = canvas.getContext("2d");
+  var dots = [], geom = null, built = "";
+
+  function layout() {
+    var W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return false;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var padL = W < 560 ? 36 : 58, padR = 14, padT = 16;
+    var plotW = Math.max(40, W - padL - padR);
+    var curveH = H * 0.52;
+    var deathsY = padT + curveH + H * 0.13;
+    var censY = deathsY + H * 0.18;
+    var jit = H * 0.042;
+    geom = { W: W, H: H, padL: padL, padT: padT, plotW: plotW, curveH: curveH,
+             deathsY: deathsY, censY: censY, jit: jit };
+
+    var cols = 26, blockW = Math.min(54, plotW * 0.11);
+    var rowCount = Math.ceil(rows.length / cols);
+    var top = padT + 3, bottom = censY + jit;
+
+    dots = rows.map(function (row, i) {
+      var died = !!row.e;
+      var spread = noise(i, 2);
+      return {
+        died: died,
+        sx: padL + 2 + (i % cols) / (cols - 1) * blockW,
+        sy: top + Math.floor(i / cols) / (rowCount - 1) * (bottom - top),
+        ex: padL + Math.min(row.t, MAX_MONTHS) / MAX_MONTHS * plotW,
+        ey: (died ? deathsY : censY) + (spread - 0.5) * 2 * jit,
+        wait: 0.24 * noise(i, 7)
+      };
+    });
+
+    var signature = W + "x" + H;
+    if (built !== signature) {
+      built = signature;
+      drawFrame();
+    }
+    return true;
+  }
+
+  function xOf(t) {
+    return geom.padL + Math.min(t, MAX_MONTHS) / MAX_MONTHS * geom.plotW;
+  }
+  function yOf(s) { return geom.padT + (1 - s) * geom.curveH; }
+
+  function drawFrame() {
+    /* Everything that does not move: gridlines, the axis, the horizon, and the
+       curve's path. Rebuilt only when the box is resized. */
+    var parts = [], i;
+    svg.setAttribute("viewBox", "0 0 " + geom.W + " " + geom.H);
+    for (i = 0; i <= 4; i += 1) {
+      var gy = geom.padT + (i / 4) * geom.curveH;
+      parts.push('<line x1="' + geom.padL + '" y1="' + gy.toFixed(1) + '" x2="' +
+        (geom.padL + geom.plotW).toFixed(1) + '" y2="' + gy.toFixed(1) +
+        '" stroke="#EDE8DE" stroke-width="1"></line>');
+      parts.push('<text x="' + (geom.padL - 8) + '" y="' + (gy + 3.5).toFixed(1) +
+        '" text-anchor="end" font-family="Inter, sans-serif" font-size="10" fill="#6A6075">' +
+        (100 - i * 25) + '%</text>');
+    }
+    var d = "M" + xOf(0).toFixed(1) + " " + yOf(1).toFixed(1);
+    for (i = 1; i < curve.length; i += 1) {
+      if (curve[i].t > MAX_MONTHS) break;
+      d += " H" + xOf(curve[i].t).toFixed(1) + " V" + yOf(curve[i].s).toFixed(1);
+    }
+    d += " H" + (geom.padL + geom.plotW).toFixed(1);
+    parts.push('<line id="horizon" x1="' + xOf(60).toFixed(1) + '" y1="' + geom.padT +
+      '" x2="' + xOf(60).toFixed(1) + '" y2="' + (geom.censY + geom.jit).toFixed(1) +
+      '" stroke="#62568e" stroke-width="1" stroke-dasharray="3 5" opacity="0"></line>');
+    parts.push('<path id="km" d="' + d + '" fill="none" stroke="#62568e" stroke-width="2.4" ' +
+      'stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"></path>');
+    parts.push('<text x="' + (geom.padL + geom.plotW).toFixed(1) + '" y="' +
+      (geom.deathsY - geom.jit - 5).toFixed(1) + '" text-anchor="end" ' +
+      'font-family="Inter, sans-serif" font-size="9.5" fill="#6A6075">died</text>');
+    parts.push('<text x="' + (geom.padL + geom.plotW).toFixed(1) + '" y="' +
+      (geom.censY - geom.jit - 5).toFixed(1) + '" text-anchor="end" ' +
+      'font-family="Inter, sans-serif" font-size="9.5" fill="#6A6075">last seen alive</text>');
+    /* Ticks thin out rather than collide: at phone width every other one goes,
+       and the unit moves into the note below instead of overlapping the last. */
+    var roomy = geom.plotW >= 440;
+    parts.push('<g font-family="Inter, sans-serif" font-size="10" fill="#6A6075">');
+    for (var month = 0; month <= 300; month += roomy ? 60 : 120) {
+      parts.push('<text x="' + xOf(month).toFixed(1) + '" y="' + (geom.H - 3) +
+        '" text-anchor="middle">' + (month === 0 ? "diagnosis" : month) + '</text>');
+    }
+    if (roomy) {
+      parts.push('<text x="' + (geom.padL + geom.plotW).toFixed(1) + '" y="' + (geom.H - 3) +
+        '" text-anchor="end">months</text>');
+    }
+    parts.push('</g>');
+    svg.innerHTML = parts.join("");
+  }
+
+  function smooth(x) { return x * x * (3 - 2 * x); }
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+
+  function band(p, from, to) {
+    if (p < from || p > to) return 0;
+    var edge = (to - from) * 0.12;
+    var arriving = from <= 0 ? 1 : (p - from) / edge;
+    var leaving = to >= 1 ? 1 : (to - p) / edge;
+    return Math.min(1, Math.min(arriving, leaving));
+  }
+
+  function render(p) {
+    if (!geom) return;
+    ctx.clearRect(0, 0, geom.W, geom.H);
+    for (var i = 0; i < dots.length; i += 1) {
+      var dot = dots[i];
+      var own = smooth(clamp((p - dot.wait) / (1 - dot.wait)));
+      ctx.globalAlpha = 0.2 + own * 0.56;
+      ctx.fillStyle = dot.died ? "#62568e" : "#B7AEC6";
+      ctx.beginPath();
+      ctx.arc(dot.sx + (dot.ex - dot.sx) * own,
+              dot.sy + (dot.ey - dot.sy) * own,
+              dot.died ? 1.7 : 1.35, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    var km = document.getElementById("km");
+    if (km) km.setAttribute("stroke-dashoffset", (1 - clamp((p - 0.30) / 0.62)).toFixed(4));
+    var horizon = document.getElementById("horizon");
+    if (horizon) horizon.setAttribute("opacity", (clamp((p - 0.58) * 2.4) * 0.6).toFixed(2));
+
+    caps[0].style.opacity = band(p, 0, 0.355).toFixed(2);
+    caps[1].style.opacity = band(p, 0.370, 0.685).toFixed(2);
+    caps[2].style.opacity = band(p, 0.700, 1).toFixed(2);
+    caps.forEach(function (cap) {
+      cap.style.transform = "translateY(" + ((1 - Number(cap.style.opacity)) * 8).toFixed(1) + "px)";
+    });
+  }
+
+  /* Scrubbed by scroll position, with inertia: the rendered progress chases the
+     scroll target instead of snapping to it, which is the 'settle' in the motion
+     spec. Nothing pins and nothing snaps -- scrolling back runs it backwards. */
+  var shown = 0, target = 0, running = false;
+
+  /* The scene runs out over exactly the distance it takes the figure to reach
+     the top of the screen, so it settles while still fully visible and without
+     pinning anything: scroll on and it leaves the way any figure leaves. */
+  function targetProgress() {
+    /* Measured fresh rather than cached: web fonts arriving, a viewport change
+       or any reflow moves the figure, and a cached span then drives the scene
+       from a position the figure no longer has. */
+    var top = box.getBoundingClientRect().top + window.scrollY;
+    return clamp(window.scrollY / Math.max(260, top));
+  }
+
+  function tick() {
+    var gap = target - shown;
+    shown += gap * 0.12;
+    if (Math.abs(gap) < 0.0015) { shown = target; running = false; }
+    render(shown);
+    if (running) window.requestAnimationFrame(tick);
+  }
+
+  function onScroll() {
+    readingProgress();
+    target = targetProgress();
+    if (reduced) { shown = target; render(shown); return; }
+    if (!running) { running = true; window.requestAnimationFrame(tick); }
+  }
+
+  function onResize() {
+    if (!layout()) return;
+    drawFrame();
+    render(reduced ? 1 : shown);
+    readingProgress();
+  }
+
+  if (layout()) {
+    drawFrame();
+    if (reduced) {
+      shown = target = 1;
+      render(1);
+      caps[2].style.opacity = "1";
+      caps[2].style.transform = "none";
+    } else {
+      target = targetProgress();
+      shown = target;
+      render(shown);
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onResize);
+  readingProgress();
+}());
+</script>
+
+</body>
+</html>
