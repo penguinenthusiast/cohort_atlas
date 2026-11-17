@@ -11,6 +11,7 @@ from cohort_atlas import cohort, snapshot
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "metabric"
 REPORT = ROOT / "reports" / "transport.md"
+README = ROOT / "README.md"
 PLAN4 = ROOT / "docs" / "plans" / "plan-04-transport.html"
 
 _ESTIMATE = re.compile(r"(-?\d+\.\d+) \(95% CI (-?\d+\.\d+) to (-?\d+\.\d+)\)")
@@ -98,6 +99,112 @@ class TestTransportReport(unittest.TestCase):
             self.assertIn(cells[6], plan, f"Plan 04 no longer states {cells[6]!r}")
             checked += 1
         self.assertGreaterEqual(checked, 5, "expected one row per site")
+
+    # --- the README's M4 section ------------------------------------------------
+    #
+    # The README went five milestones without an M4 section at all: it reported
+    # M1, M2, the answer and then the secondary, and the transport result existed
+    # only in its own report and the case study. These bind the section that fills
+    # that gap, in the same direction as the Plan 04 test above. Provenance in the
+    # other direction — a figure on the page that no report contains — is already
+    # covered for every page by test_no_page_states_an_estimate_no_report_contains.
+
+    def _readme(self):
+        """Whitespace-collapsed, with the typographic minus folded to ASCII.
+
+        The prose wraps, so a figure and its range routinely straddle a newline;
+        and prose uses \u2212 where the generated tables use a hyphen.
+        """
+        raw = README.read_text().replace("\u2212", "-")
+        return re.sub(r"\s+", " ", raw)
+
+    def _calibration(self, arm: str):
+        """site -> {"gaps": {bin: gap}, "mean_gap": float} for one arm."""
+        head = re.compile(r"\*\*(Arm \d).*?site (\d) held out")
+        mean = re.compile(r"Mean absolute gap over \d+ scorable bins: (\d+\.\d+)")
+        out, site = {}, None
+        for line in self.text.splitlines():
+            m = head.search(line)
+            if m:
+                site = m.group(2) if m.group(1) == arm else None
+                if site:
+                    out[site] = {"gaps": {}, "mean_gap": None}
+                continue
+            if site is None:
+                continue
+            if line.startswith("|"):
+                cells = [c.strip() for c in line.strip("|").split("|")]
+                if len(cells) == 5 and cells[0].isdigit():
+                    out[site]["gaps"][int(cells[0])] = float(cells[4])
+                continue
+            m = mean.search(line)
+            if m:
+                out[site]["mean_gap"] = float(m.group(1))
+                site = None
+        return out
+
+    def test_the_readme_has_an_m4_section_at_all(self):
+        self.assertIn("## Does it travel?", README.read_text())
+
+    def test_the_readme_quotes_the_same_per_site_differences(self):
+        readme, checked = self._readme(), 0
+        for cells in self._rows("Arm 1"):
+            if not cells[2].startswith("60") or "Uno" not in cells[3]:
+                continue
+            self.assertIn(
+                cells[6], readme,
+                f"the README no longer states site {cells[0]}'s increment {cells[6]!r}",
+            )
+            checked += 1
+        self.assertEqual(checked, 5, "expected one row per site")
+
+    def test_the_readme_states_the_same_ranges(self):
+        """The range, not a mean — and both arms' ranges, read out of the report."""
+        readme, found = self._readme(), {}
+        for line in self.text.splitlines():
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) == 3 and cells[0].startswith("Arm ") and " to " in cells[2]:
+                found[cells[0][:5]] = cells[2]
+        self.assertEqual(sorted(found), ["Arm 1", "Arm 2"], f"parsed {found}")
+        for arm, rng in found.items():
+            self.assertIn(rng, readme, f"the README no longer states {arm}'s range {rng!r}")
+
+    def test_the_readme_states_the_same_calibration_spread(self):
+        gaps = [v["mean_gap"] for v in self._calibration("Arm 1").values()]
+        self.assertEqual(len(gaps), 5, f"parsed {gaps}")
+        self.assertNotIn(None, gaps)
+        phrase = f"from {min(gaps):.3f} to {max(gaps):.3f}"
+        self.assertIn(
+            phrase, self._readme(),
+            f"the README no longer states the calibration spread as {phrase!r}",
+        )
+
+    def test_the_readme_describes_the_top_risk_bin_correctly(self):
+        """The claim is a measurement, so it is asserted rather than trusted.
+
+        An earlier draft of this section said the top-risk bin was the
+        worst-calibrated one at every site. It is not: at site 3 a middle bin is
+        further out. What does hold at all five is the direction — the model is
+        optimistic about its own highest-risk patients — so that is what the
+        README says and this is the check that made it say so.
+        """
+        sites = self._calibration("Arm 1")
+        self.assertEqual(len(sites), 5, f"parsed {sorted(sites)}")
+        top = {}
+        for site, data in sites.items():
+            worst_bin = min(data["gaps"])
+            gap = data["gaps"][worst_bin]
+            self.assertGreater(
+                gap, 0,
+                f"site {site}'s highest-risk bin is no longer over-predicted ({gap}); "
+                "the README says it is, at every site",
+            )
+            top[site] = gap
+        phrase = f"+{min(top.values()):.3f} to +{max(top.values()):.3f}"
+        self.assertIn(
+            phrase, self._readme(),
+            f"the README no longer states the top-bin spread as {phrase!r}",
+        )
 
 
 if __name__ == "__main__":

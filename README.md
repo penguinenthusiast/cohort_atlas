@@ -174,6 +174,67 @@ probabilities, found while building M4 and recorded in
 4 in the other — so where dozens tie, the count is reported rather than an invented
 top ten.
 
+## Does it travel?
+
+Milestone 4 asks whether the increment survives being moved. Each of the five
+collection sites is held out whole, and every learned step — the scaling, the
+screen, the penalty, the combiner and the clinical baseline — is refitted on the
+other four. A result that only holds where it was fitted is not a finding.
+
+**It travels, in sign and in size.** At the pre-registered cell, Arm 1's
+increment is positive on every held-out site:
+
+| Held-out site | Patients | Increment, Uno's C at 60 months |
+| --- | ---: | --- |
+| 1 | 461 | 0.020 (95% CI -0.007 to 0.049) |
+| 2 | 282 | 0.020 (95% CI -0.016 to 0.056) |
+| 3 | 674 | 0.016 (95% CI -0.009 to 0.042) |
+| 4 | 220 | 0.026 (95% CI -0.031 to 0.088) |
+| 5 | 156 | 0.010 (95% CI -0.041 to 0.064) |
+
+The range is **+0.010 to +0.026**, with the random-fold estimate of
+0.013 (95% CI -0.002 to 0.027) sitting inside it. **Every one of those five
+intervals contains zero**, so this is agreement in sign across sites rather than
+five significant results: the same small difference, neither confirmed nor
+refuted by moving it.
+
+**There is no average here, by design.** A pooled mean would let a site where
+the method fails hide behind four where it does not, and that site is the most
+useful thing this test can find. A test refuses any row that pools the five, so
+a tidier headline cannot be added later.
+
+**Arm 2 does not travel**: −0.012 to +0.007 across the same five splits. At one
+of them the all-genes model selected no genes at all and fell back to the
+clinical term alone. That row is kept and labelled rather than dropped, because
+a method that sometimes selects nothing is a finding about the method.
+
+**Ranking is not probability, and the probabilities are worse.** Nothing is
+recalibrated — adjusting on the held-out site would use the outcomes being
+predicted — and for the screened-Cox arm the mean absolute gap between predicted
+and observed survival runs from 0.042 to 0.102 across the five sites. The error
+is structured rather than random: at every site the model is optimistic about
+its own highest-risk patients — more of them died than it predicted, by +0.074
+to +0.261 in the top-risk bin. (It is not the worst-calibrated bin everywhere;
+at one site a middle bin is further out. The direction at the top is what holds
+across all five.) It ranks better than it quantifies.
+
+**One thing this constrains in the control below.** Milestone 5's control says
+the secondary's gain cannot be attributed to tumour biology alone, and leaves
+age, frailty and site structure as live explanations. Site structure is the one
+this milestone bears on: a model trained on four sites and scored on a fifth it
+never saw cannot be reading a batch signature peculiar to that fifth site, and
+it still comes out positive at all five. That weakens the site-artefact
+explanation without touching age or frailty — weakly, since every interval here
+contains zero, and not at all for a handling signature shared by all five sites,
+which would pass this test untouched.
+
+**This is not external validation, and the project never claims it.** Holding
+out a site within one study is weaker evidence than an independent cohort, and
+these sites differ in case mix as well as in handling — death rates run from 43%
+to 69% and median follow-up from 93 to 184 months — so a gap between sites
+cannot be attributed to the laboratory rather than to the patients.
+[The report](reports/transport.md) gives all five numbers and never one.
+
 ## The declared secondary, and the control that complicates it
 
 Milestone 1 declared disease-specific survival as a secondary endpoint **so that a
