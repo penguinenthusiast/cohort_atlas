@@ -220,14 +220,36 @@ def compare(
     return cells
 
 
-def clinical_predictor(baseline: pd.DataFrame, index: list[str]) -> np.ndarray:
-    """The frozen clinical linear predictor: log of Baseline A's partial hazard.
+def carried_predictor(
+    baseline: pd.DataFrame, index: list[str], name: str = "A"
+) -> np.ndarray:
+    """The frozen clinical linear predictor an arm carries: log of a partial hazard.
 
-    Baseline A is the published index used as published, which is what "beyond
-    the clinical index" means. Comparisons still use the harder bar per cell.
+    Decision D52. Arms 1 and 2 carry Baseline A, the published index used as
+    published, which is what "beyond the clinical index" means. Arm 3 carries
+    Baseline B, which adds age and the treatment flags, so that the question
+    "does expression survive adjustment for age?" has a model to be asked of.
+
+    Both read the SAME committed file the comparison then scores against, which
+    is what makes an arm nest its own bar: set the molecular coefficient to zero
+    and the arm is its baseline rescaled, which cannot change a ranking. A
+    refit here would break that, and the reported difference would be partly a
+    difference between two versions of the baseline -- the defect Plan 03 froze
+    these predictions to prevent.
     """
-    risk = baseline["risk_A"].reindex(index).to_numpy()
+    column = f"risk_{name}"
+    if column not in baseline.columns:
+        raise ProtocolError(
+            f"the frozen predictions carry no {column!r} column, so an arm cannot "
+            f"carry Baseline {name}. Run `cohort-atlas baseline` for this endpoint."
+        )
+    risk = baseline[column].reindex(index).to_numpy()
     return np.log(np.clip(risk, 1e-12, None))
+
+
+def clinical_predictor(baseline: pd.DataFrame, index: list[str]) -> np.ndarray:
+    """Baseline A's linear predictor. The predictor Arms 1 and 2 carry."""
+    return carried_predictor(baseline, index, "A")
 
 
 def negative_control(

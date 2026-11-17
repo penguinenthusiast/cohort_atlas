@@ -67,6 +67,19 @@ def main(argv: list[str] | None = None) -> int:
     inc.add_argument("--render-only", action="store_true",
                      help="re-render the report from saved figures, without refitting")
 
+    adj = sub.add_parser(
+        "adjusted", help="fit Arm 3: the molecular score on top of the age-aware baseline"
+    )
+    adj.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    adj.add_argument("--expression", type=Path, default=DEFAULT_EXPRESSION)
+    adj.add_argument("--folds", type=Path, default=DEFAULT_FOLDS)
+    adj.add_argument("--baseline", type=Path, default=Path("reports"))
+    adj.add_argument("--report", type=Path, default=None)
+    adj.add_argument("--endpoint", choices=sorted(endpoint_module.ENDPOINTS), default="os",
+                     help="which declared endpoint to measure on (D41). Default is the primary.")
+    adj.add_argument("--render-only", action="store_true",
+                     help="re-render the report from saved figures, without refitting")
+
     prof = sub.add_parser("profile", help="describe the expression matrix (D31)")
     prof.add_argument("--data", type=Path, default=DEFAULT_DATA)
     prof.add_argument("--expression", type=Path, default=DEFAULT_EXPRESSION)
@@ -172,6 +185,71 @@ def main(argv: list[str] | None = None) -> int:
             manifest = expression_module.fetch(args.out)
             print(f"{manifest['present_genes']:,} genes x {manifest['samples']:,} samples, "
                   f"{manifest['wire_bytes'] / 1e6:.0f} MB on the wire")
+            return 0
+
+        if args.command == "adjusted":
+            from . import adjusted as adjusted_module
+            from . import baseline as baseline_module
+            from . import expression as expression_module
+            from . import folds as folds_module
+            from . import increment as increment_module
+            from .cohort import model_cohort
+
+            endpoint = endpoint_module.get(args.endpoint)
+            report = args.report or Path("reports") / adjusted_module.REPORT_NAME
+            reports_dir = report.parent
+
+            build, _ = _build(args.data)
+            records = model_cohort(build)
+            endpoint_module.check_consistent(records)
+            figures_path = reports_dir / adjusted_module.figures_name(endpoint)
+
+            if not args.render_only:
+                clinical = baseline_module.frame(records, endpoint)
+                assignment = folds_module.read(args.folds)
+                folds_module.validate(assignment, records)
+                matrix = expression_module.load(args.expression)
+                predictions_path = args.baseline / baseline_module.predictions_name(endpoint)
+                predictions = increment_module.load_baseline_predictions(predictions_path)
+                result = adjusted_module.run(
+                    clinical, matrix, assignment, predictions, endpoint=endpoint
+                )
+                result["baseline_predictions"] = predictions_path.name
+                adjusted_module.save_figures(result, figures_path)
+
+            # The report holds all three endpoints, so it renders from whichever
+            # figure files exist. Running the three commands in any order fills it
+            # in, and the last one to finish produces the complete page.
+            figures, arm1 = {}, {}
+            for key in sorted(endpoint_module.ENDPOINTS):
+                one = endpoint_module.get(key)
+                path = reports_dir / adjusted_module.figures_name(one)
+                if path.exists():
+                    figures[key] = adjusted_module.load_figures(path)
+                committed = reports_dir / increment_module.figures_name(one)
+                if committed.exists():
+                    arm1[key] = increment_module.load_figures(committed)
+            if not figures:
+                raise CohortAtlasError(
+                    "no adjusted figures exist yet, so there is nothing to render. "
+                    "Run `cohort-atlas adjusted --endpoint dss` first."
+                )
+            primary = increment_module.load_figures(
+                reports_dir / increment_module.FIGURES_NAME
+            )
+            adjusted_module.write_report(figures, primary, arm1, report)
+
+            branch = adjusted_module.outcome(figures)
+            headline = adjusted_module.cell(
+                figures[endpoint.key]["pinned"], baseline_module.PRIMARY_HORIZON
+            )
+            print(f"{adjusted_module.ARM} on {endpoint.label}: "
+                  f"{headline['delta'].format()} against Baseline {adjusted_module.CARRIED}")
+            print(f"interval contains zero: "
+                  f"{'yes' if headline['delta'].spans_zero else 'no'}")
+            print(f"endpoints rendered: {', '.join(sorted(figures))}")
+            print(f"D56 outcome: {branch if branch else 'not decidable yet (needs dss and other)'}")
+            print(f"wrote {report}")
             return 0
 
         if args.command == "increment":

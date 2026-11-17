@@ -49,6 +49,12 @@ class ArmResult:
     survival: dict                           # horizon -> Series of P(survive past it)
     genes_by_fold: dict[int, list[int]] = field(default_factory=dict)
     penalty_by_fold: dict[int, float] = field(default_factory=dict)
+    #: The molecular score alone, out of fold, with no clinical term in it.
+    #: Reported as a DESCRIPTION and never fitted on: M6 states how strongly the
+    #: score tracks the patient characteristics the clinical baseline already
+    #: carries, and a number used to pick genes or pick a model would be a
+    #: choice made after seeing which choice flatters the result.
+    score: pd.Series | None = None
 
     def selection_frequency(self, gene_ids: list[int]) -> dict[int, float]:
         """How often each gene was chosen, across folds. D24 reports this beside any gene."""
@@ -186,6 +192,8 @@ class SplitFit:
     penalty: float
     molecular_weight: float
     degenerate: bool = False
+    #: The held-out molecular score this split produced, before the combiner.
+    score: np.ndarray | None = None
 
 
 def fit_split_arm1(
@@ -271,7 +279,8 @@ def fit_split_arm1(
     weight = (float(combiner.params_["molecular"])
               if "molecular" in combiner.params_.index else 0.0)
     return SplitFit(risk_te, surv_te, [kept_ids[i] for i in chosen], best, weight,
-                    degenerate=float(np.std(molecular_te)) <= 1e-12)
+                    degenerate=float(np.std(molecular_te)) <= 1e-12,
+                    score=np.asarray(molecular_te, dtype=float))
 
 
 def fit_arm1(
@@ -292,7 +301,8 @@ def fit_arm1(
     horizons = list(horizon) if isinstance(horizon, (list, tuple)) else [horizon]
     risk = pd.Series(index=clinical.index, dtype=float)
     survival = {h: pd.Series(index=clinical.index, dtype=float) for h in horizons}
-    result = ArmResult("Arm 1 · screened Cox", risk, survival)
+    score = pd.Series(index=clinical.index, dtype=float)
+    result = ArmResult("Arm 1 · screened Cox", risk, survival, score=score)
 
     for fold in range(assignment.n_folds):
         train_ids, held_ids = folds_module.split(assignment, fold)
@@ -303,6 +313,8 @@ def fit_arm1(
         )
         held = sorted(held_ids)
         risk.loc[held] = fitted.risk
+        if fitted.score is not None:
+            score.loc[held] = fitted.score
         for h in horizons:
             survival[h].loc[held] = fitted.survival[h]
         result.genes_by_fold[fold] = fitted.genes
@@ -388,7 +400,8 @@ def fit_split_arm2(
     weight_m = (float(combiner.params_["molecular"])
                 if "molecular" in combiner.params_.index else 0.0)
     return SplitFit(risk_te, surv_te, [kept_ids[i] for i in nonzero], best, weight_m,
-                    degenerate=len(nonzero) == 0 or float(np.std(molecular_te)) <= 1e-12)
+                    degenerate=len(nonzero) == 0 or float(np.std(molecular_te)) <= 1e-12,
+                    score=np.asarray(molecular_te, dtype=float))
 
 
 def fit_arm2(
@@ -408,7 +421,8 @@ def fit_arm2(
     horizons = list(horizon) if isinstance(horizon, (list, tuple)) else [horizon]
     risk = pd.Series(index=clinical.index, dtype=float)
     survival = {h: pd.Series(index=clinical.index, dtype=float) for h in horizons}
-    result = ArmResult("Arm 2 · all genes", risk, survival)
+    score = pd.Series(index=clinical.index, dtype=float)
+    result = ArmResult("Arm 2 · all genes", risk, survival, score=score)
 
     for fold in range(assignment.n_folds):
         train_ids, held_ids = folds_module.split(assignment, fold)
@@ -419,6 +433,8 @@ def fit_arm2(
         )
         held = sorted(held_ids)
         risk.loc[held] = fitted.risk
+        if fitted.score is not None:
+            score.loc[held] = fitted.score
         for h in horizons:
             survival[h].loc[held] = fitted.survival[h]
         result.genes_by_fold[fold] = fitted.genes

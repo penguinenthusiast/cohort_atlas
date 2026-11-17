@@ -12,6 +12,11 @@ baseline/arm pairs are parsed out of the report rather than typed, the direction
 of each pair is asserted so that a future run which flips one fails instead of
 leaving the prose standing, and the claim that the arm carries no age is bound to
 the module that builds it.
+
+Since M6 that last guard is scoped rather than project-wide, and its name says so.
+Arm 3 carries age through a frozen linear predictor and lives in `adjusted.py`,
+where a covariate-name check would pass without ever seeing it. See D59, and the
+mirror in `test_adjusted.py` that asserts Arm 3 does carry the age-aware bar.
 """
 
 from __future__ import annotations
@@ -107,12 +112,24 @@ class TestAgeReading(unittest.TestCase):
                     "baseline on other-cause death; both pages say it does",
                 )
 
-    def test_the_arm_really_carries_no_age(self):
-        """Both pages say the arm carries the index and the score "and nothing
+    def test_the_two_term_arms_carry_no_age(self):
+        """Both pages say Arm 1 carries the index and the score "and nothing
         else". That is a fact about `molecular.py`, so it is checked there rather
-        than trusted: the arm's design is a two-column frame, and none of the
-        baseline's covariates reaches it. Add age to the arm and this fails,
-        which is the point -- the sentence would then be wrong.
+        than trusted: the two-term arms' design is a two-column frame, and none
+        of the baseline's covariates reaches it. Add age to one of those arms and
+        this fails, which is the point -- the sentence would then be wrong.
+
+        **Scope, and why the name now says it (D59).** This watches
+        `molecular.py`, and therefore Arms 1 and 2. It is NOT a project-wide
+        claim that no arm carries age, and since M6 it would be false as one:
+        Arm 3 carries age, through Baseline B's frozen linear predictor, and
+        lives in `adjusted.py`. The covariate check could never see that -- a
+        linear predictor is a column of numbers with no covariate name in it --
+        so pointing this same check at the new module would produce a guard that
+        passes while the thing it appears to forbid is happening. The honest
+        split is two narrower guards: this one, and
+        `test_adjusted.TestTheArmCarriesBaselineB`, which asserts that Arm 3
+        does carry B's predictor and not A's.
         """
         src = MOLECULAR.read_text()
         self.assertIn('columns = {"clinical": clinical_lp}', src,
