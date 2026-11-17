@@ -287,8 +287,48 @@ against 0.790**, and **0.623 against 0.773** at ten years. So expression without
 age outperforms the index with age at predicting death from this disease, and
 loses heavily to it at predicting death from anything else. That is evidence
 against the simplest reading of the control — that what expression carries is
-just age. It is not a test of it: no model in this project contains age and
-expression together, which is what the next milestone measures.
+just age. It is not a test of it — the arm and the baseline differ in more than
+age, and on the other-cause endpoint the arm is read against a bar it does not
+carry.
+
+**Milestone 6 ran the test, and age was the control's explanation.** A third arm
+puts the same molecular score on top of Baseline B — the index *plus* age *plus*
+the treatment flags — so that one model finally contains age and expression
+together. It is scored against Baseline B, which it nests: set its molecular
+coefficient to zero and it is that baseline rescaled, so any difference can only
+be the expression term.
+
+On disease-specific survival the increment **survives adjustment for age and the
+recorded treatment flags**: **0.034 (95% CI 0.022 to 0.045)** at 60 months,
+against a floor of 0.002 measured the same way. On other-cause death the same arm
+adds **-0.002 (95% CI -0.005 to 0.002)** — its floor exactly. **The control's
+signal does not survive the adjustment; the secondary's does.**
+
+So what M5's control was reading was age. A second measurement shows the
+mechanism: the score fitted on other-cause death tracks age at Spearman **+0.476**,
+and the one fitted on disease death tracks it at **-0.094**. The gene screen ranks
+genes one at a time against whatever endpoint it is given, so pointed at a cause of
+death that age predicts, it builds an age proxy — and Baseline B already contained
+age.
+
+**The attribution narrows rather than widening.** What expression adds on disease
+death is not explained by age or by recorded treatment. Frailty beyond age and a
+handling signature shared across all five sites remain live, and this cohort still
+cannot separate them: the snapshot has no comorbidity or frailty field at all, and
+a signature common to every site passes M4's held-out-site test untouched. **The
+adjustment is for age and treatment, not for frailty.** The wording of this
+paragraph was fixed for all four possible outcomes in
+[Plan 07](docs/plans/plan-07-age-adjustment.html) before the arm was fitted, and a
+test reads the two deciding cells and fails if the page states the wrong one.
+
+On the primary endpoint the two readings disagree and the cell is left unresolved,
+which the plan also decided in advance: against Baseline B the arm adds 0.014
+(95% CI 0.007 to 0.021), but Baseline B is 0.030 *weaker* than Baseline A in
+exactly that cell, and against Baseline A the same arm gives -0.016
+(95% CI -0.043 to 0.011). A difference that appears against the weaker bar and
+vanishes against the harder one cannot be separated from the gap between the bars.
+**The headline does not move**, and [the report](reports/age-adjusted-increment.md)
+gives both readings with a floor measured each way.
 
 The prediction that surfaced it was recorded before the fit: if the gap between
 the two endpoints were simply the other-cause deaths being removed, it should widen

@@ -1,0 +1,192 @@
+{
+  "arm": "Arm 3 \u00b7 adjusted",
+  "carried": "B",
+  "n": 1793,
+  "events": 1029,
+  "endpoint": "os",
+  "endpoint_label": "overall survival",
+  "censoring": "last contact",
+  "genes": 19850,
+  "folds": 5,
+  "age": {
+    "spearman": 0.21002564849506491,
+    "n": 1793
+  },
+  "stability": {
+    "kept": "300, 300, 300, 300, 300",
+    "jaccard": 0.4161571044082236,
+    "n_at_top": 92,
+    "highest": 1.0
+  },
+  "baseline_predictions": "baseline-predictions.csv",
+  "pinned": [
+    {
+      "metric": "concordance",
+      "horizon": 60,
+      "baseline_label": "Baseline B",
+      "arm_score": 0.6829825082895431,
+      "baseline_score": 0.6686389764049276,
+      "delta": {
+        "point": 0.014343531884615457,
+        "low": 0.00744774871855641,
+        "high": 0.021387040157391467,
+        "label": "concordance at 60 months",
+        "resamples": 2000
+      }
+    },
+    {
+      "metric": "brier",
+      "horizon": 60,
+      "baseline_label": "Baseline B",
+      "arm_score": 0.15493076841854397,
+      "baseline_score": 0.15729119806411201,
+      "delta": {
+        "point": 0.0023604296455680407,
+        "low": 0.0010951812207870555,
+        "high": 0.003603482161426767,
+        "label": "brier at 60 months",
+        "resamples": 2000
+      }
+    },
+    {
+      "metric": "concordance",
+      "horizon": 120,
+      "baseline_label": "Baseline B",
+      "arm_score": 0.674979642977428,
+      "baseline_score": 0.6622682077161459,
+      "delta": {
+        "point": 0.012711435261282045,
+        "low": 0.007764416913245729,
+        "high": 0.017759700805329643,
+        "label": "concordance at 120 months",
+        "resamples": 2000
+      }
+    },
+    {
+      "metric": "brier",
+      "horizon": 120,
+      "baseline_label": "Baseline B",
+      "arm_score": 0.20645261561677328,
+      "baseline_score": 0.21076276528411414,
+      "delta": {
+        "point": 0.004310149667340862,
+        "low": 0.0022738226603286676,
+        "high": 0.006312813216189721,
+        "label": "brier at 120 months",
+        "resamples": 2000
+      }
+    }
+  ],
+  "harder": [
+    {
+      "metric": "concordance",
+      "horizon": 60,
+      "baseline_label": "Baseline A",
+      "arm_score": 0.6829825082895431,
+      "baseline_score": 0.6994212835258236,
+      "delta": {
+        "point": -0.016438775236280456,
+        "low": -0.04319882643230806,
+        "high": 0.01070252889860992,
+        "label": "concordance at 60 months",
+        "resamples": 2000
+      }
+    },
+    {
+      "metric": "brier",
+      "horizon": 60,
+      "baseline_label": "Baseline B",
+      "arm_score": 0.15493076841854397,
+      "baseline_score": 0.15729119806411201,
+      "delta": {
+        "point": 0.0023604296455680407,
+        "low": 0.0010951812207870555,
+        "high": 0.003603482161426767,
+        "label": "brier at 60 months",
+        "resamples": 2000
+      }
+    },
+    {
+      "metric": "concordance",
+      "horizon": 120,
+      "baseline_label": "Baseline B",
+      "arm_score": 0.674979642977428,
+      "baseline_score": 0.6622682077161459,
+      "delta": {
+        "point": 0.012711435261282045,
+        "low": 0.007764416913245729,
+        "high": 0.017759700805329643,
+        "label": "concordance at 120 months",
+        "resamples": 2000
+      }
+    },
+    {
+      "metric": "brier",
+      "horizon": 120,
+      "baseline_label": "Baseline B",
+      "arm_score": 0.20645261561677328,
+      "baseline_score": 0.21076276528411414,
+      "delta": {
+        "point": 0.004310149667340862,
+        "low": 0.0022738226603286676,
+        "high": 0.006312813216189721,
+        "label": "brier at 120 months",
+        "resamples": 2000
+      }
+    }
+  ],
+  "floors": {
+    "pinned": {
+      "60": {
+        "delta": {
+          "point": 0.0004959121738093986,
+          "low": -0.0005711419711134451,
+          "high": 0.0015371208094086097,
+          "label": "concordance at 60 months",
+          "resamples": 2000
+        },
+        "floor": 0.0004959121738093986,
+        "spans_zero": true,
+        "baseline_label": "Baseline B"
+      },
+      "120": {
+        "delta": {
+          "point": -0.00019532320748105736,
+          "low": -0.0010547326196972545,
+          "high": 0.0006327611275141171,
+          "label": "concordance at 120 months",
+          "resamples": 2000
+        },
+        "floor": 0.00019532320748105736,
+        "spans_zero": true,
+        "baseline_label": "Baseline B"
+      }
+    },
+    "harder": {
+      "60": {
+        "delta": {
+          "point": -0.030286394947086515,
+          "low": -0.057059125229664755,
+          "high": -0.0022547997443483777,
+          "label": "concordance at 60 months",
+          "resamples": 2000
+        },
+        "floor": 0.030286394947086515,
+        "spans_zero": false,
+        "baseline_label": "Baseline A"
+      },
+      "120": {
+        "delta": {
+          "point": -0.00019532320748105736,
+          "low": -0.0010547326196972545,
+          "high": 0.0006327611275141171,
+          "label": "concordance at 120 months",
+          "resamples": 2000
+        },
+        "floor": 0.00019532320748105736,
+        "spans_zero": true,
+        "baseline_label": "Baseline B"
+      }
+    }
+  }
+}

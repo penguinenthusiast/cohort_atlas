@@ -259,14 +259,14 @@ section li a, td a { overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents">
   <div class="eyebrow">Contents</div>
   <ol><li><a href="#overview">Overview</a></li><li><a href="#reading">How to read this plan</a></li><li><a href="#progress">Where this step sits</a></li><li><a href="#gap">The gap the control left</a></li><li><a href="#already">What the tables already say</a></li><li><a href="#system">System at a glance</a></li><li><a href="#flows">The four flows</a><ol><li><a href="#data-processing">Data processing</a></li><li><a href="#eda">Exploratory analysis</a></li><li><a href="#ai-modeling">ML and AI modeling</a></li><li><a href="#backend-frontend">Backend and frontend</a></li></ol></li><li><a href="#arm">The arm, precisely</a></li><li><a href="#bar">Which bar, and the one cell it changes</a></li><li><a href="#predictions">Two predictions, before the fit</a></li><li><a href="#attribution">What each outcome makes the pages say</a></li><li><a href="#build">What gets built</a></li><li><a href="#tests">Tests and checks</a></li><li><a href="#decisions">Decisions for you</a></li><li><a href="#boundaries">Not in this plan</a></li><li><a href="#glossary">Glossary</a></li></ol>
-  <span class="pill approved toc-status">Approved &middot; M6 building</span>
+  <span class="pill approved toc-status">M6 built &middot; outcome A</span>
 </nav>
 <main class="page">
 <header class="top" id="overview">
   <div class="eyebrow">Project 03 · Cohort Atlas · Translational research explorer · Plan 07</div>
   <h1>Expression on top of age</h1>
   <p class="lede">Milestone 5 ran a control that fired, and concluded that the secondary&rsquo;s <a class="term" href="#g-increment">increment</a> &ldquo;cannot be attributed to tumour biology alone&rdquo;. It named <b>age</b> first among the live explanations &mdash; the textbook <a class="term" href="#g-confounding">confounder</a> for a measurement of this kind. That explanation has never been tested, because <b>no model anywhere in this project contains age and expression together</b> &mdash; on any <a class="term" href="#g-endpoint">endpoint</a>. This plan builds the one that does, and fixes in writing what each possible answer makes every page say.</p>
-  <div class="meta"><span class="pill approved">Approved &middot; M6 building</span><span>Revision 2 &middot; 17 Nov 2026</span><span>M6 &middot; Sensitivity analysis</span></div>
+  <div class="meta"><span class="pill approved">M6 built &middot; outcome A</span><span>Revision 2 &middot; 17 Nov 2026</span><span>M6 &middot; Sensitivity analysis</span></div>
   <p class="prose note" style="max-width:80ch">Every figure quoted in this plan is read out of a committed report or figure file in <code>reports/</code>, not retyped from memory, and <code>test_plan07_figures.py</code> recomputes each of them and asserts this page states it.</p>
   <p class="prose note" style="max-width:80ch"><b>Revision 2, amended during the run, and the timing matters.</b> Two changes. The first is a <b>correction</b>: this plan claimed twice that <code>molecular.py</code> would be untouched, and the build needed one additive change there &mdash; see D54. The second is an <b>amendment to D56 and D57</b>, raised by a peer session reviewing the build: the gene screen is univariate and unadjusted, so a null for this arm cannot distinguish &ldquo;expression carries nothing beyond age&rdquo; from &ldquo;the screen already spent its budget on age-correlated genes&rdquo;. <b>It was written after <code>age-adjusted-figures-dss.json</code> had been produced and before any figure in it was read, and committed before any was read</b>, so the ordering is checkable in the history rather than merely asserted. That matters because the amendment qualifies the <i>unflattering</i> branch, which is the direction that warrants suspicion &mdash; so it is scoped to not soften it: outcomes B and D still withdraw the secondary as evidence about tumour biology, and the screen paragraph prints beside that sentence rather than in place of it. The confound is a fact about <code>screening.py</code> since M3 and can be checked without reference to any result.</p>
 </header>
@@ -744,7 +744,7 @@ uv run --extra baseline cohort-atlas \
   </dl>
 </section>
 
-<footer>Cohort Atlas &middot; Plan 07 &middot; revision 2 &middot; expression on top of age &middot; approved 17 Nov 2026, amended before any figure was read</footer>
+<footer>Cohort Atlas &middot; Plan 07 &middot; revision 2 &middot; expression on top of age &middot; approved and built 17 Nov 2026 &middot; D56 landed on outcome A</footer>
 </main>
 </div>
 <script>

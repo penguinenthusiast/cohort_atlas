@@ -244,17 +244,37 @@ biology but something generic — frailty, age, or a batch artefact — and the
 dilution account does not hold.* It is larger. So the account does not hold
 in the form this project has given it since M1.
 
-Two caveats that qualify the size without rescuing the conclusion. The
-comparison is not symmetric: on this endpoint the index alone is close to
-chance, so expression has far more room to improve on it than it has on the
-disease endpoint, where the index already reaches 0.683 at ten years. And
-none of this says expression carries no tumour biology — the secondary's own
-increment still clears its own floor. What it says is that the increment on
-the secondary **cannot be attributed to tumour biology alone**, because the
-same machinery finds comparable signal for deaths that have nothing to do
-with the tumour. Age, frailty and the site structure the expression profile
-already measured are all live explanations, and this project cannot separate
-them.
+Two caveats that qualify the size. The comparison is not symmetric: on this
+endpoint the index alone is close to chance, so expression has far more room
+to improve on it than it has on the disease endpoint, where the index already
+reaches 0.683 at ten years. And none of this says expression carries no
+tumour biology — the secondary's own increment still clears its own floor.
+
+**M6 tested the explanation this paragraph used to leave open, and age was
+it.** When M5 wrote that the gain could not be attributed to tumour biology
+alone, it named age first among the live explanations — but the arm it
+measured carries the clinical index and the expression score and nothing
+else, so no model in this project then contained age and expression together.
+Milestone 6 built one: the same molecular score on top of Baseline B, which
+is the index plus age plus the treatment flags. On this endpoint the
+increment **survives adjustment for age and the recorded treatment flags**,
+at 0.034 (95% CI 0.022 to 0.045) at 60 months against its own floor. On the
+other-cause endpoint the same arm adds -0.002 (95% CI -0.005 to 0.002),
+which is its floor exactly — **the control's signal does not survive the
+same adjustment.** So what this control was reading was age, and the
+attribution narrows rather than widening: what expression adds on disease
+death is not explained by age or by recorded treatment. **Frailty beyond age
+and a handling signature shared across all five sites remain live**, and
+this cohort still cannot separate them — the snapshot has no frailty field,
+and M4's leave-one-site-out test cannot see a signature common to every
+site. The adjustment is for age and treatment, not for frailty.
+
+The mechanism is visible in a second measurement. The molecular score fitted
+on other-cause death tracks age at Spearman +0.476; the one fitted on disease
+death tracks it at -0.094. A univariate screen ranked against an endpoint age
+predicts will build an age proxy, and Baseline B already contained age. See
+`age-adjusted-increment.md`, and D56 in `docs/plans/plan-07-age-adjustment.html`,
+which fixed this paragraph's wording for all four outcomes before the fit.
 
 This control carries 431 events in all, and by 60 months only
 82 of them — declared in Plan 06 before it was run,

@@ -81,13 +81,47 @@ class TestTheAdjustedReport(unittest.TestCase):
             )
 
     def test_contains_zero_agrees_with_the_interval_beside_it(self):
+        """Checked against the printed interval, except where printing is lossy.
+
+        Three decimal places cannot distinguish an interval that ends just below
+        zero from one that ends at it: an endpoint of -0.0004 prints as
+        "-0.000", which reads as zero. On the other-cause endpoint the Brier
+        differences are of that size, so for those rows the printed text is
+        genuinely undecidable and the figures are the source of truth. Every
+        unambiguous row is still checked against what the page shows, which is
+        what a reader can verify.
+        """
+        checked = 0
         for cells in self._grid_rows():
             match = _ESTIMATE.search(cells[5])
-            low, high = float(match.group(2)), float(match.group(3))
+            low, high = match.group(2), match.group(3)
+            if float(low) == 0.0 or float(high) == 0.0:
+                continue  # rounding has eaten the sign; see the figures instead
             self.assertEqual(
-                cells[6], "yes" if low <= 0.0 <= high else "no",
+                cells[6], "yes" if float(low) <= 0.0 <= float(high) else "no",
                 f"the 'contains zero' column disagrees with its own interval: {cells}",
             )
+            checked += 1
+        self.assertGreater(checked, 4, "almost every row is unreadable at 3 places")
+
+    def test_the_contains_zero_column_matches_the_figures_exactly(self):
+        """The rows the test above has to skip, checked where rounding cannot reach."""
+        labels = {"os": "Overall", "dss": "Disease-specific", "other": "Other-cause"}
+        printed = {
+            (c[0], int(c[1].split()[0]), c[2]): c[6] for c in self._grid_rows()
+        }
+        checked = 0
+        for key, figure in self.figures.items():
+            for c in figure["pinned"]:
+                metric = "Uno's C" if c["metric"] == "concordance" else "Brier"
+                row = printed.get((labels[key], c["horizon"], metric))
+                self.assertIsNotNone(row, f"{key} {c['horizon']} {metric} is not printed")
+                self.assertEqual(
+                    row, "yes" if c["delta"].spans_zero else "no",
+                    f"the page disagrees with the figures for {key} {c['horizon']} {metric}",
+                )
+                checked += 1
+        self.assertGreaterEqual(checked, 4)
 
     def test_every_concordance_row_carries_a_floor_measured_the_same_way(self):
         """D55, and the mistake M5 nearly made on the control endpoint.
@@ -163,7 +197,8 @@ class TestTheHeadlineStillDidNotMove(unittest.TestCase):
             self.skipTest("the primary endpoint has not been run yet")
         section = text.split("## The pre-registered primary cell")[1]
         rows = [l for l in section.splitlines()
-                if l.startswith("| ") and "Baseline" in l and "---" not in l]
+                if l.startswith("| ") and "Baseline" in l and "---" not in l
+                and not l.startswith("| Against |")]
         self.assertGreaterEqual(len(rows), 2, "the primary cell is not reported both ways")
         self.assertTrue(any("the predictor the arm carries" in r for r in rows))
         self.assertTrue(any("the harder bar" in r for r in rows))
