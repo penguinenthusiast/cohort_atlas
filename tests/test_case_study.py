@@ -173,6 +173,57 @@ class TestCaseStudyFigures(unittest.TestCase):
             "the headline reads as a finding; the pre-registration says 'changes'",
         )
 
+    def test_the_declared_secondary_is_stated_with_the_primary_beside_it(self):
+        """D50. The secondary was declared in M1 so the two would travel together."""
+        secondary = self.figures["secondary"]
+        self.assertIsNotNone(
+            secondary, "the secondary has been run; the case study must state it"
+        )
+        self.assertStated(secondary["increment"]["text"], "the secondary's increment")
+        self.assertStated(
+            self.figures["increment"]["text"],
+            "the primary's increment, which must appear wherever the secondary does",
+        )
+        self.assertFalse(
+            secondary["increment"]["spans_zero"],
+            "this test's wording assumes the secondary excluded zero; it no longer does",
+        )
+
+    def test_the_secondary_is_not_presented_as_the_answer(self):
+        """D51, fixed before either number existed. The headline does not move."""
+        secondary = self.figures["secondary"]
+        point = secondary["increment"]["point"]
+        self.assertNotIn(
+            f"changes concordance by {point}", self.page,
+            "the headline sentence now quotes the secondary endpoint",
+        )
+        self.assertStated(
+            "The headline does not become the better number. That was decided before "
+            "anyone knew which number was better.",
+            "that the headline did not move",
+        )
+
+    def test_the_censoring_assumption_travels_with_the_secondary(self):
+        """D42 as amended: including that it sits inside the metric weights."""
+        self.assertStated("cannot be tested in this data",
+                          "that the secondary's assumption is untestable")
+        self.assertStated("inverse probability of remaining uncensored",
+                          "that the assumption is inside the metric weights")
+
+    def test_the_other_cause_control_is_not_quietly_omitted(self):
+        """The control is the unflattering half of M5 and the page states it."""
+        secondary = self.figures["secondary"]
+        self.assertIsNotNone(secondary["control"], "the control has been run")
+        self.assertStated(secondary["control"]["text"], "the other-cause control")
+
+    def test_the_dilution_is_stated_at_the_horizon_not_only_over_all_follow_up(self):
+        """M5 measured that the 43.2% figure is not the share at the horizon."""
+        dilution = self.figures["secondary"]["dilution"]
+        at_horizon = dilution["By 60 months"]["share"]
+        all_follow_up = dilution["All follow-up"]["share"]
+        self.assertStated(f"{at_horizon}%", "the other-cause share at the horizon")
+        self.assertStated(f"{all_follow_up}%", "the model cohort's share over all follow-up")
+
     def test_the_noise_floor_is_stated_and_the_first_run_is_not_hidden(self):
         m = self.figures["molecular"]
         self.assertStated(f"{m['noise_floor']} of concordance is the floor", "the noise floor")

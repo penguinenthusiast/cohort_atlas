@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from . import audit, cohort, snapshot
+from . import endpoint as endpoint_module
 from .errors import CohortAtlasError
 
 DEFAULT_DATA = Path("data/metabric")
@@ -48,7 +49,9 @@ def main(argv: list[str] | None = None) -> int:
     fit = sub.add_parser("baseline", help="fit the clinical baselines and score them out of fold")
     fit.add_argument("--data", type=Path, default=DEFAULT_DATA)
     fit.add_argument("--folds", type=Path, default=DEFAULT_FOLDS)
-    fit.add_argument("--report", type=Path, default=DEFAULT_BASELINE_REPORT)
+    fit.add_argument("--report", type=Path, default=None)
+    fit.add_argument("--endpoint", choices=sorted(endpoint_module.ENDPOINTS), default="os",
+                     help="which declared endpoint to fit on (D41). Default is the primary.")
 
     grab = sub.add_parser("expression", help="fetch and freeze the expression matrix")
     grab.add_argument("--out", type=Path, default=DEFAULT_EXPRESSION)
@@ -58,7 +61,9 @@ def main(argv: list[str] | None = None) -> int:
     inc.add_argument("--expression", type=Path, default=DEFAULT_EXPRESSION)
     inc.add_argument("--folds", type=Path, default=DEFAULT_FOLDS)
     inc.add_argument("--baseline", type=Path, default=Path("reports"))
-    inc.add_argument("--report", type=Path, default=DEFAULT_INCREMENT_REPORT)
+    inc.add_argument("--report", type=Path, default=None)
+    inc.add_argument("--endpoint", choices=sorted(endpoint_module.ENDPOINTS), default="os",
+                     help="which declared endpoint to measure on (D41). Default is the primary.")
     inc.add_argument("--render-only", action="store_true",
                      help="re-render the report from saved figures, without refitting")
 
@@ -176,39 +181,90 @@ def main(argv: list[str] | None = None) -> int:
             from . import increment as increment_module
             from .cohort import model_cohort
 
+            endpoint = endpoint_module.get(args.endpoint)
+            report = args.report or Path("reports") / increment_module.report_name(endpoint)
+
             build, _ = _build(args.data)
             records = model_cohort(build)
-            clinical = baseline_module.frame(records)
+            endpoint_module.check_consistent(records)
+            clinical = baseline_module.frame(records, endpoint)
             assignment = folds_module.read(args.folds)
             folds_module.validate(assignment, records)
             matrix = expression_module.load(args.expression)
-            predictions = increment_module.load_baseline_predictions(
-                args.baseline / baseline_module.PREDICTIONS_NAME
-            )
-            figures = args.report.parent / increment_module.FIGURES_NAME
+            predictions_path = args.baseline / baseline_module.predictions_name(endpoint)
+            predictions = increment_module.load_baseline_predictions(predictions_path)
+            figures = report.parent / increment_module.figures_name(endpoint)
             if args.render_only:
                 result = increment_module.load_figures(figures)
             else:
-                result = increment_module.run(clinical, matrix, assignment, predictions)
+                result = increment_module.run(
+                    clinical, matrix, assignment, predictions, endpoint=endpoint
+                )
+                result["baseline_predictions"] = predictions_path.name
                 increment_module.save_figures(result, figures)
-            increment_module.write_report(result, args.report)
+
+            if endpoint.key == "os":
+                increment_module.write_report(result, report)
+            elif endpoint.key == "dss":
+                support = endpoint_module.support(records, assignment)
+                primary_figures = increment_module.load_figures(
+                    report.parent / increment_module.FIGURES_NAME
+                )
+                control_path = report.parent / increment_module.figures_name(
+                    endpoint_module.OTHER_CAUSE
+                )
+                control = (
+                    increment_module.load_figures(control_path)
+                    if control_path.exists() else None
+                )
+                primary_predictions = increment_module.load_baseline_predictions(
+                    args.baseline / baseline_module.predictions_name(
+                        endpoint_module.PRIMARY
+                    )
+                )
+                increment_module.write_secondary_report(
+                    result,
+                    support,
+                    primary_figures,
+                    increment_module.baseline_cells(predictions, clinical),
+                    increment_module.baseline_cells(
+                        primary_predictions,
+                        baseline_module.frame(records, endpoint_module.PRIMARY),
+                    ),
+                    control,
+                    report,
+                )
+            else:
+                # D48: a control, never a result. Its figures are committed and the
+                # secondary's report reads them; it gets no report of its own,
+                # because a report is how a number starts being quoted.
+                print(f"control figures only; wrote {figures}")
+                cell = next(
+                    c for c in result["arms"]["Arm 1 · screened Cox"]
+                    if c["metric"] == "concordance" and c["horizon"] == 60
+                )
+                print(f"other-cause increment at 60 months: {cell['delta'].format()}")
+                return 0
+
             primary = result["primary"]
             print(f"primary increment: {primary['delta'].format()} "
                   f"({primary['arm']} vs {primary['baseline_label']})")
             print(f"interval contains zero: "
                   f"{'yes' if primary['delta'].spans_zero else 'no'}")
-            print(f"wrote {args.report}")
+            print(f"wrote {report}")
             return 0
 
         if args.command == "baseline":
             from . import baseline as baseline_module  # needs the `baseline` extra
             from .cohort import model_cohort
 
+            endpoint = endpoint_module.get(args.endpoint)
+            report = args.report or Path("reports") / baseline_module.report_name(endpoint)
             build, manifest = _build(args.data)
             records = model_cohort(build)
-            result = baseline_module.run(records, args.folds)
-            baseline_module.write_report(result, manifest, args.report)
-            predictions = args.report.parent / baseline_module.PREDICTIONS_NAME
+            result = baseline_module.run(records, args.folds, endpoint=endpoint)
+            baseline_module.write_report(result, manifest, report)
+            predictions = report.parent / baseline_module.predictions_name(endpoint)
             baseline_module.write_predictions(result, result["data"], predictions)
             stronger = result["baselines"][result["stronger"]]
             primary = stronger["scores"][baseline_module.PRIMARY_HORIZON]["concordance"]
@@ -218,8 +274,8 @@ def main(argv: list[str] | None = None) -> int:
                 entry = result["baselines"][name]
                 score = entry["scores"][baseline_module.PRIMARY_HORIZON]["concordance"]
                 print(f"  {entry['label']}: Uno's C {score.format()}")
-            print(f"the bar for M3 is {stronger['label']} at {primary.format()}")
-            print(f"wrote {args.report} and {predictions}")
+            print(f"the bar on {endpoint.label} is {stronger['label']} at {primary.format()}")
+            print(f"wrote {report} and {predictions}")
             return 0
 
         build, manifest = _build(args.data)

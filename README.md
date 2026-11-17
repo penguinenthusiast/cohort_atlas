@@ -88,6 +88,13 @@ against deaths it has no reason to predict, so the overall-survival increment
 will be a conservative lower bound. Disease-specific survival is declared as the
 secondary endpoint now, before any result exists.
 
+(Both halves of that paragraph needed qualifying later. The share is the eligible
+cohort over all follow-up; at the horizon the primary is actually scored at it is
+**20.9%**, against 41.9% over all follow-up in the model cohort, because
+other-cause deaths arrive late. And "conservative lower bound" assumes those deaths
+are only noise for a tumour signature — which milestone 5's control contradicts.
+Both are below, under the declared secondary.)
+
 **The supplied clinical index is not the index it is named after.** Decision D5
 rebuilt the Nottingham Prognostic Index from tumour grade, size and positive
 nodes, and compared it with the `NPI` column. Of 1,793 checkable patients in the
@@ -166,6 +173,56 @@ probabilities, found while building M4 and recorded in
 **gene lists are middling** — 92 of 300 genes common to all five folds in one arm,
 4 in the other — so where dozens tie, the count is reported rather than an invented
 top ten.
+
+## The declared secondary, and the control that complicates it
+
+Milestone 1 declared disease-specific survival as a secondary endpoint **so that a
+disappointing primary could not later be replaced by a better-looking secondary**.
+The primary disappointed. Milestone 5 ran the secondary anyway, on the same
+patients, the same committed folds and the same horizon, with the rule for what
+happens if it wins written down before it was fitted.
+
+**It wins.** Counting only deaths from the disease, and censoring the rest, adding
+expression changes Uno's C by **0.032 (95% CI 0.017 to 0.048)** at 60 months —
+an interval that excludes zero, against this endpoint's own re-measured noise
+floor of 0.008.
+
+**The headline does not move.** It is still the overall-survival result above.
+That was decided in writing before either number existed, and the reason is that
+the primary is fully observed and hides no modelling choice, while the secondary
+rests on an assumption that cannot be tested here: that a patient censored at
+their death from another cause carried the same risk of dying from the disease as
+comparable patients who stayed under observation. The patients it removes were a
+median 70.5 years old at diagnosis against 61.1 for those who died of the disease,
+so that assumption is doubtful rather than safe — and it sits inside the metric
+weights as well as beside them, because Uno's C and the Brier score are weighted by
+the inverse probability of remaining uncensored and that distribution now contains
+every other-cause death.
+
+**And a control declared in advance says the gain is not only tumour biology.**
+The same pipeline was run with the event set to death from *another* cause. A
+tumour signature has no reason to predict those, so the increment should have sat
+near the floor. Measured against the clinical predictor the arm actually carries,
+it is **0.119 (95% CI 0.064 to 0.171)** of concordance at ten years, against a
+floor of -0.016 (95% CI -0.080 to 0.048) measured the same way — and against
+**0.024 (95% CI 0.010 to 0.037)** for death from the disease at the same horizon.
+Expression predicts the deaths it has no business predicting, and by more.
+
+That does not erase the secondary, and the comparison is not symmetric: the
+clinical index is close to chance for other-cause death, so expression has far
+more room to improve on it there. What it does mean is that the increment on the
+secondary **cannot be attributed to tumour biology alone** — age, frailty and the
+site structure the expression profile already measured are all live explanations,
+and this cohort cannot separate them. The dilution account this project told from
+M1 onward does not survive in the form it was told.
+
+The prediction that surfaced it was recorded before the fit: if the gap between
+the two endpoints were simply the other-cause deaths being removed, it should widen
+as those deaths accumulate. It does not — +0.019 at five years, +0.016 at ten.
+Reporting that half-failed prediction as a success would have cost the finding.
+Both endpoints and the control are in
+[the secondary's report](reports/disease-specific-survival.md), which never states
+one of them without the other.
 
 ## The first run failed its own negative control
 

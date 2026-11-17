@@ -175,6 +175,77 @@ def _cell(match: re.Match, offset: int) -> dict:
     return _estimate(match, offset=offset - 1)
 
 
+def secondary_figures(reports: Path) -> dict | None:
+    """The declared secondary, parsed out of its own report (D50).
+
+    Returns None before `cohort-atlas increment --endpoint dss` has been run, so
+    a fresh checkout can still build the explorer. Once the report exists every
+    page that states the secondary is bound to these values, and the pairing
+    test refuses any page that states one endpoint without the other.
+    """
+    report = reports / "disease-specific-survival.md"
+    if not report.exists():
+        return None
+    raw = report.read_text()
+    flat = re.sub(r"\s+", " ", raw)
+
+    secondary = _find(
+        flat, rf"Disease-specific survival, this secondary: \*\*{ESTIMATE}\*\*",
+        "the secondary increment",
+    )
+    primary = _find(
+        flat, rf"Overall survival, the primary: \*\*{ESTIMATE}\*\*",
+        "the primary increment, quoted beside the secondary",
+    )
+    floor = _find(
+        flat,
+        r"Negative control, re-measured on this endpoint.*?Increment on noise: \*\*"
+        + ESTIMATE + r"\*\*",
+        "this endpoint's noise floor",
+    )
+    dilution = {}
+    for label in ("All follow-up", f"By {PRIMARY_HORIZON} months", "By 120 months"):
+        match = _find(
+            raw,
+            rf"\| {re.escape(label)} \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) \| ([\d.]+)% \|",
+            f"the dilution row for {label!r}",
+        )
+        dilution[label] = {
+            "deaths": _int(match.group(1)),
+            "disease": _int(match.group(2)),
+            "other": _int(match.group(3)),
+            "share": float(match.group(4)),
+        }
+    events = _find(flat, rf"- ([\d,]+) patients, ([\d,]+) disease deaths", "the event count")
+    bar = _find(
+        raw,
+        rf"\| Disease-specific \| Arm 1 · screened Cox \| {PRIMARY_HORIZON} months \| "
+        rf"Uno's C \| ([\d.]+) \(Baseline (\w)\) \| ([\d.]+) \|",
+        "the secondary's baseline and arm scores",
+    )
+    # The control is reported against the predictor the arm carries (D48), in a
+    # table with both readings. The pinned 120-month row is the cell Plan 06
+    # named in advance as the one with enough events to mean anything.
+    control = re.search(
+        r"\| 120 months \| the predictor the arm carries \([^)]*\) \| [\d.]+ \| [\d.]+ \| "
+        + ESTIMATE,
+        raw,
+    )
+    return {
+        "increment": _estimate(secondary),
+        "primary_increment": _estimate(primary),
+        "noise_floor": abs(_estimate(floor)["point"]),
+        "dilution": dilution,
+        "events": _int(events.group(2)),
+        "baseline": {
+            "score": float(bar.group(1)),
+            "which": bar.group(2),
+            "arm_score": float(bar.group(3)),
+        },
+        "control": _estimate(control) if control else None,
+    }
+
+
 def case_figures(reports: Path, brief: Path) -> dict:
     """Every figure the case study is allowed to state, read out of the reports."""
     audit_raw = (reports / "cohort-audit.md").read_text()
@@ -330,5 +401,6 @@ def case_figures(reports: Path, brief: Path) -> dict:
                 rf"\| Median follow-up \| {_F} mo \| {_F} mo \|", "the candidate follow-up", float
             ),
         },
+        "secondary": secondary_figures(reports),
         **read_figures(reports),
     }

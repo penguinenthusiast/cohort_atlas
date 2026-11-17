@@ -1,0 +1,254 @@
+{
+  "n": 1793,
+  "events": 597,
+  "endpoint": "dss",
+  "endpoint_label": "disease-specific survival",
+  "censoring": "last contact, or death from another cause",
+  "genes": 19850,
+  "folds": 5,
+  "stability": {
+    "Arm 1 \u00b7 screened Cox": {
+      "kept": "300, 300, 300, 300, 300",
+      "jaccard": 0.5799434545513363,
+      "n_at_top": 152,
+      "highest": 1.0,
+      "top": [
+        [
+          18,
+          1.0
+        ],
+        [
+          332,
+          1.0
+        ],
+        [
+          488,
+          1.0
+        ],
+        [
+          596,
+          1.0
+        ],
+        [
+          699,
+          1.0
+        ],
+        [
+          768,
+          1.0
+        ],
+        [
+          890,
+          1.0
+        ],
+        [
+          991,
+          1.0
+        ],
+        [
+          995,
+          1.0
+        ],
+        [
+          1033,
+          1.0
+        ]
+      ]
+    },
+    "Arm 2 \u00b7 all genes": {
+      "kept": "0, 15, 13, 18, 14",
+      "jaccard": 0.26812432101333705,
+      "n_at_top": 7,
+      "highest": 0.8,
+      "top": [
+        [
+          2099,
+          0.8
+        ],
+        [
+          4137,
+          0.8
+        ],
+        [
+          55765,
+          0.8
+        ],
+        [
+          81610,
+          0.8
+        ],
+        [
+          89846,
+          0.8
+        ],
+        [
+          113130,
+          0.8
+        ],
+        [
+          203328,
+          0.8
+        ],
+        [
+          89958,
+          0.6
+        ],
+        [
+          10024,
+          0.6
+        ],
+        [
+          596,
+          0.4
+        ]
+      ]
+    }
+  },
+  "baseline_predictions": "baseline-predictions-dss.csv",
+  "arms": {
+    "Arm 1 \u00b7 screened Cox": [
+      {
+        "metric": "concordance",
+        "horizon": 60,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.7608801546848988,
+        "baseline_score": 0.7285561369582472,
+        "delta": {
+          "point": 0.03232401772665161,
+          "low": 0.016576995107076064,
+          "high": 0.047535592179458845,
+          "label": "concordance at 60 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "brier",
+        "horizon": 60,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.1266474829799667,
+        "baseline_score": 0.12994439476385172,
+        "delta": {
+          "point": 0.003296911783885026,
+          "low": 0.0008908420070100641,
+          "high": 0.005670144308714663,
+          "label": "brier at 60 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "concordance",
+        "horizon": 120,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.712420457635079,
+        "baseline_score": 0.688518728637245,
+        "delta": {
+          "point": 0.02390172899783405,
+          "low": 0.009966751222087252,
+          "high": 0.03711141672399392,
+          "label": "concordance at 120 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "brier",
+        "horizon": 120,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.1800512676403619,
+        "baseline_score": 0.1832622791735112,
+        "delta": {
+          "point": 0.003211011533149316,
+          "low": -0.000746722070595343,
+          "high": 0.007110851110271087,
+          "label": "brier at 120 months",
+          "resamples": 2000
+        }
+      }
+    ],
+    "Arm 2 \u00b7 all genes": [
+      {
+        "metric": "concordance",
+        "horizon": 60,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.6396887495970063,
+        "baseline_score": 0.7285561369582472,
+        "delta": {
+          "point": -0.08886738736124089,
+          "low": -0.11954349721177504,
+          "high": -0.05772985163452944,
+          "label": "concordance at 60 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "brier",
+        "horizon": 60,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.14294509683911974,
+        "baseline_score": 0.12994439476385172,
+        "delta": {
+          "point": -0.013000702075268017,
+          "low": -0.017650224526244592,
+          "high": -0.00840532624043635,
+          "label": "brier at 60 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "concordance",
+        "horizon": 120,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.6027626351971261,
+        "baseline_score": 0.688518728637245,
+        "delta": {
+          "point": -0.08575609344011881,
+          "low": -0.11050651788934729,
+          "high": -0.062458245156248066,
+          "label": "concordance at 120 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "brier",
+        "horizon": 120,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.21752869496282706,
+        "baseline_score": 0.1832622791735112,
+        "delta": {
+          "point": -0.03426641578931586,
+          "low": -0.04258758949790397,
+          "high": -0.026638289677314485,
+          "label": "brier at 120 months",
+          "resamples": 2000
+        }
+      }
+    ]
+  },
+  "primary": {
+    "metric": "concordance",
+    "horizon": 60,
+    "baseline_label": "Baseline B",
+    "arm_score": 0.7608801546848988,
+    "baseline_score": 0.7285561369582472,
+    "delta": {
+      "point": 0.03232401772665161,
+      "low": 0.016576995107076064,
+      "high": 0.047535592179458845,
+      "label": "concordance at 60 months",
+      "resamples": 2000
+    },
+    "arm": "Arm 1 \u00b7 screened Cox"
+  },
+  "negative_control": {
+    "delta": {
+      "point": -0.008274322259963163,
+      "low": -0.02026328594057412,
+      "high": 0.004118391250760057,
+      "label": "concordance at 60 months",
+      "resamples": 2000
+    },
+    "genes": 2000,
+    "spans_zero": true,
+    "floor": 0.008274322259963163,
+    "verdict": "on pure noise the machinery costs a little accuracy, by 0.008 of concordance"
+  }
+}

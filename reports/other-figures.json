@@ -1,0 +1,234 @@
+{
+  "n": 1793,
+  "events": 431,
+  "endpoint": "other",
+  "endpoint_label": "other-cause mortality",
+  "censoring": "last contact, or death from the disease",
+  "genes": 19850,
+  "folds": 5,
+  "stability": {
+    "Arm 1 \u00b7 screened Cox": {
+      "kept": "300, 300, 300, 300, 300",
+      "jaccard": 0.4381050754453056,
+      "n_at_top": 104,
+      "highest": 1.0,
+      "top": [
+        [
+          270,
+          1.0
+        ],
+        [
+          367,
+          1.0
+        ],
+        [
+          535,
+          1.0
+        ],
+        [
+          608,
+          1.0
+        ],
+        [
+          716,
+          1.0
+        ],
+        [
+          915,
+          1.0
+        ],
+        [
+          919,
+          1.0
+        ],
+        [
+          957,
+          1.0
+        ],
+        [
+          962,
+          1.0
+        ],
+        [
+          974,
+          1.0
+        ]
+      ]
+    }
+  },
+  "baseline_predictions": "baseline-predictions-other.csv",
+  "arms": {
+    "Arm 1 \u00b7 screened Cox": [
+      {
+        "metric": "concordance",
+        "horizon": 60,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.6311296857254383,
+        "baseline_score": 0.7897193630807732,
+        "delta": {
+          "point": -0.1585896773553349,
+          "low": -0.22090250328965153,
+          "high": -0.09576477755231404,
+          "label": "concordance at 60 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "brier",
+        "horizon": 60,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.04852991119143807,
+        "baseline_score": 0.044355195921806465,
+        "delta": {
+          "point": -0.004174715269631604,
+          "low": -0.006476696864587551,
+          "high": -0.0020715415887437175,
+          "label": "brier at 60 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "concordance",
+        "horizon": 120,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.623447369727336,
+        "baseline_score": 0.7730369697155854,
+        "delta": {
+          "point": -0.1495895999882494,
+          "low": -0.18991872116969388,
+          "high": -0.10977283988909259,
+          "label": "concordance at 120 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "brier",
+        "horizon": 120,
+        "baseline_label": "Baseline B",
+        "arm_score": 0.13316496286627177,
+        "baseline_score": 0.11199167628624804,
+        "delta": {
+          "point": -0.021173286580023737,
+          "low": -0.028774562728819356,
+          "high": -0.014014222500172313,
+          "label": "brier at 120 months",
+          "resamples": 2000
+        }
+      }
+    ]
+  },
+  "arms_vs_carried": {
+    "Arm 1 \u00b7 screened Cox": [
+      {
+        "metric": "concordance",
+        "horizon": 60,
+        "baseline_label": "Baseline A",
+        "arm_score": 0.6311296857254383,
+        "baseline_score": 0.5566448361019843,
+        "delta": {
+          "point": 0.07448484962345392,
+          "low": -0.01657521965421808,
+          "high": 0.15664273692676645,
+          "label": "concordance at 60 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "brier",
+        "horizon": 60,
+        "baseline_label": "Baseline A",
+        "arm_score": 0.04852991119143807,
+        "baseline_score": 0.04900116366903004,
+        "delta": {
+          "point": 0.0004712524775919713,
+          "low": 2.054111707276375e-05,
+          "high": 0.0009343266895098722,
+          "label": "brier at 60 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "concordance",
+        "horizon": 120,
+        "baseline_label": "Baseline A",
+        "arm_score": 0.623447369727336,
+        "baseline_score": 0.5045852333063026,
+        "delta": {
+          "point": 0.11886213642103349,
+          "low": 0.06404156279316055,
+          "high": 0.17080434486476775,
+          "label": "concordance at 120 months",
+          "resamples": 2000
+        }
+      },
+      {
+        "metric": "brier",
+        "horizon": 120,
+        "baseline_label": "Baseline A",
+        "arm_score": 0.13316496286627177,
+        "baseline_score": 0.13731663149515025,
+        "delta": {
+          "point": 0.004151668628878474,
+          "low": 0.0018002442589870663,
+          "high": 0.006564984847702554,
+          "label": "brier at 120 months",
+          "resamples": 2000
+        }
+      }
+    ]
+  },
+  "primary": {
+    "metric": "concordance",
+    "horizon": 60,
+    "baseline_label": "Baseline B",
+    "arm_score": 0.6311296857254383,
+    "baseline_score": 0.7897193630807732,
+    "delta": {
+      "point": -0.1585896773553349,
+      "low": -0.22090250328965153,
+      "high": -0.09576477755231404,
+      "label": "concordance at 60 months",
+      "resamples": 2000
+    },
+    "arm": "Arm 1 \u00b7 screened Cox"
+  },
+  "negative_control": {
+    "delta": {
+      "point": -0.3397986987090681,
+      "low": -0.4223301061596402,
+      "high": -0.26404479550930504,
+      "label": "concordance at 60 months",
+      "resamples": 2000
+    },
+    "genes": 2000,
+    "spans_zero": false,
+    "floor": 0.3397986987090681,
+    "carried": {
+      "60": {
+        "delta": {
+          "point": -0.10672417173027926,
+          "low": -0.2125218231652823,
+          "high": -0.004418198105885368,
+          "label": "concordance at 60 months",
+          "resamples": 2000
+        },
+        "floor": 0.10672417173027926,
+        "spans_zero": false,
+        "baseline_label": "Baseline A"
+      },
+      "120": {
+        "delta": {
+          "point": -0.016499037879648515,
+          "low": -0.08006817202683292,
+          "high": 0.04838707159818846,
+          "label": "concordance at 120 months",
+          "resamples": 2000
+        },
+        "floor": 0.016499037879648515,
+        "spans_zero": true,
+        "baseline_label": "Baseline A"
+      }
+    },
+    "verdict": "on pure noise the machinery costs a little accuracy, by 0.340 of concordance"
+  }
+}
