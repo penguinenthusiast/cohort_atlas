@@ -277,6 +277,19 @@ site structure the expression profile already measured are all live explanations
 and this cohort cannot separate them. The dilution account this project told from
 M1 onward does not survive in the form it was told.
 
+**What the same tables already say about age.** The molecular arm carries the
+clinical index and the expression score and nothing else — no age, no treatment
+flags. On disease-specific survival it still beats the age-aware baseline at both
+horizons: **0.761 against 0.729** at five years and **0.712 against 0.689** at
+ten, where that baseline is the index *plus* age *plus* the treatment flags. On
+other-cause death the same arm falls far behind the same baseline: **0.631
+against 0.790**, and **0.623 against 0.773** at ten years. So expression without
+age outperforms the index with age at predicting death from this disease, and
+loses heavily to it at predicting death from anything else. That is evidence
+against the simplest reading of the control — that what expression carries is
+just age. It is not a test of it: no model in this project contains age and
+expression together, which is what the next milestone measures.
+
 The prediction that surfaced it was recorded before the fit: if the gap between
 the two endpoints were simply the other-cause deaths being removed, it should widen
 as those deaths accumulate. It does not — +0.019 at five years, +0.016 at ten.
