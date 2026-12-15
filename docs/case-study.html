@@ -171,8 +171,56 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
   .js .rise { opacity: 1; transform: none; }
 }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&amp;family=Zen+Maru+Gothic:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="bathhouse/reader.css">
+<script defer src="bathhouse/reader.js"></script>
 </head>
-<body>
+<body data-room="cohort">
+<!-- bathhouse:begin -->
+<div id="study-start" class="bh-cover" data-project="cohort">
+  <div class="bh-landscape" aria-hidden="true">
+    <div class="bh-painting">
+      <img class="bh-art" src="bathhouse/roof-cloudy.jpg" fetchpriority="high" alt="">
+      <canvas class="bh-air" width="1200" height="675"></canvas>
+      <img class="bh-friend" alt="" src="bathhouse/yuzu.png">
+      <img class="bh-visitor" alt="" src="bathhouse/bucket.png">
+    </div>
+  </div>
+  <div class="bh-bar">
+    <a class="bh-home" href="#study-start"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span>The rooftop bath</span></a>
+    <span class="bh-current">Cohort Atlas</span>
+    <button class="bh-contents" aria-haspopup="dialog" aria-label="Contents" data-open="chapters"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13"/></svg><span>Contents</span></button>
+    <button class="bh-quiet" aria-pressed="false" aria-label="Quiet mode"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2 9.2 9.2 0 1 0 20.8 14.3ZM17 2v7m-3.5-3.5h7"/></svg><span>Quiet mode</span></button>
+    <i class="bh-progress"></i>
+  </div>
+  <div class="bh-copy">
+    <div class="bh-eyeline"><i></i>Case study 03 &nbsp;·&nbsp; Breast cancer research</div>
+    <div class="bh-title">Cohort Atlas<svg class="bh-seal" viewBox="0 0 64 64" aria-hidden="true"><path d="M37 9a23 23 0 1 0 17 37A18 18 0 1 1 37 9z"/><path d="M51 10v10M46 15h10"/><path d="M13 9v6M10 12h6"/></svg></div>
+    <svg class="bh-swash" aria-hidden="true" viewBox="0 0 310 13"><path d="M0 7Q8 2 24 3L206 1l96 3-59 1 67 3-118-1 45 3-163-1-53 3Z"/><path d="M12 11L278 8 42 12Z"/></svg>
+    <p>Does adding gene activity to a standard clinical score improve five-year survival predictions?</p>
+    <div class="bh-actions"><a href="#short-version">Start reading <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a><a href="#s5">See results <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+  </div>
+  <button class="bh-host" data-open="guide" aria-haspopup="dialog"><img alt="" src="bathhouse/cloud-spirit.png"><span><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> Ask the cloud spirit</span></button>
+  <svg class="bh-edge" viewBox="0 0 1440 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10q55-6 135-4l-9 1 89-2 80 2 73-2 116 5-32-2 192 5 90-2 17 1 48-4 79-1 50-3 94 2-14-1 109 3 57-2 122 5-15-2 159 1v16H0Z"/></svg>
+</div>
+<div class="bh-summary" id="short-version">
+  <div class="bh-intro"><div class="bh-label"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> The short version</div><h2>A small rise, an uncertain gain</h2><p>The score rose from 0.699 to 0.712. The range of plausible changes includes zero, so these data can’t tell us whether adding gene activity really helped.</p></div>
+  <div class="bh-figure"><div class="bh-label">Change in the ranking score</div><div class="bh-interval"><span>−0.002</span><span>+0.027</span><i></i><b>+0.013</b></div><div class="bh-key">95% confidence interval &nbsp; · &nbsp; Dashed line at zero</div>
+    <details><summary>How to read this figure</summary><p>The dot marks the measured gain. The line is its 95% confidence interval. It crosses the mark for no change, so both a slight loss and a small gain are compatible with the results.</p></details>
+  </div>
+</div>
+<dialog class="bh-dialog" id="chapters" aria-labelledby="bh-contents-title">
+  <form method="dialog"><button aria-label="Close"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div class="bh-label">Case study 03 &nbsp;·&nbsp; Cohort Atlas</div><h2 id="bh-contents-title">Contents</h2>
+  <nav aria-label="Jump to chapter"><a class="bh-first" href="#short-version"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> The short version</a><ol><li><a href="#overview"><small>00</small>Overview</a></li><li><a href="#s1"><small>01</small>The decision</a></li><li><a href="#s2"><small>02</small>The data</a></li><li><a href="#s3"><small>03</small>The index</a></li><li><a href="#s4"><small>04</small>The baseline</a></li><li><a href="#s5"><small>05</small>The increment</a></li><li><a href="#s6"><small>06</small>Limits</a></li><li><a href="#s7"><small>07</small>Where I was wrong</a></li><li><a href="#s8"><small>08</small>Try it</a></li></ol></nav>
+  <button class="bh-ask" data-open="guide"><img src="bathhouse/cloud-spirit.png" alt="">Ask the cloud spirit <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+</dialog>
+<dialog class="bh-dialog" id="guide" aria-labelledby="bh-guide-title">
+  <form method="dialog"><button aria-label="Close"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div class="bh-guide-head"><img src="bathhouse/cloud-spirit.png" alt=""><div><div class="bh-label">Cohort Atlas</div><h2 id="bh-guide-title">A reader’s guide</h2></div></div>
+  <dl><div><dt>Cohort</dt><dd>The group of people studied together. Each dot in the opening animation represents one person.</dd></div><div><dt>Gene expression</dt><dd>A measure of how active genes are in a sample.</dd></div><div><dt>Concordance</dt><dd>How often the score puts two people in the correct order for survival. A score of 0.5 is chance.</dd></div><div><dt>Interval</dt><dd>A range that shows the uncertainty around an estimate. For a difference, zero means no change.</dd></div></dl><nav class="bh-jumps" aria-label="Reading shortcuts"><a href="#s4">How it works <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a href="#s5">Results <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a href="#s6">Limits <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></nav>
+</dialog>
+<!-- bathhouse:end -->
 <!-- Scoped so that nothing on this page can be hidden by a reveal that
      never runs: without JavaScript every .rise element stays visible. -->
 <script>document.documentElement.className = "js";</script>
@@ -193,8 +241,9 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 </nav>
 
 <div class="wrap">
+  <div class="bh-pages">
 
-  <header class="mast">
+  <header class="mast" id="overview">
     <p class="eyebrow">Project 03 · Cohort Atlas · Translational research</p>
     <h1>Does the molecular layer earn its place?</h1>
     <p class="standfirst">Adding gene expression to a published clinical index changes concordance by 0.013, and the interval contains zero. The number is not the interesting part. How it was kept honest is.</p>
@@ -299,6 +348,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 
   <section class="sect" id="s4" aria-labelledby="h4">
     <div class="sect-head rise"><span class="n">04</span><h2 id="h4">The baseline, and why there is no single one</h2></div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/yuzu.png"><div><strong>How the test works</strong>A baseline is the score to beat. Here the simpler comparison scored better at five years, so that’s the one to watch.</div></aside><!-- note:end -->
     <div class="prose">
       <p class="first">Two clinical baselines were fitted on committed folds and scored out of fold: the rebuilt index alone (A), and the index plus age and the treatment flags (B). The pre-registration said the increment would be reported against whichever is stronger. Measuring them revealed that “whichever is stronger” is not a single model.</p>
       <p>At the pre-registered primary — Uno's C at 60 months — the index alone is the harder bar at <strong>0.699 (95% CI 0.676 to 0.723)</strong>, against <strong>0.669 (95% CI 0.643 to 0.696)</strong> for the fuller model. At ten years, and on the Brier score at either horizon, the fuller model is harder. Which baseline is tougher depends on the horizon and the metric.</p>
@@ -360,6 +410,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 
   <section class="sect" id="s5" aria-labelledby="h5">
     <div class="sect-head rise"><span class="n">05</span><h2 id="h5">The increment</h2></div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/cloud-spirit.png"><div><strong>Reading the results</strong>Look for zero on the chart. The line reaches both sides of it, so the data leave room for either a small improvement or a small loss.</div></aside><!-- note:end -->
     <div class="prose">
       <p class="first">Two molecular arms were run on the folds M2 had already committed. Arm 1 screens genes by a univariate Cox score test inside each inner fold and fits a penalised Cox model on the survivors. Arm 2 hands all <strong>19,850</strong> genes to an elastic net. Both are combined with the clinical baseline by an unpenalised two-term model, so the clinical predictor can never be shrunk by the penalty meant for the genes.</p>
       <p>The clinical baseline is <em>not</em> refitted. Its frozen out-of-fold predictions are read back, so the difference cannot be partly a difference between two baselines.</p>
@@ -498,6 +549,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 
   <section class="sect" id="s6" aria-labelledby="h6">
     <div class="sect-head rise"><span class="n">06</span><h2 id="h6">What this cannot do</h2></div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/bucket.png"><div><strong>What to keep in mind</strong>These scores compare models across a group. They can’t predict what will happen to one person.</div></aside><!-- note:end -->
     <div class="prose">
       <p class="first">Every one of these was a limit before it was a result, written into the brief and the pre-registration rather than discovered afterwards and conceded.</p>
     </div>
@@ -591,7 +643,7 @@ uv run --python 3.12 --extra baseline python -m cohort_atlas.cli publish</code><
     <span>Cohort Atlas · the explorer and the case study · 15 November 2026</span>
     <span>METABRIC via cBioPortal, under its terms · snapshot frozen 14 November 2026</span>
   </footer>
-
+  </div>
 </div>
 
 <script>
@@ -832,12 +884,23 @@ uv run --python 3.12 --extra baseline python -m cohort_atlas.cli publish</code><
   /* The scene runs out over exactly the distance it takes the figure to reach
      the top of the screen, so it settles while still fully visible and without
      pinning anything: scroll on and it leaves the way any figure leaves. */
+  window.addEventListener('study-motion', function (event) {
+    reduced = event.detail.quiet;
+    if (reduced) {
+      shown = target = 1;
+      running = false;
+      render(1);
+    } else onScroll();
+  });
+
   function targetProgress() {
+    if (reduced) return 1;
     /* Measured fresh rather than cached: web fonts arriving, a viewport change
        or any reflow moves the figure, and a cached span then drives the scene
        from a position the figure no longer has. */
     var top = box.getBoundingClientRect().top + window.scrollY;
-    return clamp(window.scrollY / Math.max(260, top));
+    var travel = Math.min(top, Math.max(260, window.innerHeight * 0.8));
+    return clamp(1 - (top - window.scrollY - 80) / travel);
   }
 
   function tick() {
