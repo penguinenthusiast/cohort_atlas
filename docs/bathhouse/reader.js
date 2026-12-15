@@ -6,7 +6,9 @@
   const bar = $('.bh-bar'), home = $('.bh-home'), cover = $('.bh-cover');
   // Keep the controls in front of the reading column even after leaving the painting.
   document.body.prepend(bar);
-  const portfolio = new URL('../../prototypes/v25d/', location.href);
+  // On the published site the portfolio repository is the domain root, so the room is /v25d/.
+  const live = location.hostname.endsWith('.github.io');
+  const portfolio = new URL(live ? '/v25d/' : '../../prototypes/v25d/', location.href);
   portfolio.hash = '/work/' + project;
   const room = home.textContent.trim();
   function linkRoom() {
@@ -16,7 +18,8 @@
   if (location.protocol === 'file:') {
     // The Three.js portfolio needs its local HTTP server.
     home.href = 'http://127.0.0.1:8126/prototypes/v25d/' + portfolio.hash;
-  } else if (location.pathname.endsWith('/' + (project === 'cohort' ? 'cohort_atlas' : project) + '/docs/case-study.html')
+  } else if (live) linkRoom();
+  else if (location.pathname.endsWith('/' + (project === 'cohort' ? 'cohort_atlas' : project) + '/docs/case-study.html')
       && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)) linkRoom();
   else if (document.referrer.split('#')[0].split('?')[0] === portfolio.href.split('#')[0]) linkRoom();
   else {
