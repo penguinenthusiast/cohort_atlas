@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="rooftop">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -36,13 +36,6 @@ p { margin: 0; }
 a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
-
-header.top { padding: 32px 40px 20px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 20px 48px; justify-content: space-between; align-items: flex-end; }
-header.top h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); max-width: 16ch; margin-top: 8px; }
-nav.views { display: flex; gap: 22px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
-nav.views button { background: none; border: 0; padding: 6px 0 4px; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--faint); cursor: pointer; border-bottom: 2px solid transparent; min-height: 44px; }
-nav.views button[aria-current="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
-header.top .lede { max-width: 34ch; font-size: 13px; color: var(--muted); }
 
 .shell { display: flex; align-items: flex-start; min-height: 0; flex-wrap: wrap; }
 .rail { width: 236px; flex: 0 0 236px; padding: 28px 26px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 24px; }
@@ -103,37 +96,68 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   .path-main, .refusal, .counts .figure { transition-duration: 1ms !important; transition-delay: 0ms !important; }
 }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&amp;family=Zen+Maru+Gothic:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="../bathhouse/garden.css">
+<link rel="stylesheet" href="atlas.css">
 </head>
 <body>
 
-<header class="top">
-  <div>
-    <nav class="views" aria-label="Sections">
-      <button type="button" data-view="explorer" aria-current="true">Explorer</button>
-      <button type="button" data-view="saved" aria-current="false">Saved</button>
-      <button type="button" data-view="methods" aria-current="false">Methods</button>
-    </nav>
-    <h1>Does the molecular layer earn its place?</h1>
+<header class="entry" id="entrance">
+  <div class="panorama" aria-hidden="true"><div class="paint">
+    <img src="../bathhouse/roof-cloudy.jpg" alt="" fetchpriority="high">
+    <canvas class="weather" width="1200" height="675"></canvas>
+    <img class="guest yuzu" src="../bathhouse/yuzu.png" alt=""><img class="guest bucket" src="../bathhouse/bucket.png" alt="">
+  </div></div>
+  <div class="gate">
+    <a href="../case-study.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> Cohort Atlas case study</a>
+    <button class="quiet" type="button" aria-label="Quiet mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2 9.2 9.2 0 1 0 20.8 14.3ZM17 2v7m-3.5-3.5h7"/></svg><span>Quiet mode</span></button>
   </div>
-  <p class="lede">Filters change what is described on this page. They never change what is claimed at the bottom of it.</p>
+  <div class="intro-copy">
+    <div class="overline">Breast cancer research</div>
+    <h1>Cohort explorer</h1>
+    <p>Choose a group of patients and see how its estimated survival changes over time.</p>
+    <div class="routes"><a href="#workspace" data-start>Explore the data <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a><button type="button" data-guide aria-haspopup="dialog">How to read it <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13"/></svg></button></div>
+  </div>
+  <button type="button" class="host" data-guide aria-haspopup="dialog"><img src="../bathhouse/cloud-spirit.png" alt=""><span>Ask the cloud spirit</span></button>
 </header>
-
+<nav class="pathway views" id="workspace" aria-label="Sections">
+  <div class="track"><button type="button" data-view="explorer" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 7h4v4h5v5h5"/></svg>Explorer</button><button type="button" data-view="saved" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Saved</button><button type="button" data-view="methods" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13"/></svg>Methods</button></div>
+  <button class="help" data-guide aria-label="Reader’s guide" aria-haspopup="dialog"><img src="../bathhouse/cloud-spirit.png" alt=""><span>Reader’s guide</span></button>
+</nav>
+<dialog class="guide" aria-labelledby="guide-title">
+  <form method="dialog"><button aria-label="Close guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <h2 id="guide-title"><img src="../bathhouse/cloud-spirit.png" alt="">A reader’s guide</h2>
+  <dl><dt>Cohort</dt><dd>A group of people studied together. Start with everyone, then tick a filter to focus on a smaller group.</dd><dt>Reading the curve</dt><dd>Read time since diagnosis from left to right. The height of the line estimates the share of the group still alive. A downward step marks a recorded death.</dd><dt>Censored</dt><dd>Follow-up ended while the person was alive. They contribute information up to their last contact. What happened later is unknown.</dd><dt>Five-year mark</dt><dd>The dotted line marks the time chosen for the study comparison. Filters redraw the group curve. The comparison at the bottom always uses the full study.</dd></dl>
+  <a href="#workspace" data-start>Go to the data ↓</a>
+</dialog>
+<script src="../bathhouse/garden.js"></script>
 <!-- The payload is loaded as a script so the page works from the filesystem:
      a browser will not fetch JSON over file://. Both files are generated. -->
 <script src="cohort-data.js"></script>
 
 <div class="shell">
   <nav class="rail" aria-label="Cohort filters" id="rail" hidden>
-    <span class="eyebrow">Define a cohort</span>
-    <div id="filters"></div>
-    <button type="button" class="action" id="save">Save this cohort</button>
-    <button type="button" class="action" id="reset">Clear all filters</button>
+    <div class="filter-heading">
+      <h2>Choose a group</h2>
+      <button id="toggle-filters" aria-expanded="false" aria-controls="drawer" type="button">Filters</button>
+    </div>
+    <div id="drawer">
+      <p class="hint">Start with one filter. Pick more to narrow the group, or select several options in a category to include any of them.</p>
+      <div id="filters"></div>
+      <button id="apply" class="action solid" type="button">Show group</button>
+    </div>
+    <div class="rail-actions">
+      <button type="button" class="action solid" id="save">Save this cohort</button>
+      <button type="button" class="action" id="reset">Clear all filters</button>
+    </div>
   </nav>
 
+  <div class="visually-hidden" role="status" id="status"></div>
   <main class="panel" id="panel">
     <p class="empty" id="loading">Loading the cohort…</p>
   </main>
 </div>
+<footer class="shore"><a href="../case-study.html">← Back to the Cohort Atlas case study</a><a href="#entrance">Back to top ↑</a></footer>
 
 <script>
 (function () {
@@ -147,7 +171,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     { key: "s",  label: "Collection site", options: [["1","Site 1"],["2","Site 2"],["3","Site 3"],["4","Site 4"],["5","Site 5"]] }
   ];
   var STORE = "cohort-atlas.saved.v1";
-  var bundle = null, selected = {}, view = "explorer", lastDrawn = false;
+  var bundle = null, selected = {}, view = "explorer";
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function el(tag, attrs, text) {
@@ -174,7 +198,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   /* Kaplan-Meier: at each distinct death time, multiply by (1 - deaths / at risk).
      Censored patients stay in the risk set until their last contact, which is the
      whole reason they cannot simply be dropped. */
-  function kaplanMeier(rows, horizon) {
+  function kaplanMeier(rows) {
     var sorted = rows.slice().sort(function (a, b) { return a.t - b.t; });
     var atRisk = sorted.length, survival = 1, points = [[0, 1]], i = 0;
     while (i < sorted.length) {
@@ -192,18 +216,19 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     return points;
   }
 
-  function curvePath(points, box) {
-    var maxT = 180, x0 = box.x, y0 = box.y, w = box.w, h = box.h;
-    var x = function (t) { return x0 + Math.min(t, maxT) / maxT * w; };
-    var y = function (s) { return y0 + (1 - s) / 0.55 * h; };
-    var d = "M" + x(0) + " " + y(1);
-    var prev = 1;
-    points.forEach(function (p) {
-      d += " H" + x(p[0]).toFixed(1) + " V" + y(Math.max(p[1], 0.45)).toFixed(1);
-      prev = p[1];
-    });
-    d += " H" + x(maxT).toFixed(1);
-    return d;
+  // One scale for the steps, tick marks, five-year reference and saved previews.
+  var maxTime = 180;
+  function xAt(t, box) { return box.x + t / maxTime * box.w; }
+  function yAt(value, box) { return box.y + (1 - value) * box.h; }
+  function curvePath(points, box, end) {
+    var d = "M" + box.x + " " + box.y;
+    for (var i = 1; i < points.length && points[i][0] <= end; i++) {
+      d += " H" + xAt(points[i][0],box).toFixed(2) + " V" + yAt(points[i][1],box).toFixed(2);
+    }
+    return d + " H" + xAt(end,box).toFixed(2);
+  }
+  function endTime(rows) {
+    return Math.min(maxTime, rows.reduce(function(t,r){return Math.max(t,r.t);},0));
   }
 
   function deathsBy(rows, horizon) {
@@ -224,13 +249,31 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 
   function renderFilters(rows) {
     var host = $("#filters");
+    var opened = Array.from(host.querySelectorAll(".hint:not([hidden])"),function(node){return node.id;});
     host.textContent = "";
+    var hints = {
+      g:"How different the tumour cells look from normal cells. The scale runs from 1 to 3.",
+      n:"Positive means cancer was found in nearby lymph nodes.",
+      er:"ER stands for oestrogen receptor. Positive means the tumour cells have these receptors.",
+      c:"Treatment recorded in this study. This comparison cannot tell us what caused an outcome.",
+      s:"Where the study collected the records."
+    };
     FILTERS.forEach(function (f) {
       var set = el("fieldset");
-      set.appendChild(el("legend", null, f.label));
+      var legend = el("legend", null, f.label);
+      var info = el("button", {type:"button",class:"info","aria-label":"Explain "+f.label,"aria-expanded":"false","aria-controls":"about-"+f.key}, "?");
+      var help = el("p",{class:"hint",id:"about-"+f.key},hints[f.key]);
+      help.hidden = !opened.includes(help.id);
+      info.setAttribute("aria-expanded",String(!help.hidden));
+      info.addEventListener("click",function(){
+        help.hidden = !help.hidden;
+        info.setAttribute("aria-expanded",String(!help.hidden));
+      });
+      legend.appendChild(info);
+      set.append(legend,help);
       f.options.forEach(function (opt) {
         var label = el("label");
-        var box = el("input", { type: "checkbox", value: opt[0] });
+        var box = el("input", { type: "checkbox", id:"choice-"+f.key+"-"+opt[0], value: opt[0] });
         box.checked = (selected[f.key] || []).indexOf(opt[0]) !== -1;
         box.addEventListener("change", function () {
           var list = selected[f.key] || [];
@@ -238,6 +281,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
             ? list.concat([opt[0]])
             : list.filter(function (v) { return v !== opt[0]; });
           render();
+          document.getElementById(box.id).focus({preventScroll:true});
         });
         label.appendChild(box);
         label.appendChild(document.createTextNode(opt[1]));
@@ -255,6 +299,15 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     var byHorizon = deathsBy(rows, bundle.horizon);
     var enough = byHorizon >= bundle.min_events;
 
+    var summary=el("div",{class:"summary"});
+    summary.appendChild(el("div",{class:"eyebrow"},active().length ? "Selected group" : "Full study"));
+    summary.appendChild(el("h2",null,active().length ? describe(selected) : "Everyone in the study"));
+    summary.appendChild(el("p",{class:"hint"},"Each person enters the study at diagnosis. The counts cover all follow-up unless a time is shown."));
+    panel.appendChild(summary);
+    $("#status").textContent = fmt(rows.length)+" patients selected. "+(enough ? "Curve available." : "Too few deaths to draw a curve.");
+    $("#toggle-filters").textContent = "Filters" + (active().length ? " ("+active().length+")" : "");
+    $("#apply").textContent = "Show "+fmt(rows.length)+(rows.length===1?" patient":" patients");
+    $("#reset").disabled = !active().length;
     var counts = el("div", { class: "counts" + (enough ? "" : " short") });
     [["Patients", rows.length], ["Deaths", deaths], ["Censored", rows.length - deaths]]
       .forEach(function (pair) {
@@ -271,30 +324,68 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     panel.appendChild(counts);
 
     var fig = el("figure", { class: "curve" });
-    var box = { x: 56, y: 20, w: 634, h: 232 };
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 700 300");
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", enough
-      ? "Overall survival for the selected cohort"
-      : "No curve: this cohort has too few deaths by the horizon");
-    svg.innerHTML =
-      '<g stroke="#E2DCD0" stroke-width="1">' +
-      [20, 86, 152, 218, 262].map(function (y) {
-        return '<line x1="56" y1="' + y + '" x2="690" y2="' + y + '"/>';
-      }).join("") + '</g>' +
-      '<line x1="300" y1="20" x2="300" y2="262" stroke="#62568e" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>' +
-      '<text x="306" y="34" font-size="11" fill="#6A6075" font-family="Inter,sans-serif">' + bundle.horizon + ' months</text>' +
-      '<path class="path-main" fill="none" stroke="#62568e" stroke-width="2.5" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/>' +
-      '<g font-size="11" fill="#6A6075" font-family="Inter,sans-serif">' +
-      '<text x="20" y="24">100%</text><text x="26" y="90">85%</text><text x="26" y="156">70%</text>' +
-      '<text x="26" y="222">55%</text><text x="56" y="282">0</text><text x="286" y="282">60</text>' +
-      '<text x="520" y="282">120</text><text x="624" y="282">months</text></g>';
-    var path = $(".path-main", svg);
-    path.setAttribute("d", curvePath(kaplanMeier(rows, bundle.horizon), box));
-    path.style.strokeDashoffset = lastDrawn && enough ? "0" : "1";
-    fig.appendChild(svg);
-
+    fig.appendChild(el("h3",null,"Estimated survival over time"));
+    if (enough) {
+      var points = kaplanMeier(rows);
+      var end = endTime(rows);
+      var cursor = el("div",{class:"cursor"});
+      var slider = el("input",{type:"range",id:"month",min:"0",max:Math.floor(end),value:Math.min(bundle.horizon, Math.floor(end)),step:"1"});
+      var label = el("label",{for:"month"},"Move through time");
+      var readout = el("output",{for:"month"});
+      cursor.append(label,slider,readout);
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("role","img");
+      svg.setAttribute("aria-label","Estimated overall survival since diagnosis. Use the month slider to read values.");
+      var box;
+      function sample(){
+        var month = Number(slider.value), value = 1;
+        for (var i=1; i<points.length && points[i][0]<=month; i++) value=points[i][1];
+        var x=xAt(month,box);
+        var stamp=month+" "+(month===1?"month":"months")+" · "+(100*value).toFixed(1)+"%";
+        readout.textContent=stamp;
+        slider.setAttribute("aria-valuetext",stamp+" estimated survival");
+        $(".probe",svg).setAttribute("transform","translate("+x+",0)");
+        $(".probe circle",svg).setAttribute("cy",yAt(value,box));
+      }
+      function draw(){
+        var width = Math.max(260,Math.round(svg.getBoundingClientRect().width)), height = width<510?220:270;
+        box={x:49,y:20,w:width-68,h:height-62};
+        svg.setAttribute("viewBox","0 0 "+width+" "+height);
+        var horizon=xAt(bundle.horizon,box);
+        var path=curvePath(points,box,end);
+        var base=box.y+box.h;
+        svg.innerHTML =
+          '<defs><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#789bdf" stop-opacity=".36"/><stop offset="1" stop-color="#b7caf9" stop-opacity=".04"/></linearGradient></defs>'+
+          [100,75,50,25,0].map(function(n){
+            var y=yAt(n/100,box);
+            return '<path d="M49 '+y+'h'+box.w+'" stroke="var(--rule)"/><text x="40" y="'+(y+4)+'" text-anchor="end">'+n+'%</text>';
+          }).join("")+
+          [0,60,120,180].map(function(t){
+            return '<text x="'+xAt(t,box)+'" y="'+(base+22)+'" text-anchor="middle">'+t+'</text>';
+          }).join("")+
+          '<path d="'+path+' V'+base+' H49 Z" fill="url(#lake)"/>'+
+          '<path d="M'+horizon+' 14V'+base+'" stroke="var(--accent)" stroke-dasharray="4 4"/>'+
+          '<path class="path-main" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round" d="'+path+'"/>'+
+          '<g class="probe"><path d="M0 20V'+base+'" stroke="#4867a0" opacity=".26"/><circle r="6" stroke="white" stroke-width="2.5" fill="var(--accent)"/></g>';
+        sample();
+      }
+      fig.appendChild(el("p",{class:"hint"},"The line steps down at each recorded death. The dashed line marks "+bundle.horizon+" months after diagnosis."));
+      fig.append(svg,el("span",{class:"axis"},"Months since diagnosis"),cursor);
+      panel.appendChild(fig);
+      draw();
+      slider.addEventListener("input",sample);
+      svg.addEventListener("click",function(event){
+        var rect=svg.getBoundingClientRect();
+        slider.value=Math.round(((event.clientX-rect.left)*svg.viewBox.baseVal.width/rect.width-box.x)/box.w*maxTime);
+        sample();
+      });
+      if (window.ResizeObserver) {
+        chartObserver = new ResizeObserver(function(){
+          if(fig.isConnected && Math.max(260,Math.round(svg.getBoundingClientRect().width))!==box.w+68) draw();
+        });
+        chartObserver.observe(fig);
+      }
+    }
     var refusal = el("div", { class: "refusal", "data-shown": String(!enough) });
     refusal.appendChild(el("h2", null, "Not enough evidence for a curve"));
     refusal.appendChild(el("p", null,
@@ -303,19 +394,19 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
       " months. The minimum, declared before any of this was built, is " + bundle.min_events + "."));
     refusal.appendChild(el("p", { style: "margin-top:8px" },
       "The counts above are real and stay. No curve is drawn, because one fitted to " +
-      fmt(byHorizon) + " deaths looks exactly as confident as one fitted to six hundred."));
-    fig.appendChild(refusal);
-    fig.appendChild(el("figcaption", null,
+      fmt(byHorizon) + (byHorizon === 1 ? " death" : " deaths") + " looks exactly as confident as one fitted to six hundred."));
+    if (!enough) {
+      var widen = el("button",{type:"button",class:"action"},"Return to the full group");
+      widen.addEventListener("click",function(){ $("#reset").click(); });
+      refusal.appendChild(widen);
+      fig.appendChild(refusal);
+    }
+    if (enough) fig.appendChild(el("figcaption", null,
       "Overall survival from diagnosis. A patient alive at last contact is censored there and leaves the curve without being counted as a death."));
     panel.appendChild(fig);
 
     panel.appendChild(claim());
 
-    // Draw on the next frame so the transition has a start state to move from.
-    window.requestAnimationFrame(function () {
-      if (enough) { path.style.strokeDashoffset = "0"; lastDrawn = true; }
-      else { lastDrawn = false; }
-    });
   }
 
   function claim() {
@@ -329,7 +420,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     line.appendChild(document.createTextNode(" (95% CI " + bundle.increment.low.toFixed(3) +
       " to " + bundle.increment.high.toFixed(3) + ") at " + bundle.horizon + " months. " +
       (bundle.increment.spans_zero ? "The interval contains zero." : "")));
+    statement.appendChild(el("h3",null,"Does the molecular layer earn its place?"));
     statement.appendChild(line);
+    if (bundle.increment.spans_zero) statement.appendChild(el("p",{class:"hint"},"The score measures how often the model ranks two people in the right order. The range includes zero, so we can’t tell whether adding gene activity helped."));
+    statement.appendChild(el("p",{class:"hint"},"Filters change what is described on this page. They never change what is claimed at the bottom of it."));
     section.appendChild(statement);
 
     var dl = el("dl");
@@ -348,7 +442,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     catch (err) { return []; }
   }
   function writeSaved(list) {
-    try { window.localStorage.setItem(STORE, JSON.stringify(list)); } catch (err) { /* private mode */ }
+    try { window.localStorage.setItem(STORE, JSON.stringify(list)); return true; }
+    catch (err) {
+      var notice = el("p",{class:"hint",role:"alert"},"This browser couldn’t save the change. Check your storage settings and try again.");
+      $("#panel").prepend(notice);
+      notice.scrollIntoView({block:"center"});
+      return false;
+    }
   }
 
   function saved(panel) {
@@ -360,6 +460,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
         "Save a cohort from the explorer and it reopens here with the filters it was saved under."));
       return;
     }
+    panel.appendChild(el("p",{class:"hint"},"Saved on this browser. Reopen a group to see its filters and explore the curve."));
     var wall = el("div", { class: "wall" });
     list.forEach(function (entry, index) {
       var rows = matching(bundle.patients, entry.filters);
@@ -377,10 +478,12 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
         svg.setAttribute("role", "img");
         svg.setAttribute("aria-label", "Survival curve for " + entry.name);
         svg.style.width = "100%"; svg.style.height = "auto";
-        svg.innerHTML = '<line x1="150" y1="6" x2="150" y2="104" stroke="#C9C1D6" stroke-width="1" stroke-dasharray="3 4"/>' +
-          '<line x1="20" y1="104" x2="334" y2="104" stroke="#E2DCD0" stroke-width="1"/>' +
+        var preview = { x: 20, y: 8, w: 314, h: 92 };
+        var marker = xAt(bundle.horizon,preview);
+        svg.innerHTML = '<line x1="'+marker+'" y1="8" x2="'+marker+'" y2="100" stroke="#C9C1D6" stroke-width="1" stroke-dasharray="3 4"/>' +
+          '<line x1="20" y1="100" x2="334" y2="100" stroke="#E2DCD0" stroke-width="1"/>' +
           '<path fill="none" stroke="#62568e" stroke-width="2.5" stroke-linejoin="round" d="' +
-          curvePath(kaplanMeier(rows, bundle.horizon), { x: 20, y: 8, w: 314, h: 92 }) + '"/>';
+          curvePath(kaplanMeier(rows),preview,endTime(rows)) + '"/>';
         card.appendChild(svg);
       } else {
         card.appendChild(el("div", { class: "nocurve" },
@@ -394,11 +497,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
       var open = el("button", { type: "button", class: "action" }, "Reopen");
       open.addEventListener("click", function () {
         selected = JSON.parse(JSON.stringify(entry.filters));
-        view = "explorer"; lastDrawn = false; render();
+        view = "explorer"; render(); $(".shell").scrollIntoView();
       });
       var drop = el("button", { type: "button", class: "action" }, "Remove");
       drop.addEventListener("click", function () {
-        var next = readSaved(); next.splice(index, 1); writeSaved(next); render();
+        var next = readSaved();
+        next.splice(index, 1);
+        if (writeSaved(next)) render();
       });
       actions.appendChild(open); actions.appendChild(drop);
       card.appendChild(actions);
@@ -410,6 +515,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   function methods(panel) {
     panel.appendChild(el("h2", { style: "font-size:26px;max-width:22ch" },
       "How one patient becomes one step on the curve"));
+    panel.appendChild(el("p",{class:"hint"},"Follow the timeline from diagnosis. A person’s record ends at a death or at their last known contact. Those are two different ways to leave the study."));
     var fig = el("figure", { style: "margin:0" });
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 1168 230");
@@ -433,7 +539,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
       '<line x1="880" y1="118" x2="880" y2="58" stroke="#C9C1D6" stroke-width="1"/>' +
       '<text x="880" y="48" font-family="Source Serif 4,Georgia,serif" font-size="17" font-weight="600" fill="#241F33">Censoring</text>' +
       '<text x="880" y="30" font-family="Inter,sans-serif" font-size="11.5" fill="#6A6075">alive at last contact — the curve does not step</text>';
-    fig.appendChild(svg);
+    var timeline = el("div",{class:"timeline",tabindex:"0","aria-label":"Follow-up timeline. Scroll horizontally to see more."});
+    timeline.appendChild(svg);
+    fig.appendChild(timeline);
     fig.appendChild(el("figcaption", null,
       "A censored patient is not a survivor. They are someone we stopped watching, and the curve keeps them only up to the moment we lost sight of them — which is why a cohort can have many patients and still too little evidence."));
     panel.appendChild(fig);
@@ -461,11 +569,28 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 
   /* ---------- shell ---------- */
 
+  var chartObserver;
+  function closeFilters() {
+    $("#rail").classList.remove("expanded");
+    $("#toggle-filters").setAttribute("aria-expanded","false");
+  }
+  $("#toggle-filters").addEventListener("click",function(){
+    var open=$("#rail").classList.toggle("expanded");
+    this.setAttribute("aria-expanded",String(open));
+  });
+  $("#apply").addEventListener("click",function(){
+    closeFilters();
+    $("#toggle-filters").focus({preventScroll:true});
+    $(".shell").scrollIntoView();
+  });
   function render() {
+    if (chartObserver) chartObserver.disconnect();
+    if (view!=="explorer") closeFilters();
+    $(".shell").dataset.view=view;
     var panel = $("#panel");
     panel.textContent = "";
     $("#rail").hidden = view !== "explorer";
-    Array.prototype.forEach.call(document.querySelectorAll("nav.views button"), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll("nav.views [data-view]"), function (b) {
       b.setAttribute("aria-current", String(b.dataset.view === view));
     });
     if (view === "explorer") { renderFilters(bundle.patients); explorer(panel); }
@@ -473,9 +598,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     else { methods(panel); }
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll("nav.views button"), function (button) {
+  Array.prototype.forEach.call(document.querySelectorAll("nav.views [data-view]"), function (button) {
     button.addEventListener("click", function () {
-      view = button.dataset.view; lastDrawn = false; render();
+      if (!bundle) return;
+      view = button.dataset.view; render(); $(".shell").scrollIntoView();
     });
   });
 
@@ -490,6 +616,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   load()
     .then(function (data) {
       bundle = data;
+      document.querySelectorAll("[data-start]").forEach(function(link){
+        link.addEventListener("click",function(){view="explorer";render();});
+      });
       $("#save").addEventListener("click", function () {
         var chosen = active();
         var list = readSaved();
@@ -498,11 +627,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
           count: chosen.length,
           filters: JSON.parse(JSON.stringify(selected))
         });
-        writeSaved(list.slice(0, 24));
-        view = "saved"; render();
+        if (!writeSaved(list.slice(0, 24))) return;
+        view = "saved"; render(); $(".shell").scrollIntoView();
       });
       $("#reset").addEventListener("click", function () {
-        selected = {}; lastDrawn = false; render();
+        selected = {}; closeFilters(); render(); $(".shell").scrollIntoView();
       });
       render();
     })
